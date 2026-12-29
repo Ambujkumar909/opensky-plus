@@ -221,6 +221,8 @@ class Guard {
     // What a paste would put there.
     clipboard = () => "",
     wanted = () => false,
+    // A second look at a step that wouldn't ask. It names an effect or null.
+    second,
   }) {
     Object.assign(this, {
       access,
@@ -252,6 +254,7 @@ class Guard {
       barWas,
       clipboard,
       wanted,
+      second,
     });
     this.reset();
   }
@@ -869,7 +872,7 @@ class Guard {
           : null;
     signal.throwIfAborted();
     const secret = !!seen?.field?.secret;
-    const kind = review
+    let kind = review
       ? step.action === "drag"
         ? cost(step, { onto, app })
         : cost(step, { item: item ?? onto, app, secret, wanted: this.wanted })
@@ -878,8 +881,26 @@ class Guard {
       throw Error("Paused · Jarvis won’t run a command like this one.");
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
-    let allowed;
-    if (review && (requireReview || this.asks(step, item, kind))) {
+    let allowed,
+      doubted = false;
+    // Only for steps of an AI, and only where nothing here asks already.
+    if (
+      review &&
+      this.second &&
+      observation &&
+      !requireReview &&
+      !this.asks(step, item, kind)
+    ) {
+      const effect = await this.second({ step, item, app, frame, signal });
+      signal.throwIfAborted();
+      // No answer is a reason to ask, unless the person turned questions off.
+      doubted =
+        effect === "unsure"
+          ? this.reviewMode() !== "never"
+          : !!effect && this.asks(step, item, effect);
+      if (doubted && effect !== "unsure") kind = effect;
+    }
+    if (review && (requireReview || doubted || this.asks(step, item, kind))) {
       const typed = this.typed;
       const words = await this.written(app, item);
       signal.throwIfAborted();

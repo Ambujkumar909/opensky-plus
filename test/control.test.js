@@ -225,7 +225,7 @@ test("the go-between speaks the protocol and passes calls on", async () => {
     params: { protocolVersion: "1999-01-01" },
   });
   assert.equal(result.protocolVersion, "2025-11-25");
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, 9);
   for (const { name, description, inputSchema } of tools) {
     assert.match(name, /^jarvis_[a-z_]+$/);
     assert(description.length > 10 && inputSchema.type === "object");

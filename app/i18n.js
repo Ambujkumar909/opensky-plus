@@ -1306,6 +1306,15 @@ const korean = {
   "Copy the setup": "설정 복사",
   "Paste it into the other program’s MCP settings.":
     "다른 프로그램의 MCP 설정에 붙여 넣으세요.",
+  "Second check": "두 번째 확인",
+  "Let an AI check steps that don’t ask":
+    "묻지 않는 단계를 AI가 확인하도록 허용",
+  "It sees the screen and the step, and can only add a question. This takes a moment and costs a little more.":
+    "화면과 단계를 보고 질문을 추가할 수만 있습니다. 시간이 조금 걸리고 비용이 조금 더 듭니다.",
+  "Not with this AI. Choose one with an API key.":
+    "이 AI로는 사용할 수 없습니다. API 키가 있는 AI를 선택하세요.",
+  "Model for the second check": "두 번째 확인에 쓸 모델",
+  "The same as your AI": "사용 중인 AI와 같음",
 };
 
 const simplifiedChinese = {
@@ -2558,6 +2567,14 @@ const simplifiedChinese = {
   "Copy the setup": "复制配置",
   "Paste it into the other program’s MCP settings.":
     "将其粘贴到另一个程序的 MCP 设置中。",
+  "Second check": "二次检查",
+  "Let an AI check steps that don’t ask": "让 AI 检查不会询问的步骤",
+  "It sees the screen and the step, and can only add a question. This takes a moment and costs a little more.":
+    "它会看到屏幕和步骤，只能增加询问。这需要一点时间，费用也会略高。",
+  "Not with this AI. Choose one with an API key.":
+    "此 AI 不支持。请选择使用 API 密钥的 AI。",
+  "Model for the second check": "二次检查使用的模型",
+  "The same as your AI": "与你的 AI 相同",
 };
 
 const traditionalChinese = {
@@ -3811,6 +3828,14 @@ const traditionalChinese = {
   "Copy the setup": "複製設定",
   "Paste it into the other program’s MCP settings.":
     "將其貼到另一個程式的 MCP 設定中。",
+  "Second check": "二次檢查",
+  "Let an AI check steps that don’t ask": "讓 AI 檢查不會詢問的步驟",
+  "It sees the screen and the step, and can only add a question. This takes a moment and costs a little more.":
+    "它會看到螢幕和步驟，只能增加詢問。這需要一點時間，費用也會略高。",
+  "Not with this AI. Choose one with an API key.":
+    "此 AI 不支援。請選擇使用 API 金鑰的 AI。",
+  "Model for the second check": "二次檢查使用的模型",
+  "The same as your AI": "與你的 AI 相同",
 };
 
 const translations = {

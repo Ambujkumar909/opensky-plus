@@ -60,6 +60,38 @@ const tools = {
       "instruction",
     ]),
   ],
+  decide: [
+    "Ask the AI that Jarvis uses typed questions about the screen. Nothing is done.",
+    object(
+      {
+        questions: {
+          type: "array",
+          minItems: 1,
+          maxItems: 12,
+          items: object(
+            {
+              name: text("A short name for the answer"),
+              kind: { type: "string", enum: ["predicate", "choice", "score"] },
+              instructions: text("The question"),
+              options: {
+                type: "array",
+                items: { type: "string" },
+                description: "Only for a choice",
+              },
+              levels: {
+                type: "integer",
+                minimum: 2,
+                maximum: 10,
+                description: "Only for a score",
+              },
+            },
+            ["name", "kind", "instructions"],
+          ),
+        },
+      },
+      ["questions"],
+    ),
+  ],
   stop: ["Stop the current task and everything that waits.", object()],
   set_mode: ["Change what Jarvis does with steps.", object({ mode }, ["mode"])],
 };

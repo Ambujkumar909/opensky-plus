@@ -46,6 +46,7 @@ Claude Code, Codex, Cursor and other programs that speak MCP can use the Jarvis 
 | `jarvis_task_status`, `jarvis_tasks` | How a task went.                                                          |
 | `jarvis_act`                         | Up to 8 steps for the picture it saw last.                                |
 | `jarvis_point`                       | Points at something for you. Nothing is clicked.                          |
+| `jarvis_decide`                      | Typed questions about the screen for the AI that Jarvis uses.             |
 | `jarvis_stop`                        | Stops everything.                                                         |
 | `jarvis_set_mode`                    | Changes the mode, but never to one that does more than the one you chose. |
 

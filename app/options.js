@@ -27,6 +27,13 @@ const options = {
   buddy: flag,
   // Other programs on this computer can ask for things. Off until turned on.
   outside: flag,
+  // An AI looks at steps that wouldn't ask. It can only add questions.
+  secondCheck: flag,
+  checkModel: (value) =>
+    Object.values(value).every(
+      (model) =>
+        typeof model === "string" && /^[~a-zA-Z0-9._:/-]{0,160}$/.test(model),
+    ),
   buddyFollows: flag,
   // Marks on the screen, and whether the AI's pictures have them.
   draws: flag,

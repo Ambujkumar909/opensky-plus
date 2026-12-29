@@ -125,6 +125,8 @@ const { Tracker } = require("./tracker");
 const { Desk } = require("./desk");
 const { Control, tasksIn } = require("./control");
 const { Outside } = require("./outside");
+const { Judge } = require("./judge");
+const ChatCompletions = require("./chat-completions");
 const { Buddy } = require("./buddy");
 const { useConnectorFolder, installConnector } = require("./connector");
 const codex = require("./codex");
@@ -832,6 +834,36 @@ const guard = new Guard({
   movement,
   clipboard: () => clipboard.readText(),
   wanted: (href) => askedFor(href, request?.text ?? ""),
+  second: async ({ step, item, app, frame, signal }) =>
+    config.secondCheck === true
+      ? judge.effect({
+          step,
+          name: item?.name,
+          app: app?.name,
+          wanted: request?.text,
+          frame,
+          signal,
+        })
+      : null,
+});
+// Asks the service that sees the screen anyway, if it can answer one question
+// by itself. A live conversation and ChatGPT's own program can't.
+const judges = () =>
+  configured() && clientOf(provider())?.prototype instanceof ChatCompletions;
+const judge = new Judge({
+  client() {
+    const mode = provider();
+    if (!judges()) return null;
+    const { [mode]: model } = modelSettings(config, providerEnv);
+    return new (clientOf(mode))(apiKey(), {
+      provider: mode,
+      model: config.checkModel?.[mode] || model,
+      ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+      tr: trace,
+      working: () => false,
+      status() {},
+    });
+  },
 });
 function reviewMode() {
   return reviewLevel(config);
@@ -981,7 +1013,11 @@ function change(name, value) {
     refreshSettings();
     return settings();
   }
-  const next = setOption(config, name, value);
+  // Each service keeps its own model for the second check.
+  const next =
+    name === "checkModel"
+      ? setOption(config, name, { ...config.checkModel, [provider()]: value })
+      : setOption(config, name, value);
   if (name === "autoListen" && value && config.voice === false)
     throw Error("Turn on Voice first.");
   write(next);
@@ -1039,6 +1075,9 @@ function settings() {
     memory: config.memory !== false,
     history: config.history !== false,
     outside: config.outside === true,
+    secondCheck: config.secondCheck === true,
+    canSecondCheck: judges(),
+    checkModel: config.checkModel?.[connection] || "",
     buddy: config.buddy !== false,
     buddyFollows: config.buddyFollows !== false,
     canBuddy: !linux,
@@ -1243,6 +1282,11 @@ const ops = {
     control.free();
     control.mode(mode);
     return { mode: workMode(config.mode) };
+  },
+  // Questions about the screen, answered by the AI and never acted on.
+  async decide({ questions }) {
+    const { image } = await control.look();
+    return judge.answers(questions, image, AbortSignal.timeout(35000));
   },
   async point({ instruction }) {
     if (typeof instruction !== "string" || !instruction.trim())
@@ -3736,6 +3780,26 @@ function configured() {
 // Whether the private AI needs long for a picture on this computer. It stays
 // true when the connection closes and opens again.
 const privatePace = { slow: false };
+// What speaks to each service.
+const clientOf = (mode) =>
+  ({
+    chatgpt: Subscription,
+    openai: OpenAI,
+    google: Google,
+    api: Live,
+    gemini: Gemini,
+    routerlive: Gemini,
+    here: LocalVision,
+    ollama: LocalVision,
+    studio: LocalVision,
+    minicpm: MiniCPM,
+    openrouter: config.routerAudio ? OpenRouter : OpenRouterText,
+    trustedrouter: TrustedRouter,
+    vercel: Vercel,
+    anthropic: Anthropic,
+    deepseek: DeepSeek,
+    custom: CustomGateway,
+  })[mode];
 function connect(Other) {
   if (waylandOnly) throw Error(tr(localOnlyMessage));
   if (!Other && !configured())
@@ -3750,26 +3814,7 @@ function connect(Other) {
   const key = apiKey();
   if (!Other && slots[mode] && mode !== "custom" && !key)
     throw Error("Check your " + serviceName(mode) + " API key.");
-  const Client =
-    Other ||
-    {
-      chatgpt: Subscription,
-      openai: OpenAI,
-      google: Google,
-      api: Live,
-      gemini: Gemini,
-      routerlive: Gemini,
-      here: LocalVision,
-      ollama: LocalVision,
-      studio: LocalVision,
-      minicpm: MiniCPM,
-      openrouter: config.routerAudio ? OpenRouter : OpenRouterText,
-      trustedrouter: TrustedRouter,
-      vercel: Vercel,
-      anthropic: Anthropic,
-      deepseek: DeepSeek,
-      custom: CustomGateway,
-    }[mode];
+  const Client = Other || clientOf(mode);
   let settled;
   // Only when a request is on its way. While somebody is still talking, the
   // bar stays, with Stop in reach.

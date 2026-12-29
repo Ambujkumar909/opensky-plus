@@ -130,7 +130,6 @@ class ChatCompletions {
     if (this.closed) return;
     this.turn?.abort();
     const { label } = this.constructor;
-    const endpoint = this.constructor.endpoint ?? this.endpoint;
     const turn = pending?.controller ?? new AbortController();
     this.turn = turn;
     try {
@@ -220,19 +219,11 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const res = await this.send(endpoint, {
-          method: "POST",
-          redirect: "error",
-          signal: requestSignal,
-          headers: {
-            ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
-            "Content-Type": "application/json",
-            ...this.constructor.headers,
+        const res = await this.post(messages, dialogue, requestSignal).catch(
+          (e) => {
+            throw Error(this.failure(e));
           },
-          body: JSON.stringify(this.payload(messages, dialogue)),
-        }).catch((e) => {
-          throw Error(this.failure(e));
-        });
+        );
         if (!res.ok) throw await this.refused(res, requestSignal, label);
         let message, calls, answer, next;
         try {
@@ -337,6 +328,44 @@ class ChatCompletions {
           : e.message,
       );
     }
+  }
+  post(messages, dialogue, signal) {
+    return this.send(this.constructor.endpoint ?? this.endpoint, {
+      method: "POST",
+      redirect: "error",
+      signal,
+      headers: {
+        ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
+        "Content-Type": "application/json",
+        ...this.constructor.headers,
+      },
+      body: JSON.stringify(this.payload(messages, dialogue)),
+    });
+  }
+  // One question outside the conversation, with no tools to act with.
+  async consult(system, text, image, signal) {
+    const { label } = this.constructor;
+    const content = [
+      { type: "text", text },
+      ...(image ? [{ type: "image_url", image_url: { url: image } }] : []),
+    ];
+    const messages = [
+      { role: "system", content: system },
+      { role: "user", content },
+    ];
+    const res = await this.post(messages, true, signal);
+    if (!res.ok)
+      throw Object.assign(await this.refused(res, signal, label), {
+        status: res.status,
+      });
+    const message = await this.read(res, signal, () => {}, label).catch(
+      (error) => {
+        // It answered, but with nothing anybody can use.
+        if (!signal.aborted) error.answered = true;
+        throw error;
+      },
+    );
+    return typeof message?.content === "string" ? message.content : "";
   }
   async refused(res, signal, label) {
     return serviceError(label, res.status);

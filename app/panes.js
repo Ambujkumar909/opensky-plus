@@ -37,6 +37,24 @@ const panes = {
   privacy: ["Privacy", "lock", "ok"],
   about: ["About", "info", "gray"],
 };
+// The same service with another model, such as a quicker one.
+function checkerModels() {
+  const list = (serviceFor(prefs.provider)?.models || []).filter(
+    (model) => !model.live && model.connection === prefs.provider,
+  );
+  return (
+    list.length > 1 &&
+    choices(
+      tr("Model for the second check"),
+      [
+        { value: "", title: tr("The same as your AI"), badge: tr("Suggested") },
+        ...list.map(({ id, name }) => ({ value: id, title: name })),
+      ],
+      prefs.checkModel,
+      attempt((model) => set("checkModel", model)),
+    )
+  );
+}
 const barPages = { ...pages };
 Object.assign(pages, {
   general() {
@@ -105,6 +123,17 @@ Object.assign(pages, {
   safety() {
     return [
       ...barPages.ask(),
+      lab("Second check"),
+      ...(prefs.canSecondCheck
+        ? [
+            switches(
+              "secondCheck",
+              "Let an AI check steps that don’t ask",
+              "It sees the screen and the step, and can only add a question. This takes a moment and costs a little more.",
+            ),
+            prefs.secondCheck && checkerModels(),
+          ]
+        : [tip(tr("Not with this AI. Choose one with an API key."))]),
       lab("Stopping"),
       row(tr("Stop"), "", tr("Esc, always on")),
       toleranceRow(),
