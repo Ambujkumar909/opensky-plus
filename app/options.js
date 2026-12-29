@@ -16,6 +16,9 @@ const options = {
   automaticUpdates: flag,
   reviewMode: (value) => ["matters", "all", "never"].includes(value),
   speed: (value) => ["", "priority", "ultrafast"].includes(value),
+  speakReplies: flag,
+  speakVoice: (value) => typeof value === "string" && value.length <= 300,
+  speakRate: (value) => [0.8, 1, 1.25].includes(value),
   pointerMode: (value) => value === pointerMode(value),
   language: (value) =>
     typeof value === "string" && languageCode(value) === value,

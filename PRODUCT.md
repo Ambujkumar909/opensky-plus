@@ -363,6 +363,19 @@ When Small starts in English and gives another language more than half the proba
 
 **Code and tests.** [audio.js](app/audio.js) reads the microphone, [speech.js](app/speech.js) notices where a sentence starts and ends, and [whisper.js](app/whisper.js) runs the speech program. [local-services.js](app/local-services.js) talks to it. Tests: [whisper](test/whisper.test.js), [early transcription](test/early-transcription.test.js), [local services](test/local-services.test.js). [check-voice.js](scripts/check-voice.js) measures how well it hears spoken requests in a quiet and a noisy room.
 
+## Spoken replies
+
+Under **Settings → Voice → Spoken replies**, Deskling can read its answers aloud. It’s off until you turn it on. You choose the voice and one of three speeds, and **Hear it** plays a sample.
+
+### Rules
+
+| Rule | What must stay true |
+| --- | --- |
+| **SPEAK-1** | Only a voice on this computer is used. A voice that sends text to a server never is, even if there’s no other. |
+| **SPEAK-2** | While it speaks, the microphone delivers silence, so it can’t take its own words for a request or for “Allow”. |
+| **SPEAK-3** | Esc, Stop, a question and new work end it at once. |
+| **SPEAK-4** | Code and full web addresses are left out, and a long answer is cut after a sentence. |
+
 ## Built-in commands
 
 Deskling understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.

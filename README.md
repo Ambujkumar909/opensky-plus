@@ -10,6 +10,7 @@ It is based on [Opensky](https://github.com/saadkamal/opensky) 0.9.19 by Saad Ka
 
 - **Safer clicks.** Accept, Agree, sign-ins, passwords and closing things always ask first, in 16 languages.
 - **Practice mode.** Shows each step on screen and does nothing. **Guide mode** only points.
+- **Spoken replies.** Read aloud by a voice on your own computer. Off until you turn it on.
 - **Speed.** Careful, Normal or Fast.
 
 [GAPS.md](GAPS.md) lists every feature of Freefall's Mac app and where it stands here.

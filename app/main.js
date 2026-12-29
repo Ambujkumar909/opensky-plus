@@ -923,6 +923,9 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    speakReplies: config.speakReplies === true,
+    speakVoice: config.speakVoice || "",
+    speakRate: config.speakRate || 1,
     pace: paceName(config),
     mode: workMode(config.mode),
     reviewMode: reviewMode(),
@@ -3576,6 +3579,13 @@ ipcMain.on("stop", (event, reason) => {
   if (event.sender === bar?.webContents && reason === "microphone")
     return stop("Voice stopped. Check your microphone and try again.");
   stop();
+});
+// Escape also ends an answer that is being read aloud after the work is done.
+ipcMain.on("spoken", (event, on) => {
+  if (event.sender !== bar?.webContents) return;
+  if (on === true) watchEscape();
+  else if (!busy && !voice && !numbers.active)
+    globalShortcut.unregister("Escape");
 });
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();

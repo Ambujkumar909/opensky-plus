@@ -1128,6 +1128,20 @@ const korean = {
     "신중히는 단계마다 기다려서 따라가기 쉽습니다.",
   Careful: "신중히",
   "Only payments, terms and passwords": "결제, 약관, 암호만",
+  "The rest is in the bar.": "나머지는 바에 있습니다.",
+  "Spoken replies": "소리로 답하기",
+  "No voice found on {computer}. Add one in your system’s speech settings.":
+    "{computer}에 음성이 없습니다. 시스템의 음성 설정에서 추가하세요.",
+  "Reads answers aloud. Esc or Stop ends it.":
+    "답을 소리 내어 읽습니다. Esc나 중지로 끝냅니다.",
+  "Speaking speed": "말하는 속도",
+  Slow: "느리게",
+  "Speaking voice": "읽는 목소리",
+  "Fits the language of the answer": "답의 언어에 맞춥니다",
+  "Hear it": "들어 보기",
+  "This is how I sound.": "제 목소리는 이렇습니다.",
+  "Only voices on {computer} are used. The microphone waits while it speaks.":
+    "{computer}에 있는 음성만 씁니다. 말하는 동안 마이크는 기다립니다.",
 };
 
 const simplifiedChinese = {
@@ -2207,6 +2221,20 @@ const simplifiedChinese = {
     "“谨慎”会在每一步后稍等，方便你跟上。",
   Careful: "谨慎",
   "Only payments, terms and passwords": "只有付款、条款和密码",
+  "The rest is in the bar.": "其余内容在栏中。",
+  "Spoken replies": "语音回复",
+  "No voice found on {computer}. Add one in your system’s speech settings.":
+    "{computer}上没有找到语音。请在系统的语音设置中添加。",
+  "Reads answers aloud. Esc or Stop ends it.":
+    "朗读回答。按 Esc 或“停止”结束。",
+  "Speaking speed": "语速",
+  Slow: "慢",
+  "Speaking voice": "朗读语音",
+  "Fits the language of the answer": "与回答的语言一致",
+  "Hear it": "试听",
+  "This is how I sound.": "我的声音是这样的。",
+  "Only voices on {computer} are used. The microphone waits while it speaks.":
+    "只使用{computer}上的语音。朗读时麦克风会暂停聆听。",
 };
 
 const traditionalChinese = {
@@ -3287,6 +3315,20 @@ const traditionalChinese = {
     "「謹慎」會在每一步後稍等，方便你跟上。",
   Careful: "謹慎",
   "Only payments, terms and passwords": "只有付款、條款和密碼",
+  "The rest is in the bar.": "其餘內容在列中。",
+  "Spoken replies": "語音回覆",
+  "No voice found on {computer}. Add one in your system’s speech settings.":
+    "{computer}上找不到語音。請在系統的語音設定中加入。",
+  "Reads answers aloud. Esc or Stop ends it.":
+    "朗讀回答。按 Esc 或「停止」結束。",
+  "Speaking speed": "語速",
+  Slow: "慢",
+  "Speaking voice": "朗讀語音",
+  "Fits the language of the answer": "與回答的語言一致",
+  "Hear it": "試聽",
+  "This is how I sound.": "我的聲音是這樣的。",
+  "Only voices on {computer} are used. The microphone waits while it speaks.":
+    "只使用{computer}上的語音。朗讀時麥克風會暫停聆聽。",
 };
 
 const translations = {

@@ -5,6 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { translate } = require("../app/i18n");
 
+const silent = { say: () => false, stop() {}, speaking: () => false };
 // The real bar script with just enough of a page around it.
 function loadBar(options = {}) {
   const elements = new Map();
@@ -121,6 +122,7 @@ function loadBar(options = {}) {
       set() {}
     },
     loudness: () => 0,
+    createSpeaker: options.speaker || (() => silent),
     draw: (name) => element(name),
     drawScreen: (_, video) => video.srcObject.name,
     h,
@@ -1523,4 +1525,44 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   get("prompt").value = "scroll down";
   get("prompt").oninput();
   assert.equal(bar.style.width, "320px");
+});
+
+test("answers are read aloud only if asked for, and the microphone is deaf meanwhile", async () => {
+  const said = [];
+  let on = false;
+  const speaker = () => ({
+    say: (text, options) => (said.push([text, options.voice]), (on = true)),
+    stop: () => (on = false),
+    speaking: () => on,
+  });
+  const quiet = loadBar({ speaker, prefs: { language: "auto" } });
+  await quiet.ui("end", { kind: "reply", text: "Over budget." });
+  assert.deepEqual(said, []);
+
+  const prefs = { speakReplies: true, speakVoice: "david", language: "auto" };
+  const bar = loadBar({ speaker, prefs });
+  await bar.ui("listen");
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const block = new Uint8Array(960).fill(7).buffer;
+  const hear = () => {
+    bar.processors[0].port.onmessage({ data: block });
+    return new Uint8Array(bar.sent.at(-1)[1]);
+  };
+  assert.ok(hear().every((n) => n === 7));
+  await bar.ui("end", { kind: "reply", text: "Over budget." });
+  assert.deepEqual(said, [["Over budget.", "david"]]);
+  // Its own words must not become the next request.
+  assert.equal(hear().length, 960);
+  assert.ok(hear().every((n) => n === 0));
+  // A question, new work or Stop ends it.
+  for (const end of [
+    () => bar.ui("review", true),
+    () => bar.ui("busy", true),
+    () => bar.ui("reset"),
+    () => bar.get("stop").onclick(),
+  ]) {
+    on = true;
+    await end();
+    assert.equal(on, false);
+  }
 });

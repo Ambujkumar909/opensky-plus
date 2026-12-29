@@ -435,6 +435,11 @@ const pages = {
         attempt((on) => set("voice", on)),
       ),
       section("language", tr("Language"), languageName(prefs.language)),
+      section(
+        "speaking",
+        tr("Spoken replies"),
+        tr(prefs.speakReplies ? "On" : "Off"),
+      ),
       prefs.voice &&
         toggles(
           tr("Start listening when Deskling opens"),
@@ -453,6 +458,80 @@ const pages = {
           attempt((on) => set("autoListen", on)),
         ),
       ...[hearing()].flat(),
+    ];
+  },
+  speaking() {
+    const voices = localVoices(globalThis.speechSynthesis?.getVoices() || []);
+    const { language, locale } = prefs;
+    const mine = (language !== "auto" && language) || locale || "en";
+    const near = voices.filter((v) => v.lang.slice(0, 2) === mine.slice(0, 2));
+    const list = near.length ? near : voices;
+    if (!voices.length)
+      return [
+        tip(
+          tr(
+            "No voice found on {computer}. Add one in your system’s speech settings.",
+            { computer: here() },
+          ),
+          "warn",
+        ),
+      ];
+    return [
+      toggles(
+        tr("Spoken replies"),
+        tr("Reads answers aloud. Esc or Stop ends it."),
+        prefs.speakReplies,
+        attempt((on) => set("speakReplies", on)),
+      ),
+      row(
+        tr("Speaking speed"),
+        "",
+        segments(
+          tr("Speaking speed"),
+          [
+            [0.8, tr("Slow")],
+            [1, tr("Normal")],
+            [1.25, tr("Fast")],
+          ],
+          prefs.speakRate,
+          attempt((rate) => set("speakRate", rate)),
+        ),
+      ),
+      choices(
+        tr("Speaking voice"),
+        [
+          {
+            value: "",
+            title: tr("Automatic"),
+            detail: tr("Fits the language of the answer"),
+            badge: tr("Suggested"),
+          },
+          ...list.map((v) => ({
+            value: v.voiceURI,
+            title: v.name,
+            detail: v.lang,
+          })),
+        ],
+        list.some((v) => v.voiceURI === prefs.speakVoice)
+          ? prefs.speakVoice
+          : "",
+        attempt((voice) => set("speakVoice", voice)),
+      ),
+      two(
+        btn("sec", tr("Hear it"), () =>
+          speaker.say(tr("This is how I sound."), {
+            voice: prefs.speakVoice,
+            rate: prefs.speakRate,
+            language: prefs.locale || "en",
+          }),
+        ),
+      ),
+      tip(
+        tr(
+          "Only voices on {computer} are used. The microphone waits while it speaks.",
+          { computer: here() },
+        ),
+      ),
     ];
   },
   language() {
@@ -779,12 +858,16 @@ const pages = {
     ];
   },
 };
+globalThis.speechSynthesis?.addEventListener("voiceschanged", () => {
+  if (page === "speaking") applyPrefs(prefs);
+});
 const titles = {
   ai: ["Your AI", "main"],
   models: ["More models", "ai"],
   switch: ["Switch AI", "ai"],
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
+  speaking: ["Spoken replies", "voice"],
   mode: ["What it does", "main"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],

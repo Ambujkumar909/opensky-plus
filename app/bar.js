@@ -9,6 +9,27 @@ closeReply.append(draw("close"));
 $("go").append(draw("mic"));
 $("stop").append(draw("stop"));
 
+// While it speaks, the microphone hears silence. Otherwise it would take its
+// own answer for the next request.
+const speaker = createSpeaker({
+  synth: globalThis.speechSynthesis,
+  Utterance: globalThis.SpeechSynthesisUtterance,
+  changed: (on) => {
+    sky.send("spoken", on);
+    refresh();
+  },
+});
+function speak(text) {
+  if (!prefs?.speakReplies || !text) return;
+  const { language, locale } = prefs;
+  speaker.say(text, {
+    voice: prefs.speakVoice,
+    rate: prefs.speakRate,
+    language: language && language !== "auto" ? language : locale || "en",
+    more: tr("The rest is in the bar."),
+  });
+}
+
 let prefs,
   lesson,
   // What the bar is doing. Only the main process changes it, except for a
@@ -131,7 +152,7 @@ function refresh() {
   $("carry").hidden = mode !== "paused";
   $("mark").hidden = !["working", "done"].includes(mode);
   $("mark").className = "st " + (mode === "done" ? "ok" : "go");
-  $("stop").hidden = !(running || recording || lesson);
+  $("stop").hidden = !(running || recording || lesson || speaker.speaking());
   // Typing works without a microphone. The button then sends what's written.
   const voiceOff =
     !!lesson || prefs?.oneWindow || prefs?.wayland || prefs?.voice === false;
@@ -347,9 +368,11 @@ function finish({ kind, text, notice: problem }) {
   if (kind === "reply") {
     show(voice ? "listening" : "idle");
     showReply(text);
+    speak(text);
     return announce(withoutMarks(text));
   }
   show("done", text);
+  speak(text);
   doneTimer = setTimeout(() => {
     if (mode === "done") show(voice ? "listening" : "idle");
   }, 2000);
@@ -389,6 +412,7 @@ function releaseDisplay() {
   current?.getTracks().forEach((t) => t.stop());
 }
 function reset() {
+  speaker.stop();
   version++;
   releaseDisplay();
   clearTimeout(audioTimer);
@@ -470,8 +494,9 @@ async function startVoice(automatic, trialId) {
       audioReady = true;
       refresh();
     }
-    wave.set(loudness(data));
-    sky.send("audio", data);
+    const heard = speaker.speaking() ? new ArrayBuffer(data.byteLength) : data;
+    wave.set(loudness(heard));
+    sky.send("audio", heard);
   };
   context
     .createMediaStreamSource(stream)
@@ -593,7 +618,10 @@ closeReply.onclick = () => {
   refresh();
   sky.send("hide");
 };
-$("stop").onclick = () => sky.send("stop");
+$("stop").onclick = () => {
+  speaker.stop();
+  sky.send("stop");
+};
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
@@ -906,6 +934,7 @@ sky.on("ui", async (name, data) => {
       else if (mode === "paused") show("listening");
       break;
     case "review":
+      speaker.stop();
       // The question has its own window, right on top of the bar.
       if (data) show("waiting", tr("Waiting for you"));
       else if (mode === "waiting") show(voice ? "listening" : "working");
@@ -941,6 +970,7 @@ sky.on("ui", async (name, data) => {
       finish(data);
       break;
     case "busy":
+      if (data) speaker.stop();
       busy = data;
       if (!busy && ["working", "recording", "waiting"].includes(mode))
         show(voice ? "listening" : "idle");

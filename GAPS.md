@@ -41,7 +41,7 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 | --- | --- | --- | --- |
 | Speak a request, on-device speech to text | seen | there | |
 | Live spoken conversation | seen | there | Needs a paid live model |
-| Spoken replies | seen | missing | With the system's own offline voices |
+| Spoken replies | seen | built | With the system's own offline voices. Freefall can also use a paid cloud voice, which is left out |
 | Pick a microphone | seen | missing | |
 | Many languages | seen | there | |
 

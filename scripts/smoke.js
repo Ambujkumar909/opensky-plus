@@ -338,6 +338,8 @@ app
       "switch",
       "voice",
       "language",
+      "speaking",
+      "mode",
       "ask",
       "access",
       "shortcut",
