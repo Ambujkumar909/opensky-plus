@@ -10,6 +10,7 @@ const stopListening = () => {};
 const speaker = globalThis.createSpeaker?.({
   synth: globalThis.speechSynthesis,
   Utterance: globalThis.SpeechSynthesisUtterance,
+  cloud: createCloudVoice({ sky, Context: globalThis.AudioContext }),
   changed: () => {},
 });
 function fail(error) {

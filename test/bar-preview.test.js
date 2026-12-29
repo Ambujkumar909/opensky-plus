@@ -122,6 +122,7 @@ function loadBar(options = {}) {
       set() {}
     },
     loudness: () => 0,
+    createCloudVoice: () => null,
     createSpeaker: options.speaker || (() => silent),
     draw: (name) => element(name),
     drawScreen: (_, video) => video.srcObject.name,

@@ -1333,6 +1333,13 @@ const korean = {
   "The speech model couldn’t be removed. Try again.":
     "음성 모델을 제거하지 못했습니다. 다시 시도하세요.",
   Remove: "제거",
+  "Voice engine": "음성 엔진",
+  "OpenAI (cloud)": "OpenAI(클라우드)",
+  "OpenAI voice": "OpenAI 음성",
+  "The text of each answer goes to OpenAI with your key, which costs a little. Without a connection, a voice on {computer} speaks.":
+    "각 답변의 텍스트가 내 키로 OpenAI에 전송되며 약간의 비용이 듭니다. 연결되지 않으면 {computer}의 음성으로 말합니다.",
+  "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
+    "OpenAI 음성을 사용하려면 OpenAI 키가 필요하며 모델에서 추가할 수 있습니다. 그때까지는 {computer}의 음성으로 말합니다.",
 };
 
 const simplifiedChinese = {
@@ -2611,6 +2618,13 @@ const simplifiedChinese = {
   "The speech model couldn’t be removed. Try again.":
     "无法移除语音模型。请重试。",
   Remove: "移除",
+  "Voice engine": "语音引擎",
+  "OpenAI (cloud)": "OpenAI（云端）",
+  "OpenAI voice": "OpenAI 语音",
+  "The text of each answer goes to OpenAI with your key, which costs a little. Without a connection, a voice on {computer} speaks.":
+    "每个回答的文字都会用你的密钥发送给 OpenAI，会产生少量费用。没有连接时，由{computer}上的语音朗读。",
+  "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
+    "OpenAI 的语音需要 OpenAI 密钥，可在“模型”中添加。在此之前，由{computer}上的语音朗读。",
 };
 
 const traditionalChinese = {
@@ -3890,6 +3904,13 @@ const traditionalChinese = {
   "The speech model couldn’t be removed. Try again.":
     "無法移除語音模型。請再試一次。",
   Remove: "移除",
+  "Voice engine": "語音引擎",
+  "OpenAI (cloud)": "OpenAI（雲端）",
+  "OpenAI voice": "OpenAI 語音",
+  "The text of each answer goes to OpenAI with your key, which costs a little. Without a connection, a voice on {computer} speaks.":
+    "每個回答的文字都會用你的金鑰傳送給 OpenAI，會產生少量費用。沒有連線時，由{computer}上的語音朗讀。",
+  "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
+    "OpenAI 的語音需要 OpenAI 金鑰，可在「模型」中加入。在此之前，由{computer}上的語音朗讀。",
 };
 
 const translations = {

@@ -223,6 +223,7 @@ test("an error somebody can read as written is translated", () => {
     "The speech model stopped.",
     "This AI can’t answer questions like these.",
     "Missing AX result",
+    "No OpenAI voice.",
     "Jarvis is closing.",
     "Jarvis only opens secure web addresses.",
     "Pointer outside the shared display.",

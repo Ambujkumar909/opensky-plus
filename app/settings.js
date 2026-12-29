@@ -584,7 +584,8 @@ const pages = {
     const mine = (language !== "auto" && language) || locale || "en";
     const near = voices.filter((v) => v.lang.slice(0, 2) === mine.slice(0, 2));
     const list = near.length ? near : voices;
-    if (!voices.length)
+    const { cloudVoice } = prefs;
+    if (!voices.length && !cloudVoice && !prefs.canCloudVoice)
       return [
         tip(
           tr(
@@ -615,6 +616,31 @@ const pages = {
           attempt((rate) => set("speakRate", rate)),
         ),
       ),
+      row(
+        tr("Voice engine"),
+        "",
+        segments(
+          tr("Voice engine"),
+          [
+            ["", here()],
+            ["openai", tr("OpenAI (cloud)")],
+          ],
+          cloudVoice ? "openai" : "",
+          attempt((engine) =>
+            set("cloudVoice", engine && prefs.cloudVoices[0]),
+          ),
+        ),
+      ),
+      cloudVoice &&
+        choices(
+          tr("OpenAI voice"),
+          prefs.cloudVoices.map((voice) => ({
+            value: voice,
+            title: voice[0].toUpperCase() + voice.slice(1),
+          })),
+          cloudVoice,
+          attempt((voice) => set("cloudVoice", voice)),
+        ),
       choices(
         tr("Speaking voice"),
         [
@@ -639,16 +665,28 @@ const pages = {
         btn("sec", tr("Hear it"), () =>
           speaker.say(tr("This is how I sound."), {
             voice: prefs.speakVoice,
+            cloudVoice,
             rate: prefs.speakRate,
             language: prefs.locale || "en",
           }),
         ),
       ),
       tip(
-        tr(
-          "Only voices on {computer} are used. The microphone waits while it speaks.",
-          { computer: here() },
-        ),
+        !cloudVoice
+          ? tr(
+              "Only voices on {computer} are used. The microphone waits while it speaks.",
+              { computer: here() },
+            )
+          : prefs.canCloudVoice
+            ? tr(
+                "The text of each answer goes to OpenAI with your key, which costs a little. Without a connection, a voice on {computer} speaks.",
+                { computer: here() },
+              )
+            : tr(
+                "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.",
+                { computer: here() },
+              ),
+        cloudVoice && !prefs.canCloudVoice && "warn",
       ),
     ];
   },

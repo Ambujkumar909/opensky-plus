@@ -14,6 +14,7 @@ $("stop").append(draw("stop"));
 const speaker = createSpeaker({
   synth: globalThis.speechSynthesis,
   Utterance: globalThis.SpeechSynthesisUtterance,
+  cloud: createCloudVoice({ sky, Context: globalThis.AudioContext }),
   changed: (on) => {
     sky.send("spoken", on);
     refresh();
@@ -24,6 +25,7 @@ function speak(text) {
   const { language, locale } = prefs;
   speaker.say(text, {
     voice: prefs.speakVoice,
+    cloudVoice: prefs.cloudVoice,
     rate: prefs.speakRate,
     language: language && language !== "auto" ? language : locale || "en",
     more: tr("The rest is in the bar."),

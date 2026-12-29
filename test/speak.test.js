@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cloudSpeech, cloudVoices } = require("../app/cloud-voice");
 const {
+  createCloudVoice,
   createSpeaker,
   pickVoice,
   speakable,
@@ -130,4 +132,143 @@ test("only a known speed and a short voice name are kept", () => {
     assert.throws(() => setOption({}, "speakRate", value));
   assert.throws(() => setOption({}, "speakVoice", "x".repeat(301)));
   assert.throws(() => setOption({}, "speakReplies", "yes"));
+});
+
+const pcm = (samples) => new Uint8Array(new Int16Array(samples).buffer);
+test("OpenAI’s voice gets the words and nothing else, and hands over whole samples", async () => {
+  const sent = [];
+  const body = (...parts) =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          for (const part of parts) controller.enqueue(part);
+          controller.close();
+        },
+      }),
+    );
+  const collect = async (response, options) => {
+    const out = [];
+    for await (const part of cloudSpeech("Hello", {
+      key: "sk-1",
+      voice: "nova",
+      speed: 1.25,
+      signal: new AbortController().signal,
+      request: async (url, init) => (sent.push({ url, ...init }), response),
+      ...options,
+    }))
+      out.push(part);
+    return out;
+  };
+  const sound = pcm(Array.from({ length: 5000 }, (_, i) => i));
+  const parts = await collect(
+    body(
+      sound.subarray(0, 4801),
+      sound.subarray(4801, 4803),
+      sound.subarray(4803),
+    ),
+  );
+  assert.ok(parts.every(({ length }) => length % 2 === 0));
+  assert.deepEqual(Buffer.concat(parts), Buffer.from(sound));
+  const [{ url, headers, redirect, body: asked }] = sent;
+  assert.equal(url, "https://api.openai.com/v1/audio/speech");
+  assert.equal(redirect, "error");
+  assert.equal(headers.Authorization, "Bearer sk-1");
+  assert.deepEqual(JSON.parse(asked), {
+    model: "gpt-4o-mini-tts",
+    input: "Hello",
+    voice: "nova",
+    response_format: "pcm",
+    speed: 1.25,
+  });
+  assert.deepEqual(await collect(body()), []);
+  assert.deepEqual(await collect(body(new Uint8Array(1))), []);
+  await assert.rejects(
+    collect(new Response("no", { status: 401 })),
+    (error) => {
+      assert.match(error.message, /401/);
+      assert.doesNotMatch(error.message, /sk-1/);
+      return true;
+    },
+  );
+  await collect(body(), { voice: "constructor" });
+  assert.equal(JSON.parse(sent.at(-1).body).voice, cloudVoices[0]);
+  assert.throws(() => setOption({}, "cloudVoice", "mine"));
+  assert.equal(setOption({}, "cloudVoice", "").cloudVoice, "");
+});
+test("a cloud voice plays in order, stops at once and falls back to one here", async () => {
+  let hear, answer;
+  const asked = [];
+  const started = [];
+  class Context {
+    currentTime = 0;
+    createBuffer = (_, length) => ({
+      duration: length / 24e6,
+      copyToChannel() {},
+    });
+    createBufferSource = () => ({
+      connect() {},
+      start: (at) => started.push(at),
+    });
+    close = async () => {
+      this.closed = true;
+    };
+  }
+  const sky = {
+    on: (_, fn) => (hear = fn),
+    invoke: (...args) => {
+      asked.push(args);
+      return args[2]
+        ? new Promise((resolve, reject) => (answer = { resolve, reject }))
+        : Promise.resolve();
+    },
+  };
+  const spoken = [];
+  const changes = [];
+  const speaker = createSpeaker({
+    synth: {
+      getVoices: () => voices,
+      speak: (u) => spoken.push(u.text),
+      cancel() {},
+    },
+    Utterance,
+    cloud: createCloudVoice({ sky, Context }),
+    changed: (on) => changes.push(on),
+    wait: 0,
+  });
+  const say = (text) =>
+    speaker.say(text, { cloudVoice: "ash", language: "en", rate: 1.25 });
+  assert.equal(say("One"), true);
+  assert.deepEqual(asked.at(-1), ["cloudVoice", 1, "One", "ash", 1.25]);
+  hear(1, pcm([1, 2, 3]));
+  hear(1, pcm([4]));
+  hear(7, pcm([4]));
+  assert.equal(started.length, 2);
+  assert.ok(started[1] > started[0]);
+  answer.resolve();
+  await soon(120);
+  assert.deepEqual(changes, [true, false]);
+  assert.deepEqual(spoken, []);
+  // Stop, and what still arrives stays silent.
+  say("Two");
+  const [, id] = asked.at(-1);
+  speaker.stop();
+  hear(id, pcm([1]));
+  assert.equal(started.length, 2);
+  assert.equal(asked.at(-1)[2], undefined);
+  answer.reject(Error("aborted"));
+  await soon();
+  assert.deepEqual(spoken, []);
+  assert.equal(speaker.speaking(), false);
+  // Refused before a sound.
+  say("Three");
+  answer.reject(Error("401"));
+  await soon();
+  assert.deepEqual(spoken, ["Three"]);
+  assert.equal(speaker.speaking(), true);
+  speaker.stop();
+  // Nobody chose it.
+  speaker.say("Four", { language: "en" });
+  assert.deepEqual(spoken, ["Three", "Four"]);
+  assert.equal(asked.filter((args) => args[2]).length, 3);
+  speaker.stop();
 });

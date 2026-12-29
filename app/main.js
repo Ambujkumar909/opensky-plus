@@ -87,6 +87,7 @@ const {
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
 const { Ears } = require("./ears");
+const { cloudVoices, cloudSpeech } = require("./cloud-voice");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
 const { OpenAI, Google } = require("./openai");
@@ -1130,6 +1131,9 @@ function settings() {
     speakReplies: config.speakReplies === true,
     speakVoice: config.speakVoice || "",
     speakRate: config.speakRate || 1,
+    cloudVoice: config.cloudVoice || "",
+    cloudVoices,
+    canCloudVoice: !!openAiKey(),
     countdown: config.countdown || 10,
     microphone: config.microphone || "",
     pace: paceName(config),
@@ -4185,6 +4189,33 @@ ipcMain.on("stop", (event, reason) => {
   if (event.sender === bar?.webContents && reason === "microphone")
     return stop("Voice stopped. Check your microphone and try again.");
   stop();
+});
+// Reads one text aloud with OpenAI's voice, for the window that asked. Without a
+// text it only ends the one before.
+let cloudTurn;
+function openAiKey() {
+  try {
+    return readKey("openai", config, safeStorage, providerEnv);
+  } catch {
+    return "";
+  }
+}
+setupHandler("cloudVoice", async (event, id, text, voice, speed) => {
+  if (!ours(event)) throw Error("Unknown window.");
+  cloudTurn?.abort();
+  if (typeof text !== "string" || !text) return;
+  const key = openAiKey();
+  if (!key || !config.cloudVoice) throw Error("No OpenAI voice.");
+  const { signal } = (cloudTurn = new AbortController());
+  for await (const part of cloudSpeech(text, {
+    key,
+    voice,
+    speed: [0.8, 1, 1.25].includes(speed) ? speed : 1,
+    signal,
+  })) {
+    if (signal.aborted || event.sender.isDestroyed()) return;
+    event.sender.send("speech", id, part);
+  }
 });
 // Escape also ends an answer that is being read aloud after the work is done.
 ipcMain.on("spoken", (event, on) => {

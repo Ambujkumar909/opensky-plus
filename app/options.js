@@ -1,3 +1,4 @@
+const { cloudVoices } = require("./cloud-voice");
 const { models: speechModels } = require("./ears");
 const { languageCode } = require("./languages");
 const { pointerMode } = require("./input-guard");
@@ -44,6 +45,8 @@ const options = {
   pointerPace: (value) => ["slow", "normal", "fast"].includes(value),
   speakReplies: flag,
   speakVoice: (value) => typeof value === "string" && value.length <= 300,
+  // One of OpenAI's voices, or "" for a voice on this computer.
+  cloudVoice: (value) => value === "" || cloudVoices.includes(value),
   speakRate: (value) => [0.8, 1, 1.25].includes(value),
   pointerMode: (value) => value === pointerMode(value),
   language: (value) =>
