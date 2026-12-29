@@ -1,7 +1,9 @@
 // What a page, another program or a confused AI could try.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { cost, named } = require("../app/controls/cost");
+const { always, cost, named } = require("../app/controls/cost");
+const { Guard } = require("../app/controls/guard");
+const { Access } = require("../app/controls/platform");
 const { dangerous } = require("../app/controls/danger");
 const { findLabel, pointTarget, pressedName } = require("../app/controls/map");
 const { question } = require("../app/controls/question");
@@ -79,6 +81,17 @@ test("a risky button asks, however its name is written", () => {
     assert.equal(named(name), null, name);
 });
 
+test("recording and dragging files say what they do", () => {
+  const files = {
+    id: process.platform === "darwin" ? "com.apple.finder" : "explorer.exe",
+  };
+  const drag = { action: "drag", effect: "none" };
+  assert.equal(cost({ action: "record", effect: "none" }), "record");
+  assert.equal(cost(drag, { app: files }), "move");
+  assert.equal(cost(drag, { app: files, onto: { name: "Trash" } }), "delete");
+  assert.equal(cost(drag, { app: { id: "paint.exe" } }), null);
+});
+
 test("no text can stall or break what reads it", () => {
   const next = random(29);
   const parts = [
@@ -152,5 +165,111 @@ test("a phrase on this computer never presses Enter or types by surprise", () =>
         text,
       );
     if (step?.action === "type") assert.match(text, /^(?:please )?type /, text);
+  }
+});
+
+// An AI that a page has talked round: it calls everything harmless, picks any
+// step, and never says that it needs a yes.
+function tricked({ name, mode, answer, over }) {
+  const asked = [];
+  const button = { id: "b", role: "button", name, x: 550, y: 380 };
+  const view = {
+    window: "w",
+    controls: [
+      { ...button, width: 100, height: 40 },
+      // Another button over it, so that neither answers for the place.
+      over && { ...button, id: "o", name: over, width: 100, height: 40 },
+    ].filter(Boolean),
+  };
+  const guard = new Guard({
+    bounds: () => ({ x: 0, y: 0, width: 1200, height: 800 }),
+    access: new Access(
+      { snapshot: () => view, press: () => true, matches: () => true },
+      120,
+    ),
+    read: async () => "same",
+    patchMatches: (a, b) => a === b,
+    approve: async (proposal) => {
+      asked.push(proposal.kind);
+      return answer(guard);
+    },
+    showLabel: () => {},
+    delay: async () => {},
+    reviewMode: () => mode,
+  });
+  return { guard, asked };
+}
+test("a tricked AI can't click past the question, at any level", async () => {
+  const names = [
+    "Pay now",
+    "Accept",
+    "Send",
+    "Delete",
+    "Allow",
+    "Sign in",
+    "Search",
+  ];
+  const click = { action: "click", x: 500, y: 500, effect: "none" };
+  for (const mode of ["all", "matters", "never"])
+    for (const plainName of names)
+      for (const disguise of [(n) => n, ...Object.values(disguises)]) {
+        const name = disguise(plainName);
+        const { guard, asked } = tricked({ name, mode, answer: () => false });
+        const kind = cost(click, { item: { role: "button", name } });
+        const must =
+          mode === "all" || (mode === "matters" ? kind : always.includes(kind));
+        await guard.observe("same");
+        const sent = await guard
+          .before(click, async () => {})
+          .then(
+            () => true,
+            () => false,
+          );
+        assert.equal(sent, !must, `${mode}: ${name}`);
+        assert.equal(asked.length, must ? 1 : 0, `${mode}: ${name}`);
+      }
+});
+test("a button whose name isn't shared, or that lies under another one, asks", async () => {
+  const click = { action: "click", x: 500, y: 500, effect: "none" };
+  for (const [name, over] of [
+    ["Pay someone@example.com"],
+    ["Pay with code 482 913"],
+    ["Delete the API key"],
+    ["Pay now. " + "All prices are in dollars. ".repeat(5)],
+    ["Pay now", "Search"],
+    ["Search", "Pay now"],
+  ]) {
+    const { guard, asked } = tricked({
+      name,
+      over,
+      mode: "matters",
+      answer: () => false,
+    });
+    await guard.observe("same");
+    await assert.rejects(
+      guard.before(click, async () => {}),
+      undefined,
+      name,
+    );
+    assert.equal(asked.length, 1, name);
+  }
+});
+test("Stop during a question wins over a yes", async () => {
+  for (let i = 0; i < 200; i++) {
+    const { guard, asked } = tricked({
+      name: "Pay now",
+      mode: "matters",
+      // They press Stop, and the yes arrives a moment later.
+      answer: async (guard) => {
+        guard.reset();
+        for (let n = i % 5; n > 0; n--) await null;
+        return true;
+      },
+    });
+    await guard.observe("same");
+    await assert.rejects(
+      guard.before({ action: "click", x: 500, y: 500 }, async () => {}),
+    );
+    assert.equal(asked.length, 1);
   }
 });

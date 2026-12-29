@@ -262,7 +262,12 @@ public sealed class ActiveWindow {
       role = "switch";
     // Never cache Name across the tree or inspect text/value patterns.
     string name = element.Current.Name;
-    if (String.IsNullOrWhiteSpace(name) || name.Length > 96) return null;
+    if (String.IsNullOrWhiteSpace(name)) return null;
+    // Too long for the AI, but its first words can still say “Pay”.
+    if (name.Length > 96) {
+      if (role != "button") return null;
+      name = name.Substring(0, Math.Min(name.Length, 400));
+    }
     return new ControlInfo {
       id = Identity(element, info.ProcessId.ToString()), role = role, name = name,
       state = State(element, role),

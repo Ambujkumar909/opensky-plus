@@ -1,4 +1,5 @@
 const { randomBytes } = require("node:crypto");
+const { named: costly } = require("./cost");
 // The area around a click used for both visual comparison and deciding
 // when to finish a slow approach without hovering over the target first.
 const clickPatch = { width: 240, height: 108 };
@@ -25,6 +26,14 @@ const cleanName = (name) =>
   )
     ? name.trim().replace(/\s+/gu, " ")
     : "";
+// A name that isn't shared stays behind. All that's left of it is what a click
+// there would cost, such as “pay”. Null if nothing is known.
+function label(written) {
+  const name = cleanName(written);
+  if (name) return { name };
+  const kind = typeof written === "string" && costly(written.slice(0, 400));
+  return kind ? { name, kind } : null;
+}
 
 // Where keys go, as a helper reported it. Anything odd means unknown. An odd
 // control is dropped, so that its whole window has to look the same.
@@ -54,6 +63,8 @@ function focusData(value, token) {
 
 function controlMap(snapshot, bounds, named = false) {
   const items = [];
+  // Those with a name that isn't shared.
+  const unread = [];
   if (
     typeof snapshot?.window !== "string" ||
     !snapshot.window ||
@@ -70,10 +81,11 @@ function controlMap(snapshot, bounds, named = false) {
       !control.id
     )
       continue;
-    const name = cleanName(control.name);
+    const known = control.kind ? control : label(control.name);
+    if (!known) continue;
+    const { name, kind } = known;
     const { x, y, width, height } = control;
     if (
-      !name ||
       ![x, y, width, height].every(Number.isFinite) ||
       width < 3 ||
       height < 3 ||
@@ -87,6 +99,10 @@ function controlMap(snapshot, bounds, named = false) {
       top = ((y - bounds.y) * 1000) / bounds.height;
     const w = (width * 1000) / bounds.width,
       h = (height * 1000) / bounds.height;
+    if (kind) {
+      unread.push({ kind, left, top, w, h });
+      continue;
+    }
     items.push({
       name,
       role: control.role,
@@ -99,6 +115,7 @@ function controlMap(snapshot, bounds, named = false) {
       target: { window: snapshot.window, control },
     });
   }
+  if (unread.length) items.unread = unread;
   return items;
 }
 
@@ -154,13 +171,13 @@ function only(matches) {
     matches = matches.filter((c) => c.role !== "listitem");
   return matches.length === 1 ? matches[0] : null;
 }
-function hit(items, x, y) {
-  return only(
-    items.filter(
-      (c) => x >= c.left && y >= c.top && x < c.left + c.w && y < c.top + c.h,
-    ),
+const under = (items, x, y) =>
+  items.filter(
+    (c) => x >= c.left && y >= c.top && x < c.left + c.w && y < c.top + c.h,
   );
-}
+const hit = (items, x, y) => only(under(items, x, y));
+// Everything at a place where no single control answers for it.
+const allAt = (items, x, y) => under([...items, ...(items.unread ?? [])], x, y);
 
 // “… and click it” asks for more than a marker, so an AI gets all of it. A name
 // such as “Save and close” doesn't.
@@ -223,9 +240,11 @@ module.exports = {
   focusData,
   hints,
   hit,
+  allAt,
   pressable,
   pointTarget,
   pressedName,
   findLabel,
   cleanName,
+  label,
 };

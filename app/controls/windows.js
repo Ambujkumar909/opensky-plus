@@ -1,6 +1,6 @@
 const { spawn } = require("node:child_process");
 const { win32: path } = require("node:path");
-const { cleanName, focusData } = require("./map");
+const { focusData, label } = require("./map");
 
 const roles = new Set([
   "button",
@@ -18,11 +18,12 @@ const token = (value) =>
 function item(value) {
   if (!value) return null;
   const { id, name, role, x, y, width, height, state } = value;
+  const known = label(name);
   if (
     !token(id) ||
     !roles.has(role) ||
     (state != null && typeof state !== "boolean") ||
-    !cleanName(name) ||
+    !known ||
     ![x, y, width, height].every(
       (n) => Number.isFinite(n) && Math.abs(n) <= 1_000_000,
     ) ||
@@ -32,7 +33,7 @@ function item(value) {
     return null;
   return {
     id,
-    name,
+    ...known,
     role,
     x,
     y,

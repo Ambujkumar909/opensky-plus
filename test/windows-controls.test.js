@@ -83,10 +83,16 @@ test("Windows returns only visible control metadata and filters sensitive labels
       { ...control, width: 0 },
       { ...control, x: "0" },
       { ...control, id: "" },
+      { ...control, id: "d".repeat(64), name: "Pay person@example.com" },
     ],
   });
   child.close();
-  assert.deepEqual(await result, { window, controls: [control, entry] });
+  // Only what the last one would cost gets here, not its name.
+  const paying = { ...control, id: "d".repeat(64), name: "", kind: "pay" };
+  assert.deepEqual(await result, {
+    window,
+    controls: [control, entry, paying],
+  });
 });
 
 test("Windows compares the entire control before acknowledging a press", async () => {

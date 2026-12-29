@@ -409,11 +409,14 @@ test("macOS omits sensitive labels, fields, hidden and off-window controls", (t)
   ax.add({ AXEnabled: false });
   ax.add({ AXTitle: "sk-private" });
   ax.add({ AXTitle: "Bearer abc" });
+  ax.add({ AXTitle: "Pay person@example.com" });
+  const long = "Accept " + "all of the terms ".repeat(9);
+  ax.add({ AXTitle: long, AXPosition: { kind: 1, pair: [-600, 75.5] } });
   ax.add({ AXWindow: { ...ax.win } });
   ax.add({ AXTitle: "Off screen", AXPosition: { kind: 1, pair: [1000, 0] } });
   assert.deepEqual(
-    ax.snapshot().controls.map((c) => c.name),
-    ["Save"],
+    ax.snapshot().controls.map((c) => c.name || c.kind),
+    ["Save", "pay", "agree"],
   );
   for (const { el, keys } of ax.reads) {
     assert.ok(!keys.includes("AXValue"));

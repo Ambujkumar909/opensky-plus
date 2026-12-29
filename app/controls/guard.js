@@ -4,6 +4,7 @@ const {
   controlMap,
   hints,
   hit,
+  allAt,
   center,
   pressable,
   pointTarget,
@@ -883,6 +884,23 @@ class Guard {
         ? cost(step, { onto, app })
         : cost(step, { item: item ?? onto, app, secret, wanted: this.wanted })
       : null;
+    // Where two controls overlap, or one has a name that isn't shared, whatever
+    // any of them says counts.
+    if (review && !kind && !item && !onto && observation) {
+      const { field } = seen ?? {};
+      const [x, y] =
+        step.action === "drag"
+          ? [step.x2, step.y2]
+          : click
+            ? [step.x, step.y]
+            : field && /^(?:enter|space)$/i.test(step.text)
+              ? [field.x + field.w / 2, field.y + field.h / 2]
+              : [];
+      const all = x == null ? [] : await (observation.map ??= this.map());
+      signal.throwIfAborted();
+      for (const one of allAt(all, x, y))
+        kind ||= one.kind ?? cost(step, { item: one, onto: one, app });
+    }
     if (review && this.wrecks(step, app))
       throw Error("Paused · Jarvis won’t run a command like this one.");
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but

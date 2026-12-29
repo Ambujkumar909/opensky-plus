@@ -1,7 +1,7 @@
 // Worker only. AX identities are retained locally. No window titles, field
 // contents, AXValue attributes or native pointers leave this adapter.
 const { randomUUID } = require("node:crypto");
-const { cleanName } = require("./map");
+const { label } = require("./map");
 
 const roles = new Map([
   ["AXButton", "button"],
@@ -90,9 +90,9 @@ function createAdapter(lib) {
   const valueType = bind("unsigned long AXValueGetTypeID(void)")();
   const utf8 = 0x08000100;
 
-  function string(ref) {
-    if (!ref || type(ref) !== stringType || length(ref) > 96) return "";
-    const buf = Buffer.alloc(384);
+  function string(ref, most = 96) {
+    if (!ref || type(ref) !== stringType || length(ref) > most) return "";
+    const buf = Buffer.alloc(most * 4);
     if (!getString(ref, buf, buf.length, utf8)) return "";
     const text = buf.toString("utf8", 0, buf.indexOf(0));
     return text.length === length(ref) ? text : "";
@@ -406,10 +406,16 @@ function createAdapter(lib) {
           box.y + box.height > rect.y + rect.height
         )
           return null;
-        const name = cleanName(
-          string(title) || string(description) || windowButtons.get(subrole),
-        );
-        if (!name) return null;
+        // One that is too long for the AI can still say “Pay” to the question.
+        const most = role === "AXButton" ? 400 : 96;
+        const written =
+          string(title) ||
+          string(description) ||
+          windowButtons.get(subrole) ||
+          string(title, most) ||
+          string(description, most);
+        const known = label(written);
+        if (!known) return null;
         // Something else of this app can be in front of it.
         if (!hitControl(el, box.x + box.width / 2, box.y + box.height / 2))
           return null;
@@ -434,7 +440,7 @@ function createAdapter(lib) {
         if (press == null && !reading) return null;
         return {
           role: canonical,
-          name,
+          ...known,
           ...box,
           ...(state != null && { state }),
           ...(press === false && { pointer: true }),
