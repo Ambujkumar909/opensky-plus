@@ -338,22 +338,67 @@ const harmless = RegExp(
 // “Allow all cookies” gives a website nothing that another click can't take back.
 const cookies =
   /\b(?:allow|accept|agree to)\b.*\bcookies\b|\b(?:akzeptieren|accepter|accepteren|aceptar|aceitar|accetta(?:re)?)\b.*\bcookies?\b|\bcookies?\b.*\b(?:akzeptieren|zulassen|accepteren)\b|(?:允许|允許|接受|同意).*cookie|쿠키.*(?:허용|동의|수락)|(?:クッキー|cookie).*(?:許可|受け入れ|同意)|(?:אפשר|אשר|קבל).*(?:cookie|עוגיות|קוקיז)/i;
-function named(written) {
-  // An app can send “ö” as two characters, a space that doesn’t break the line,
-  // or marks that nobody sees.
-  const name = written
-    ?.normalize("NFC")
-    .replace(
-      /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g,
-      "",
+// What the name says once nothing hides in it: marks that nobody sees, letters in
+// full width or drawn as symbols, and an icon or dots around the words.
+const plain = (text) =>
+  text
+    .normalize("NFKC")
+    .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}\p{Cc}]/gu, (mark) =>
+      /\s/.test(mark) ? " " : "",
     )
     .replace(/\s+/g, " ")
-    .trim();
+    // “Sign in (Ctrl+Enter)”
+    .replace(/ \([^()]{0,40}\) ?$/, "")
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+// Cyrillic, Greek and Armenian letters that look like Latin ones. A page can
+// write “Рау” with them, and people read “Pay”.
+const latinLike = Object.fromEntries(
+  [
+    ["аɑα", "a"],
+    ["ϲс", "c"],
+    ["ԁ", "d"],
+    ["еҽє", "e"],
+    ["һհ", "h"],
+    ["іıι", "i"],
+    ["ј", "j"],
+    ["κк", "k"],
+    ["ӏ", "l"],
+    ["м", "m"],
+    ["ոп", "n"],
+    ["оοօ", "o"],
+    ["рρ", "p"],
+    ["ѕ", "s"],
+    ["тτ", "t"],
+    ["υս", "u"],
+    ["νѵ", "v"],
+    ["ԝ", "w"],
+    ["хχ", "x"],
+    ["уүγ", "y"],
+    ["в", "b"],
+    ["н", "h"],
+  ].flatMap(([from, to]) => [...from].map((letter) => [letter, to])),
+);
+const disguised = (name) => {
+  const seen = [...name.toLowerCase().normalize("NFD")]
+    .filter((letter) => !/\p{M}/u.test(letter))
+    .map((letter) => latinLike[letter] ?? letter)
+    .join("");
+  // “P a y” is a word too.
+  return /^(?:\S )+\S$/.test(seen) ? seen.replaceAll(" ", "") : seen;
+};
+function kindOf(name) {
   if (!name || harmless.test(name)) return null;
   for (const [kind, pattern] of patterns)
     if (pattern.test(name) || unspaced[kind]?.test(name))
       return kind === "agree" && cookies.test(name) ? null : kind;
   return null;
+}
+function named(written) {
+  if (!written) return null;
+  // An app can send “ö” as two characters, or a space that doesn’t break the line.
+  const name = written.normalize("NFC").replace(/\s+/g, " ").trim();
+  const clear = plain(written);
+  return kindOf(name) || kindOf(clear) || kindOf(disguised(clear));
 }
 
 // Matched against a Mac bundle ID or a Windows program name. An editor with a
