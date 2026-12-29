@@ -16,7 +16,7 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsHand } = require("./cost");
+const { always, cost, needsHand } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -251,7 +251,8 @@ class Guard {
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;
     const mode = this.reviewMode();
-    if (mode === "never") return false;
+    // Money, terms, passwords and closing things ask at every level.
+    if (mode === "never") return always.includes(kind);
     // Ask when a mistake would pay, send, delete, move or record something.
     if (mode === "matters") return !!kind;
     return true;
@@ -471,8 +472,21 @@ class Guard {
       source,
       ...hands,
       frame: place(at.frame, screen),
-      field: field && { id: field.id, ...place(field, screen) },
+      field: field && {
+        id: field.id,
+        ...place(field, screen),
+        ...(field.secret && { secret: true }),
+      },
     };
+  }
+  // The button that has the keyboard, by its place. Only looked up for a key
+  // that would press it.
+  async under(field, observation) {
+    if (!field) return null;
+    const items = await (observation
+      ? (observation.map ??= this.map())
+      : this.map());
+    return hit(items, field.x + field.w / 2, field.y + field.h / 2);
   }
   // The same, for a picture that was just taken.
   async focusedIn(hands = this.hands()) {
@@ -825,7 +839,16 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const kind = review ? cost(step, { item, app }) : null;
+    // Return and Space press the button that has the keyboard.
+    const onto =
+      /^(?:enter|space)$/i.test(step.text) && step.action === "press"
+        ? await this.under(seen?.field, observation)
+        : null;
+    signal.throwIfAborted();
+    const secret = !!seen?.field?.secret;
+    const kind = review
+      ? cost(step, { item: item ?? onto, app, secret })
+      : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
@@ -841,6 +864,7 @@ class Guard {
         kind,
         app,
         words,
+        onto,
         hand: needsHand(step, kind),
       };
       const answer = await this.approve(proposal);

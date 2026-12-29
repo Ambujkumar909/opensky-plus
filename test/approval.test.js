@@ -185,7 +185,7 @@ test("saving, looking at orders and refusing cookies don’t ask", () => {
     ההזמנות שלי · היסטוריית הזמנות · סל הקניות · הוספה לסל · המשך בקניות
     יום שלם · התחלת תקופת ניסיון ללא תשלום · קנה מידה · לא מסכים/ה
     החלף משתמש · החלף שפה · החלף את המצלמה · החלפת חלון · הזמן שנותר · הפעלה ללא שמירה
-    אשר הכל · קבל הכל · אשר את כל העוגיות · רכוש משותף · חתימה · חתום על ידי · הרשמה
+    אשר את כל העוגיות · רכוש משותף · חתימה · חתום על ידי · הרשמה
     מזג אוויר · מזג האוויר בבית · מיזוג אוויר · לא למזג`;
   for (const name of names.split(/ · |\n\s*/))
     assert.equal(cost(click("none"), { item: item(name) }), null, name);
@@ -291,8 +291,11 @@ test("a model can add a question but never remove one", () => {
 
 test("answering a cookie notice isn’t accepting terms", () => {
   for (const name of [
-    "Accept All",
     "Accept cookies",
+    "Accept all cookies",
+    "Alle Cookies akzeptieren",
+    "Accepter les cookies",
+    "接受所有 Cookie",
     "Allow all cookies",
     "Allow Cookies",
     "允许所有 Cookie",
@@ -1070,4 +1073,80 @@ test("a second reading of a spoken answer cannot reverse a refusal or approve an
     assert.deepEqual(languages, refused ? ["en"] : ["en", "es"]);
     if (!expected.length) assert.equal(server.spoken, "en");
   }
+});
+
+test("Accept and Agree always ask, in every language and at every level", () => {
+  const names = `Accept · ACCEPT ALL · Accept & continue · I accept · I agree · Agree
+    Agree and continue · Yes, I agree · Continue and accept · Consent · I do consent and agree
+    I have read and accept the terms · Akzeptieren · Alle akzeptieren · Annehmen · Zustimmen
+    Ich stimme zu · Einverstanden · Accepter · Tout accepter · J’accepte · Aceptar · Acepto
+    Aceptar todo · Aceitar · Aceito · Concordo · Accetta · Accetto · Acconsento · Accepteren
+    Akkoord · Alles accepteren · Принять · Принимаю · Согласен · Я согласен · Akceptuję
+    Zaakceptuj · Zgadzam się · 同意 · 我同意 · 接受 · 全部接受 · 同意する · すべて受け入れる
+    동의 · 동의합니다 · 모두 동의 · 수락 · موافق · أوافق · قبول الكل · स्वीकार करें
+    אשר הכל · קבל הכל · קבל`;
+  for (const name of names.split(/ · |\n\s*/))
+    for (const effect of ["none", "send", undefined])
+      assert.ok(
+        ["agree", "send"].includes(cost(click(effect), { item: item(name) })),
+        name,
+      );
+  const quiet = `Decline · Disagree · I do not agree · I don’t accept · Don’t agree · Accepted
+    Agreement · Acceptance letter · Leaders agree on climate deal · 不同意 · 同意书
+    Nicht zustimmen · Niet accepteren · Не согласен · Reject all`;
+  for (const name of quiet.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+});
+
+test("Return and Space on a button count as pressing it", () => {
+  for (const key of ["enter", "space", "Enter"])
+    for (const [name, kind] of [
+      ["Accept", "agree"],
+      ["Pay now", "pay"],
+      ["Sign in", "login"],
+    ])
+      assert.equal(
+        cost(press(key, "none"), { item: item(name), app: browser }),
+        kind,
+      );
+  assert.equal(
+    cost(press("enter", "none"), { item: item("Next"), app: browser }),
+    null,
+  );
+});
+
+test("signing in, passwords and closing things ask", () => {
+  for (const name of `Sign in · Log in · Login · Sign in with Google · Continue with Apple
+    Anmelden · Se connecter · Iniciar sesión · 登录 · ログイン · 로그인`.split(
+    / · |\n\s*/,
+  ))
+    assert.equal(cost(click("none"), { item: item(name) }), "login", name);
+  for (const name of `Shut down · Restart · Restart now · Sign out · Log out · Quit
+    Neu starten · Abmelden · Redémarrer · Cerrar sesión · 关机 · 再起動 · 로그아웃`.split(
+    / · |\n\s*/,
+  ))
+    assert.equal(cost(click("none"), { item: item(name) }), "close", name);
+  for (const name of ["Sign in options", "Restaurants", "Close", "Login help"])
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+  for (const [chord, platform, kind] of [
+    ["primary+w", "darwin", "close"],
+    ["primary+q", "darwin", "close"],
+    ["ctrl+w", "win32", "close"],
+    // It deletes a word in a Mac terminal.
+    ["ctrl+w", "darwin", null],
+    ["primary+t", "win32", null],
+  ])
+    assert.equal(cost(press(chord), { app: browser, platform }), kind, chord);
+  const step = { action: "type", text: "hunter2", effect: "none" };
+  assert.equal(cost(step, { app: browser }), null);
+  assert.equal(cost(step, { app: browser, secret: true }), "secret");
+  assert.ok(needsHand(step, "secret"));
+  const asked = question(
+    { step, kind: "secret", app: browser, hand: true },
+    tr,
+    { voice: true },
+  );
+  assert.doesNotMatch(JSON.stringify(asked), /hunter2/);
+  assert.match(asked.details, /^7 hidden/);
+  assert.equal(asked.spoken, false);
 });

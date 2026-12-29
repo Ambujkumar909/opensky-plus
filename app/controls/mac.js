@@ -308,7 +308,8 @@ function createAdapter(lib) {
       }
       if (asking) {
         let el = copy(attribute, app, key("AXFocusedUIElement")),
-          box = null;
+          box = null,
+          secret = false;
         // A window or an app that names itself says nothing about the control.
         // Web pages can live in another process of the same app.
         const from = pid(el);
@@ -319,14 +320,25 @@ function createAdapter(lib) {
           !equal(el, app)
         ) {
           timeout(el, 0.04);
-          box = bounds(...read(el, "AXPosition", "AXSize"));
+          const [pos, size, kind] = read(
+            el,
+            "AXPosition",
+            "AXSize",
+            "AXSubrole",
+          );
+          box = bounds(pos, size);
+          secret = string(kind) === "AXSecureTextField";
         }
         if (!box) el = null;
         if (!stillFocused()) return null;
         return {
           window: remember(kept.win, win),
           frame: { ...rect },
-          field: box && { id: remember(kept.el, el), ...box },
+          field: box && {
+            id: remember(kept.el, el),
+            ...box,
+            ...(secret && { secret }),
+          },
           ...(active.sheet && { sheet: true }),
         };
       }

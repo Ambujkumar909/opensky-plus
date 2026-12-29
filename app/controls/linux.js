@@ -265,6 +265,8 @@ def keyboard(win):
             if width <= 0 or height <= 0:
                 return None
             field = dict(id=identity(obj), x=left, y=top, width=width, height=height)
+            if call(obj, 'GetRole') == 40:
+                field['secret'] = True
             continue
         # Never look inside a text box or a password field.
         if not bits & EDITABLE and call(obj, 'GetRole') != 40:

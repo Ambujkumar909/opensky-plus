@@ -508,7 +508,9 @@ const pages = {
           {
             value: "matters",
             title: tr("Only when it matters"),
-            detail: tr("Moving, sending, buying, deleting or recording."),
+            detail: tr(
+              "Accepting, signing in, sending, buying, moving, deleting or recording.",
+            ),
             badge: tr("Suggested"),
           },
           {
@@ -519,7 +521,9 @@ const pages = {
           {
             value: "never",
             title: tr("Never"),
-            detail: tr("Deskling acts without checking with you."),
+            detail: tr(
+              "Only payments, terms, sign-ins, passwords and closing apps still ask.",
+            ),
           },
         ],
         prefs.reviewMode,
@@ -528,7 +532,7 @@ const pages = {
       tip(
         tr(
           never
-            ? "A wrong click could send, buy or delete something. Stop still works at any time."
+            ? "A wrong click could send or delete something. Stop still works at any time."
             : "You can always say or press Stop.",
         ),
         never && "warn",

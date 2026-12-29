@@ -581,17 +581,11 @@ const korean = {
   "Switches as you do": "말하는 언어에 맞춰 바뀝니다",
   "Typing only": "입력만 가능",
   "No language with that name.": "해당 이름의 언어가 없습니다.",
-  "Moving, sending, buying, deleting or recording.":
-    "이동, 전송, 구매, 삭제 또는 녹화할 때.",
   "Moving, sending, buying, deleting": "이동, 전송, 구매, 삭제",
   "Every click and keystroke": "모든 클릭과 키 입력",
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
   "Never asks": "확인하지 않음",
-  "Deskling acts without checking with you.":
-    "Deskling가 확인 없이 작업합니다.",
-  "A wrong click could send, buy or delete something. Stop still works at any time.":
-    "잘못 클릭하면 전송, 구매 또는 삭제될 수 있습니다. 언제든지 중지할 수 있습니다.",
   "You can always say or press Stop.":
     "언제든지 ‘중지’라고 말하거나 누를 수 있습니다.",
   "The test stays on {computer}.": "테스트는 {computer}에서만 이루어집니다.",
@@ -1083,6 +1077,21 @@ const korean = {
   "Missing local transcript.": "음성 인식 결과를 받지 못했습니다.",
   "Codex request failed.":
     "ChatGPT 연결 프로그램이 요청을 처리하지 못했습니다.",
+  "Deskling will press {keys} on “{name}”.":
+    "Deskling이 “{name}”에서 {keys} 키를 누릅니다.",
+  "Type into a password box?": "암호 입력란에 입력할까요?",
+  "{count} hidden characters, in {app}.":
+    "{app}에 숨긴 글자 {count}개를 입력합니다.",
+  "Sign in?": "로그인할까요?",
+  "Close, quit or restart?": "닫거나 종료하거나 다시 시작할까요?",
+  "Keep it open": "그대로 두기",
+  "Accept or allow this?": "수락하거나 허용할까요?",
+  "Accepting, signing in, sending, buying, moving, deleting or recording.":
+    "수락, 로그인, 보내기, 구매, 이동, 삭제 또는 녹화.",
+  "Only payments, terms, sign-ins, passwords and closing apps still ask.":
+    "결제, 약관, 로그인, 암호, 앱 종료만 계속 물어봅니다.",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "잘못 클릭하면 무언가를 보내거나 삭제할 수 있습니다. 중지는 언제든지 작동합니다.",
 };
 
 const simplifiedChinese = {
@@ -1616,16 +1625,11 @@ const simplifiedChinese = {
   "Switches as you do": "随你使用的语言切换",
   "Typing only": "仅支持打字",
   "No language with that name.": "没有这个名称的语言。",
-  "Moving, sending, buying, deleting or recording.":
-    "移动、发送、购买、删除或录制时。",
   "Moving, sending, buying, deleting": "移动、发送、购买、删除",
   "Every click and keystroke": "每次点按和按键",
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
   "Never asks": "从不询问",
-  "Deskling acts without checking with you.": "Deskling 会直接操作，不再询问。",
-  "A wrong click could send, buy or delete something. Stop still works at any time.":
-    "误点可能会发送、购买或删除内容。你仍可随时停止。",
   "You can always say or press Stop.": "你随时可以说“停止”或按停止。",
   "The test stays on {computer}.": "测试只在{computer}上进行。",
   "Check my computer": "检查我的电脑",
@@ -2118,6 +2122,21 @@ const simplifiedChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "请使用以 https:// 开头的地址。否则只能连接你自己网络中的服务器。",
   "Codex request failed.": "ChatGPT 连接器未能处理请求。",
+  "Deskling will press {keys} on “{name}”.":
+    "Deskling 将在“{name}”上按 {keys}。",
+  "Type into a password box?": "要在密码框中输入吗？",
+  "{count} hidden characters, in {app}.":
+    "在 {app} 中输入 {count} 个隐藏字符。",
+  "Sign in?": "要登录吗？",
+  "Close, quit or restart?": "要关闭、退出或重新启动吗？",
+  "Keep it open": "保持打开",
+  "Accept or allow this?": "要接受或允许吗？",
+  "Accepting, signing in, sending, buying, moving, deleting or recording.":
+    "接受、登录、发送、购买、移动、删除或录制。",
+  "Only payments, terms, sign-ins, passwords and closing apps still ask.":
+    "只有付款、条款、登录、密码和关闭应用仍会询问。",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "误点可能会发送或删除内容。你随时可以停止。",
 };
 
 const traditionalChinese = {
@@ -2651,16 +2670,11 @@ const traditionalChinese = {
   "Switches as you do": "隨你使用的語言切換",
   "Typing only": "僅支援打字",
   "No language with that name.": "沒有這個名稱的語言。",
-  "Moving, sending, buying, deleting or recording.":
-    "移動、傳送、購買、刪除或錄製時。",
   "Moving, sending, buying, deleting": "移動、傳送、購買、刪除",
   "Every click and keystroke": "每次點按和按鍵",
   "Slower. You approve each step.": "較慢，每一步都由你核准。",
   Never: "從不",
   "Never asks": "從不詢問",
-  "Deskling acts without checking with you.": "Deskling 會直接操作，不再詢問。",
-  "A wrong click could send, buy or delete something. Stop still works at any time.":
-    "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
   "You can always say or press Stop.": "你隨時可以說「停止」或按停止。",
   "The test stays on {computer}.": "測試只在{computer}上進行。",
   "Check my computer": "檢查我的電腦",
@@ -3154,6 +3168,21 @@ const traditionalChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "請使用以 https:// 開頭的位址。否則只能連接你自己網路中的伺服器。",
   "Codex request failed.": "ChatGPT 連接器無法處理請求。",
+  "Deskling will press {keys} on “{name}”.":
+    "Deskling 會在「{name}」上按 {keys}。",
+  "Type into a password box?": "要在密碼欄位中輸入嗎？",
+  "{count} hidden characters, in {app}.":
+    "在 {app} 中輸入 {count} 個隱藏字元。",
+  "Sign in?": "要登入嗎？",
+  "Close, quit or restart?": "要關閉、結束或重新啟動嗎？",
+  "Keep it open": "保持開啟",
+  "Accept or allow this?": "要接受或允許嗎？",
+  "Accepting, signing in, sending, buying, moving, deleting or recording.":
+    "接受、登入、傳送、購買、移動、刪除或錄製。",
+  "Only payments, terms, sign-ins, passwords and closing apps still ask.":
+    "只有付款、條款、登入、密碼和關閉 App 仍會詢問。",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "誤點可能會傳送或刪除內容。你隨時可以停止。",
 };
 
 const translations = {

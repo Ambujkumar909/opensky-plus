@@ -592,6 +592,8 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | **ASK-10** | After “Allow”, Deskling checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Deskling forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
+| **ASK-13** | A button that says Accept, Agree or the like in any of the 16 languages always asks, unless it names cookies. So does Return or Space on such a button. |
+| **ASK-14** | Paying, accepting, signing in, typing into a password box and closing, quitting or restarting ask at every level, even **Never**. The question never shows the text for a password box, only its length. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 

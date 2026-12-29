@@ -3,7 +3,20 @@
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
 const declared = ["pay", "delete", "run", "send", "move", "agree"];
 // The first match wins, so the most expensive reading is the one we ask about.
-const order = ["pay", "delete", "run", "send", "record", "move", "agree"];
+const order = [
+  "pay",
+  "delete",
+  "run",
+  "send",
+  "secret",
+  "login",
+  "record",
+  "close",
+  "move",
+  "agree",
+];
+// These ask even when the person turned the other questions off.
+const always = ["pay", "agree", "login", "secret", "close"];
 const effects = ["none", ...declared];
 
 // Words on buttons, as macOS, Windows and large shops write them. Latin words need
@@ -239,19 +252,46 @@ const latin = {
     "sign(?: (?:now|here|document))?$",
     "deploy",
     "merge",
-    "i agree",
+    // Not “disagree”, “don’t accept”, “accepted” or “Leaders agree on…”.
+    "^(?:(?:yes|ok|okay|i|we)[, ]+)*(?:.* (?:and|&) |have read .*)?(?:accept|agree|consent)(?: .*)?$",
+    "(?<!nicht )(?:akzeptieren|annehmen|zustimmen|einverstanden|ich stimme zu)",
+    "^(?:tout |j[’'])?accepte[rz]?(?: .*)?$|je suis d[’']accord",
+    "^acept(?:ar|o)(?: .*)?$|estoy de acuerdo",
+    "^aceit(?:ar|o)(?: .*)?$|^concord(?:ar|o)(?: .*)?$",
+    "^accett(?:a|o|are)(?: .*)?$|^acconsent[oi]$|sono d[’']accordo",
+    "(?<!niet )(?:accepteer|accepteren|akkoord)",
+    "^(?:принять|принимаю|соглас(?:ен|на|иться))(?: .*)?$|^я (?:принимаю|соглас(?:ен|на))",
+    "^(?:za)?akceptuj[ęe]?(?: .*)?$|^zgadzam się",
     // On its own, or it also means a device.
     "^התקן$|התקן (?:עכשיו|כעת|את|עדכו(?:ן|נים))|התקינ[וי]|להתקין|התקנ[הת]",
     "אפשר[וי]?|לאפשר|הרשאה קבועה|הרשאת גישה",
     "(?<!לא )מסכי(?:ם|מה|מים)|אני מאשרת?",
-    // Later in a sentence it means “which”. “Accept all” is for cookies.
-    "^אשר[וי]?(?! (?:את )?הכו?ל)",
+    // Later in a sentence it means “which”.
+    "^אשר[וי]?|^קבל[וי]?(?: (?:את )?הכו?ל)?$",
     "^(?:חתום|חתמ[וי]|לחתום)(?: (?:עכשיו|כעת|כאן))?$",
     "^(?:חתום|חתמ[וי]|לחתום|חתימה) על(?! ידי)",
     // Not the weather or the air conditioning.
     "^(?:מזג[וי]?|למזג|מיזוג)(?![ -]ה?או?ויר)",
   ],
 };
+// The whole name, because “sign in” and “restart” also appear in headlines.
+latin.login = [
+  "^(?:sign|log) ?in(?: (?:with|to|as|using) .*)?$|^login$|^continue with (?:google|apple|microsoft|facebook|github|sso|passkey).*$",
+  "^(?:anmelden|einloggen)(?: .*)?$|^(?:mit .* )?anmelden$",
+  "^(?:se connecter|connexion|s[’']identifier)(?: .*)?$",
+  "^(?:iniciar sesión|acceder|iniciar sessão|entrar|fazer login)(?: (?:con|com) .*)?$",
+  "^(?:accedi|inloggen|aanmelden|войти|вход|zaloguj(?: się)?)(?: .*)?$",
+  "^(?:התחבר(?:ות|ו|י)?|כניסה)(?: (?:עם|באמצעות) .*)?$",
+];
+latin.close = [
+  "^(?:shut ?down|restart|reboot|power off|turn off|sign out|log ?out|log off|quit|force quit)(?: .*)?$|^end task$",
+  "^(?:herunterfahren|neu ?starten|abmelden|ausloggen|beenden|sofort beenden)(?: .*)?$",
+  "^(?:éteindre|redémarrer|se déconnecter|déconnexion|quitter|forcer à quitter)(?: .*)?$",
+  "^(?:apagar equipo|reiniciar|cerrar sesión|encerrar sessão|terminar sessão|desligar|forzar salida)(?: .*)?$",
+  "^(?:spegni|riavvia|esci|disconnetti|afsluiten|opnieuw opstarten|uitloggen|afmelden)(?: .*)?$",
+  "^(?:выключить|перезагрузить|выйти|завершить работу|wyloguj(?: się)?|uruchom ponownie|zamknij system)(?: .*)?$",
+  "^(?:כיבוי|הפעלה מחדש|התנתק(?:ות|ו|י)?|יציאה מהחשבון)$",
+];
 const unspaced = {
   pay: /支付(?!方式|记录|記錄|宝$|寶$)|付款(?!方式|记录|記錄)|购买(?!记录|历史)|購買(?!記錄|紀錄)|^(?:立即)?(?:订阅|訂閱)(?!者|版|项目|項目|即可|可用)|转账|轉帳|轉賬|汇款|匯款|预订|預訂|预购|預購|捐款|捐赠|捐贈|付给|付給|下单|下單|订购|訂購|(?:提交|确认|確認)(?:订单|訂單)|結帳|结账|結賬|購入(?!履歴|済)|注文(?!履歴|状況|番号)|支払(?!い?(?:方法|履歴|明細))|送金(?:する)?$|振り?込む?$|^(?:定期)?購読(?:する)?$|サブスクリプションに登録|予約する|결제(?! ?(?:내역|수단|방법|정보))|구매(?! ?(?:내역|후기|목록))|^구독(?:하기)?$|(?:구입|송금|이체)(?:하기)?$|예약하기|주문(?! ?(?:내역|조회|배송|번호|상태|목록))|지불|ادفع|شراء|دفع|^اشتر(?!اكات|اك .)|^احجز|^تبرع|(?:تأكيد|إتمام) الطلب|भुगतान|ख\u093cरीदें|(?<!अन)सब्सक्राइब करें|ऑर्डर (?:करें|दें)/u,
   delete:
@@ -259,7 +299,11 @@ const unspaced = {
   send: /发送|發送|傳送|发布|發佈|發布|分享|提交|(?<!外部)送信|投稿|共有|公開|^参加依頼$|に参加依頼$|参加を依頼|招待(?:する)?$|シェア(?:する)?$|^ツイート(?:する)?$|^共享(?!的|图库|圖庫|文件夹|資料夾|相)|^邀(?:请|請)|^送出|(?<!내)보내기|전송|게시(?![판물글])|공유|제출|초대(?:하기)?$|^트윗|إرسال|نشر|مشاركة|^دعوة|تغريد|भेजें|साझा|(?:शेयर|आमंत्रित|सबमिट|ट्वीट|पोस्ट) करें/u,
   move: /(?<!中国)移动(?!版|端|应用|设备|网|互联|电源|电话|数据)|移動(?!版|裝置|網路)|搬移|移到|重命名|重新命名|(?<![示藏放])替[换換](?!项)|取代|^覆[盖蓋写寫]|覆[盖蓋写寫](?:文件|檔案|现有|現有|原)|名前[をの]変更|名称変更|置き換え|^(?:すべて)?置換|上書き|이동(?!통신)|이름 (?:변경|바꾸기)|(?<!최)대치|덮어쓰|(?<!\p{L})(?:(?:ال)?نقل|استبدال|إعادة (?:ال)?تسمية|كتابة فوق)(?!\p{L})|नाम बदलें|मूव करें|ओवरराइट|प्रतिस्थापित/u,
   agree:
-    /授权|授權|允许|允許|批准|安装|安裝|許可|承認|インストール|허용|승인|설치|^تثبيت(?: (?:الآن|التحديث))?$|^(?:ال)?سماح(?: (?:لمرة واحدة|دومًا|دائمًا|بالوصول))?$|تخويل|इंस्टॉल करें|^(?:(?:हमेशा|एक बार) )?अनुमति दें$|अधिकृत करें|^核准|अनुमोदित करें/u,
+    /授权|授權|允许|允許|批准|安装|安裝|許可|承認|インストール|허용|승인|설치|^تثبيت(?: (?:الآن|التحديث))?$|^(?:ال)?سماح(?: (?:لمرة واحدة|دومًا|دائمًا|بالوصول))?$|تخويل|इंस्टॉल करें|^(?:(?:हमेशा|एक बार) )?अनुमति दें$|अधिकृत करें|^核准|अनुमोदित करें|(?<!不)同意(?!书|書)|^(?:全部|我)?接受(?!者)|^すべて受け入れ|^(?:受け入れる|受諾)|(?<!不)同意する|동의(?!어)|수락|^(?:قبول|أوافق|موافق)|स्वीकार करें|सहमत हूँ/u,
+  login:
+    /^(?:登录|登入|ログイン|サインイン|로그인|تسجيل الدخول|लॉग ?इन(?: करें)?|साइन ?इन(?: करें)?)/u,
+  close:
+    /^(?:关机|關機|重新启动|重新啟動|重启|注销|登出|退出登录|システム終了|再起動|ログアウト|サインアウト|재시동|다시 시작|시스템 종료|로그아웃|إيقاف التشغيل|إعادة التشغيل|تسجيل الخروج|शट डाउन|रीस्टार्ट|लॉग ?आउट|साइन ?आउट)/u,
 };
 const patterns = Object.entries(latin).map(([kind, words]) => [
   kind,
@@ -290,7 +334,7 @@ const harmless = RegExp(
 );
 // “Allow all cookies” gives a website nothing that another click can't take back.
 const cookies =
-  /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可|(?:אפשר|אשר).*(?:cookie|עוגיות|קוקיז)/i;
+  /\b(?:allow|accept|agree to)\b.*\bcookies\b|\b(?:akzeptieren|accepter|accepteren|aceptar|aceitar|accetta(?:re)?)\b.*\bcookies?\b|\bcookies?\b.*\b(?:akzeptieren|zulassen|accepteren)\b|(?:允许|允許|接受|同意).*cookie|쿠키.*(?:허용|동의|수락)|(?:クッキー|cookie).*(?:許可|受け入れ|同意)|(?:אפשר|אשר|קבל).*(?:cookie|עוגיות|קוקיז)/i;
 function named(written) {
   // An app can send “ö” as two characters, a space that doesn’t break the line,
   // or marks that nobody sees.
@@ -364,6 +408,7 @@ function key(step, app, platform) {
   const ctrl = modifiers.includes("ctrl");
   const primary =
     modifiers.includes("primary") || (platform !== "darwin" && ctrl);
+  if (primary && (key === "w" || key === "q")) return "close";
   if (
     key === "d" &&
     primary &&
@@ -404,7 +449,10 @@ function content({ role, name }) {
 }
 
 // Returns why this step could cost something, or null if it couldn't.
-function cost(step, { item: target, app, platform = process.platform } = {}) {
+function cost(
+  step,
+  { item: target, app, platform = process.platform, secret = false } = {},
+) {
   const found = [];
   const item = command(target);
   const { action } = step;
@@ -416,7 +464,13 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
     // Nothing on this computer or in the request says what this click does.
     else if (!item && step.effect !== "none") found.push("unknown");
   }
-  if (action === "press") found.push(key(step, app, platform));
+  if (action === "press") {
+    found.push(key(step, app, platform));
+    // Return and Space do what the button under them says.
+    if (/^(?:enter|space)$/i.test(step.text)) found.push(named(item?.name));
+  }
+  // Text for a password box, whatever the AI calls it.
+  if (action === "type" && secret) found.push("secret");
   if (action === "type" && /[\r\n]/.test(step.text))
     found.push(submits(step, app));
   return (
@@ -425,13 +479,13 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
   );
 }
 
-// A video playing on this computer could say “Allow”. Money, deletion and
-// terminal commands need a hand, and so do keys nobody knows. For a click that
+// A video playing on this computer could say “Allow”. Money, deletion,
+// passwords and terminal commands need a hand, and so do keys nobody knows. For a click that
 // nobody can name, the question shows a picture, and the voice is enough.
 function needsHand(step, kind) {
   return (
-    ["pay", "delete", "run"].includes(kind) ||
+    ["pay", "delete", "run", "secret"].includes(kind) ||
     (kind === "unknown" && !step.action.includes("click"))
   );
 }
-module.exports = { cost, effects, named, needsHand, terminals };
+module.exports = { always, cost, effects, named, needsHand, terminals };

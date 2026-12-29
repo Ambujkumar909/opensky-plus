@@ -57,7 +57,7 @@ const verbs = {
   right_click: "Right-click “{name}”?",
 };
 function question(
-  { step, item, kind, app, words = "", hand, browser },
+  { step, item, onto, kind, app, words = "", hand, browser },
   tr,
   { voice = false, keys = "", platform = process.platform } = {},
 ) {
@@ -72,15 +72,20 @@ function question(
   let details = "";
   let no = "Cancel";
   const pressing = () =>
-    tr(
-      where
-        ? "Deskling will press {keys} in {app}."
-        : "Deskling will press {keys}.",
-      {
-        keys: keyNames(step.text, platform),
-        app: where,
-      },
-    );
+    onto
+      ? tr("Deskling will press {keys} on “{name}”.", {
+          keys: keyNames(step.text, platform),
+          name: visible(onto.name),
+        })
+      : tr(
+          where
+            ? "Deskling will press {keys} in {app}."
+            : "Deskling will press {keys}.",
+          {
+            keys: keyNames(step.text, platform),
+            app: where,
+          },
+        );
   const clicking = () =>
     tr(
       where
@@ -121,6 +126,23 @@ function question(
     title = tr("Run this command?");
     details = action === "type" ? effect() : words ? visible(words) : effect();
     no = "Don’t run";
+  } else if (kind === "secret") {
+    // The question can be seen by others, and in a recording.
+    title = tr("Type into a password box?");
+    details = tr("{count} hidden characters, in {app}.", {
+      count: [...step.text].length,
+      app: where || "?",
+    });
+  } else if (kind === "login") {
+    title = tr("Sign in?");
+    details = effect();
+  } else if (kind === "close") {
+    title = tr("Close, quit or restart?");
+    details = effect();
+    no = "Keep it open";
+  } else if (kind === "agree" && onto) {
+    title = tr("Accept or allow this?");
+    details = effect() + "\n" + tr("This can give access or accept terms.");
   } else if (kind === "move") {
     title = tr("Move or rename this?");
     details = effect();

@@ -31,6 +31,7 @@ function setup({
   press = () => true,
   matches = () => true,
   reviewMode,
+  focus,
 } = {}) {
   const events = [];
   const guard = new Guard({
@@ -48,6 +49,7 @@ function setup({
         },
       },
       120,
+      focus && new Access({ focus }),
     ),
     read: async () => screen.shift() ?? "before",
     patchMatches: (a, b) => a === b,
@@ -457,6 +459,55 @@ test("action approval levels ask for the selected subset of actions", async () =
     await guard.before(click, noop);
     assert(events.includes("ask"));
   }
+});
+test("the button that has the keyboard is judged by its name, not by the AI", async () => {
+  for (const [name, asks] of [
+    ["Accept", true],
+    ["Pay now", true],
+    ["Next", false],
+  ])
+    for (const mode of ["matters", "never"])
+      for (const text of ["enter", "space"]) {
+        const { guard, events } = setup({
+          snapshot: () => view({ ...button, name }),
+          reviewMode: () => mode,
+          focus: async () => ({
+            window: "private-window",
+            frame: bounds,
+            field: { ...button },
+          }),
+        });
+        guard.front = () => ({ id: "com.google.Chrome", name: "Chrome" });
+        guard.saw("before");
+        await guard.observe("before");
+        const step = { action: "press", text, effect: "none" };
+        await guard.before(step, noop);
+        assert.equal(events.includes("ask"), asks, [name, mode, text].join());
+      }
+});
+test("text for a password box asks at every level", async () => {
+  for (const mode of ["matters", "never"])
+    for (const secret of [true, false]) {
+      let asked;
+      const { guard } = setup({
+        reviewMode: () => mode,
+        allow: (proposal) => ((asked = proposal), true),
+        focus: async () => ({
+          window: "private-window",
+          frame: bounds,
+          field: { ...button, secret },
+        }),
+      });
+      guard.front = () => ({ id: "com.google.Chrome", name: "Chrome" });
+      guard.saw("before");
+      await guard.observe("before");
+      await guard.before(
+        { action: "type", text: "hunter2", effect: "none" },
+        noop,
+      );
+      assert.equal(asked?.kind, secret ? "secret" : undefined);
+      assert.equal(asked?.hand, secret || undefined);
+    }
 });
 test("reducing model prompts never waives sensitive workflow approvals", async () => {
   for (const step of [
@@ -1225,4 +1276,20 @@ test("open aliases resolve to listed programs and still run without review", () 
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
   }
+});
+
+test("a password box is known only when the app plainly says so", () => {
+  const { focusData } = require("../app/controls/map");
+  const at = (secret) =>
+    focusData(
+      {
+        window: "w",
+        frame: { x: 0, y: 0, width: 9, height: 9 },
+        field: { id: "f", x: 1, y: 1, width: 5, height: 5, secret },
+      },
+      String,
+    );
+  assert.equal(at(true).field?.secret, true);
+  for (const value of [false, undefined, "true", 1, null])
+    assert.equal("secret" in (at(value).field ?? {}), false);
 });

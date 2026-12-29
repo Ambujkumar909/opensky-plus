@@ -38,6 +38,7 @@ public sealed class ControlInfo {
 public sealed class Place {
   public string id;
   public double x, y, width, height;
+  public bool secret;
 
   // An app can say anything about its own controls, also that one is nowhere.
   // JSON has no word for that, and a pixel that far away doesn't exist.
@@ -148,8 +149,8 @@ public sealed class ActiveWindow {
     Place.From(desktop.Current.BoundingRectangle);
   }
 
-  // Which control gets the keys. Only an opaque ID and a place. Its name, kind
-  // and text are never asked for.
+  // Which control gets the keys. Only an opaque ID, a place and whether it's a
+  // password box. Its name and text are never asked for.
   public static FocusInfo Focus(int self) {
     var view = new ActiveWindow(self);
     var info = new FocusInfo {
@@ -162,6 +163,7 @@ public sealed class ActiveWindow {
         var field = Place.From(element.Current.BoundingRectangle);
         if (field != null) {
           field.id = Identity(element, view.window);
+          field.secret = element.Current.IsPassword;
           info.field = field;
         }
       }
