@@ -14,7 +14,7 @@ function endpoint(name, env = process.env) {
     throw Error("Invalid local port for " + name + ".");
   return "http://127.0.0.1:" + port;
 }
-// The speech server packaged with Opensky. Without it, people run their own.
+// The speech server packaged with Deskling. Without it, people run their own.
 let packaged = null;
 function usePackagedWhisper(server) {
   packaged = server;
@@ -108,11 +108,11 @@ async function ready(name, request = fetch, signal) {
     // Never look for another speech server when this installation is damaged.
     if (packaged.incomplete)
       throw new WhisperUnavailable(
-        "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.",
+        "Part of Deskling’s voice is missing. Install Deskling again to use it. You can still type.",
       );
     const url = await packaged.start().catch(() => {
       throw new WhisperUnavailable(
-        "Voice couldn’t start. Try again, or reopen Opensky. You can still type.",
+        "Voice couldn’t start. Try again, or reopen Deskling. You can still type.",
       );
     });
     signal?.throwIfAborted();
@@ -237,7 +237,7 @@ const vocabulary = {
 // For a single word a shorter list is less likely to take over.
 const names = [
   ...["Chrome", "Gmail", "Google Docs", "Excel", "Slack", "GitHub", "Figma"],
-  ...["Notion", "YouTube", "Spotify", "Opensky", "browser", "tab", "window"],
+  ...["Notion", "YouTube", "Spotify", "Deskling", "browser", "tab", "window"],
   ...["folder", "desktop", "spreadsheet", "document", "calendar", "settings"],
   ...["button", "workflow", "Command", "Shift", "Option", "Control"],
   ...["keyboard shortcuts", "selected text", "address bar", "clipboard"],
@@ -431,7 +431,7 @@ function likeliest(odds) {
     }
   return best;
 }
-// Words that Opensky carries out by itself: Stop, a built-in command or a
+// Words that Deskling carries out by itself: Stop, a built-in command or a
 // numbered button. They need no second reading.
 function builtIn(text, language) {
   return (

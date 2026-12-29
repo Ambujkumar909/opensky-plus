@@ -2,93 +2,34 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const prettier = require("prettier");
 const design = require("../scripts/design");
 
 const tokens = JSON.parse(design.read("tokens.json"));
-const html = design.read("prototype.html");
-const groups = design.screens(html);
-const items = groups.flatMap((group) => group.items);
 const app = (...parts) =>
   fs.readFileSync(path.join(design.root, ...parts), "utf8");
 
-test("generated design files match their sources", async () => {
-  const text = design.css(tokens);
-  const rebuild = "Run `npm run design`.";
-  assert.equal(app("app", "tokens.css"), text, rebuild);
+test("app/tokens.css matches design/tokens.json", () => {
   assert.equal(
-    await prettier.format(design.inject(html, text), { parser: "html" }),
-    html,
-    rebuild,
-  );
-  assert.equal(design.read("SCREENS.md"), design.catalog(groups), rebuild);
-});
-
-test("every screen has a reason, a picture and a place in the flows", () => {
-  const flows = design.read("FLOWS.md");
-  const ids = items.map((item) => item.id);
-  assert.equal(new Set(ids).size, ids.length, "Screen names must be unique.");
-  for (const { id, title, why, run } of items) {
-    assert.match(id, /^[a-z\d-]+$/);
-    assert.ok(title && why, `${id} needs a title and a reason.`);
-    assert.equal(typeof run, "function");
-    assert.ok(
-      fs.existsSync(design.file("screens", `${id}.jpg`)),
-      `Run \`npm run design:screens -- ${id}\`.`,
-    );
-    assert.ok(flows.includes(`\`${id}\``), `Add ${id} to design/FLOWS.md.`);
-  }
-  assert.deepEqual(
-    fs.readdirSync(design.file("screens")).sort(),
-    ids.map((id) => `${id}.jpg`).sort(),
-    "Delete pictures of screens that no longer exist.",
+    app("app", "tokens.css"),
+    design.css(tokens),
+    "Run `npm run design`.",
   );
 });
 
-test("the component guide describes the prototype", () => {
-  const guide = design.read("COMPONENTS.md");
-  const ids = new Set(items.map((item) => item.id));
-  for (const section of guide.split("\n## ").slice(1)) {
-    const [name, , about] = section.split("\n");
-    const anchor = name.toLowerCase().replaceAll(" ", "-");
-    assert.ok(guide.includes(`(#${anchor})`), `List ${name} at the top.`);
-    const [parts, pictures = ""] = about.split("see ");
-    const selectors = [...parts.matchAll(/`([.#][\w.-]+)`/g)];
-    for (const [, selector] of selectors)
-      for (const part of selector.split(/(?=[.#])/))
-        assert.ok(
-          part[0] === "#"
-            ? html.includes(`"${part.slice(1)}"`) || html.includes(`${part} `)
-            : new RegExp(`\\${part}(?![\\w-])`).test(html),
-          `${name}: the prototype has no ${part}.`,
-        );
-    for (const [, id] of pictures.matchAll(/`([\w-]+)`/g))
-      assert.ok(ids.has(id), `${name}: there's no screen called ${id}.`);
-  }
+test("each rule in the product guide has its own name", () => {
+  const rules = [
+    ...app("PRODUCT.md").matchAll(/^\| \*\*([A-Z]+-\d+)\*\* \|/gm),
+  ].map(([, name]) => name);
+  assert.ok(rules.length > 0);
+  assert.equal(new Set(rules).size, rules.length, "Two rules share a name.");
 });
 
-test("the product guide has every screen, and each rule has its own name", () => {
-  const guide = app("PRODUCT.md");
-  for (const { id } of items)
-    assert.ok(
-      guide.includes(`"design/screens/${id}.jpg"`),
-      `Add ${id} to PRODUCT.md, under the feature it belongs to.`,
-    );
-  const rules = [...guide.matchAll(/^\| \*\*([A-Z]+-\d+)\*\* \|/gm)];
-  const names = rules.map(([, name]) => name);
-  assert.ok(names.length > 0);
-  assert.equal(new Set(names).size, names.length, "Two rules share a name.");
-});
-
-test("links in the design documents work", () => {
-  for (const [name, text] of [
-    ["DESIGN.md", app("DESIGN.md")],
-    ["AGENTS.md", app("AGENTS.md")],
-    ["PRODUCT.md", app("PRODUCT.md")],
-    ["design/FLOWS.md", design.read("FLOWS.md")],
-    ["design/COMPONENTS.md", design.read("COMPONENTS.md")],
-  ])
-    for (const [, link] of text.matchAll(/\]\(([^)#:]+)[^):]*\)/g))
+test("links in the documents work", () => {
+  const files = ["README.md", "AGENTS.md", "PRODUCT.md", "SECURITY.md"].concat(
+    fs.readdirSync(path.join(design.root, "docs")).map((f) => `docs/${f}`),
+  );
+  for (const name of files)
+    for (const [, link] of app(name).matchAll(/\]\(([^)#:]+)[^):]*\)/g))
       assert.ok(
         fs.existsSync(path.join(design.root, path.dirname(name), link)),
         `${name} links to ${link}, which doesn't exist.`,

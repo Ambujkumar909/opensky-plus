@@ -306,7 +306,7 @@ app
       assert.equal(art.getSize().width, 1024);
       assert(
         dockImage?.toBitmap().equals(art.toBitmap()),
-        "Expected Opensky's app artwork in the Dock",
+        "Expected Deskling's app artwork in the Dock",
       );
       await run('sky.invoke("set", "show", "bar")');
       await until(() => !app.dock.isVisible(), "menu bar only");
@@ -969,12 +969,11 @@ app
       check(
         `$("sheet").dataset.kind === "notice" && $("sheet").innerText.includes(${JSON.stringify(text)})`,
       );
-    // Opensky says that it updates itself before it asks GitHub anything. The
-    // message never covers Settings or what someone is typing.
+    // The daily check is off until someone turns it on.
     {
       const shown = `!$("sheet").hidden && $("sheet").dataset.kind === "offer"`;
       const { Updates } = require("../app/updates");
-      const { shouldTell, schedule } = Updates.prototype;
+      const { schedule } = Updates.prototype;
       const reopen = async () => {
         app.emit("second-instance", {}, [], "", {});
         await wait(300);
@@ -982,75 +981,51 @@ app
       let updates;
       await run('closeSheet();show("idle")');
       await reopen();
-      assert(!(await run(shown)), "Only an installed app updates itself");
-      // Pretend to be an installed app that starts after setup. The real
-      // schedule still sees an app that isn't installed and stays off.
-      Updates.prototype.shouldTell = (choice) => typeof choice !== "boolean";
+      assert(!(await run(shown)), "Nothing to offer yet");
       Updates.prototype.schedule = function (choice) {
         updates = this;
         return schedule.call(this, choice);
       };
-      assert.equal(saved().automaticUpdates, undefined);
-      await run('closeSheet();show("idle");openSettings()');
-      await reopen();
-      assert(!(await run(shown)), "The message covered Settings");
-      await run('closeSettings();input.value="half a request"');
-      await reopen();
-      assert(!(await run(shown)), "The message covered typing");
-      assert.equal(saved().automaticUpdates, undefined);
-      await run('input.value="";refresh()');
-      await reopen();
-      await check(shown);
-      assert.match(await run('$("sheet").innerText'), /GitHub/);
+      await run('set("automaticUpdates", true)');
       await check("prefs.automaticUpdates === true");
       assert.equal(saved().automaticUpdates, true);
-      await run('$("sheet").querySelector(".pri").click()');
-      await reopen();
-      assert(!(await run(shown)), "The message came back");
-      // A message that shows up late can't undo a choice made since.
       await run('set("automaticUpdates", false)');
-      await run('sky.send("next", "daily:on")');
-      await wait(100);
-      assert.equal(saved().automaticUpdates, false);
-      // A waiting update shows in an idle bar. Only Restart installs it.
+      await check("prefs.automaticUpdates === false");
+      // A new version shows in an idle bar. Only View release opens the page.
       const pressed = [];
-      updates.restart = () => pressed.push("restart");
-      updates.ready = { version: "99.0.0" };
-      updates.propose(updates.ready);
+      updates.page = () => pressed.push("page");
+      updates.propose({ version: "99.0.0" });
       await check(shown);
       assert.match(await run('$("sheet").innerText'), /99\.0\.0/);
       await run('$("sheet").querySelector(".sec").click()');
       await wait(100);
       assert.equal(updates.offer, null);
       assert.deepEqual(pressed, []);
-      updates.propose(updates.ready);
+      updates.propose({ version: "99.0.0" });
       await check(shown);
       await run('$("sheet").querySelector(".pri").click()');
       await wait(100);
-      assert.deepEqual(pressed, ["restart"]);
-      updates.propose(updates.ready);
-      await check(shown);
-      updates.ready = null;
+      assert.deepEqual(pressed, ["page"]);
       updates.propose(null);
       await check('$("sheet").hidden');
       // Leaving a manual check through Settings has to settle the main
       // process promise too. A second check can then finish normally.
       updates.latest = async () => null;
       const first = updates.check();
-      await notice("Opensky is up to date");
+      await notice("Deskling is up to date");
       await run("openSettings()");
       await until(() => !updates.checking, "closing the update notice");
       await first;
       await run("closeSettings()");
       const second = updates.check();
-      await notice("Opensky is up to date");
+      await notice("Deskling is up to date");
       await run('$("sheet").querySelector(".pri").click()');
       await until(() => !updates.checking, "answering the update notice");
       await second;
       delete updates.latest;
-      delete updates.restart;
-      Object.assign(Updates.prototype, { shouldTell, schedule });
-      console.log("Updates are explained first and wait for Restart");
+      delete updates.page;
+      Object.assign(Updates.prototype, { schedule });
+      console.log("Updates stay off until asked and only open the page");
     }
     await require("./smoke-browser-commands")({
       send,
@@ -1168,7 +1143,7 @@ app
         Math.hypot(...offset) < 74,
         "Pointer started too far from its target: " + offset,
       );
-    // Opensky's own pointer: one at a time, with its tip on the exact place.
+    // Deskling's own pointer: one at a time, with its tip on the exact place.
     overlay.webContents.send("mark", { action: "pointer", x: 100, y: 100 });
     overlay.webContents.send("mark", { action: "pointer", x: 500, y: 400 });
     overlay.webContents.send("mark", { action: "tap" });
@@ -1850,7 +1825,7 @@ app
         await until(() => displayAnswers.length === 3, "a refusal");
         assert.equal(displayAnswers[2], null);
         await check(
-          'window.shareError === "Opensky couldn’t see the screen." && !opening',
+          'window.shareError === "Deskling couldn’t see the screen." && !opening',
         );
       } finally {
         screen.getAllDisplays = all;
@@ -1941,9 +1916,9 @@ app
     }
     // The bar and its settings follow the language of the computer.
     for (const [locale, ask, language] of [
-      ["ko-KR", "Opensky에 요청하세요…", "ko"],
-      ["zh-Hans", translate("zh-Hans", "Ask Opensky…"), "zh-Hans"],
-      ["zh-Hant", translate("zh-Hant", "Ask Opensky…"), "zh-Hant"],
+      ["ko-KR", "Deskling에 요청하세요…", "ko"],
+      ["zh-Hans", translate("zh-Hans", "Ask Deskling…"), "zh-Hans"],
+      ["zh-Hant", translate("zh-Hant", "Ask Deskling…"), "zh-Hant"],
     ]) {
       await run(
         `setUiLanguage("${locale}"); prefs.locale = "${locale}"; applyPrefs(prefs)`,
@@ -1970,7 +1945,7 @@ app
       entries({ tr: (text) => text, keys: [], settings: true }).at(-1).id,
       "quit",
     );
-    // Every window has to close first. One that refuses keeps Opensky running.
+    // Every window has to close first. One that refuses keeps Deskling running.
     const quitting = new Promise((resolve) =>
       app.once("will-quit", (event) => {
         event.preventDefault();

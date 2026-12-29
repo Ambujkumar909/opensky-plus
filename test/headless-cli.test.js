@@ -444,7 +444,7 @@ test("workflow, number and browser requests never reach the model", async () => 
     "save workflow {not json",
     "list workflows",
     "learn workflow sample",
-    "Hey, Open Sky, please review workflow",
+    "Hey, Desk Ling, please review workflow",
     "cancel workflow",
     "learn workflow sample {invalid",
     "show numbers",
@@ -461,12 +461,12 @@ test("workflow, number and browser requests never reach the model", async () => 
     "browser select Sort = Most recent",
     "close browser",
     "browser type Password = private sample",
-    "OpenSky, please open browser http://example.org/private",
+    "DeskLing, please open browser http://example.org/private",
     "browser click",
   ];
   const computer = [
     "use this window",
-    "Hey Open Sky, check my computer.",
+    "Hey Desk Ling, check my computer.",
     "use this window private sample",
   ];
   const reserved = [...desktop, ...browser, ...computer];
@@ -505,7 +505,7 @@ test("a reserved browser command stays out of an existing CLI conversation", asy
   const run = harness({
     argv: ["--json"],
     stdin:
-      "first question\n  Hey, Open Sky, could you please browser type Search = private sample\nsecond question\n",
+      "first question\n  Hey, Desk Ling, could you please browser type Search = private sample\nsecond question\n",
     screen: {
       frame: async () => {
         frames++;
@@ -1135,7 +1135,7 @@ test("typing aimed at the terminal that approves it sends nothing", async () => 
   });
   assert.equal(await run.code, 1);
   assert.deepEqual(d.log, []);
-  assert.match(run.stderr(), /type into the terminal running Opensky/);
+  assert.match(run.stderr(), /type into the terminal running Deskling/);
 });
 
 test("focus moving away mid-batch stops the remaining typing", async () => {
@@ -1234,7 +1234,7 @@ test("a launcher that leaves the terminal focused gets no typing", async () => {
   assert.deepEqual(launched, ["notes"]);
   assert.deepEqual(typedInto(d), []);
   assert.deepEqual(review.shown[1], [{ action: "type", text: "hunter2" }]);
-  assert.match(run.stderr(), /type into the terminal running Opensky/);
+  assert.match(run.stderr(), /type into the terminal running Deskling/);
 });
 
 test("an unreadable focus after approval sends no typing", async () => {

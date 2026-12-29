@@ -73,11 +73,16 @@ function shortcutLanguage(id) {
 function withoutTrailingPunctuation(text) {
   return text.replace(/[。.!！?？؟۔।።]+$/u, "");
 }
+// Whisper can split the app's name into several words.
+const greeting = RegExp(
+  "^(?:hey,?\\s+)?" + [..."deskling"].join("\\s*") + "[,.!]?\\s+",
+  "i",
+);
 // Workflows also accept these prefixes but their values are case-sensitive.
-// Whisper can write the greeting as a sentence, such as “Hey Opensky. Scroll down.”
+// Whisper can write the greeting as a sentence, such as “Hey Deskling. Scroll down.”
 function withoutCommandPrefix(input) {
   return input
-    .replace(/^(?:hey,?\s+)?open\s*sky[,.!]?\s+/i, "")
+    .replace(greeting, "")
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }

@@ -574,18 +574,6 @@ test("a screen reader hears a reply without its marks, and its name", async () =
   assert.equal(reply["aria-label"], "Answer");
 });
 
-test("download progress doesn't cover a reply or come back after it is closed", async () => {
-  const { get, ui, text } = loadBar();
-  const update = (percent) =>
-    ui("update", { title: "Getting Opensky 0.10", text: "", percent });
-  await update(0);
-  await update(40);
-  assert.equal(get("sheet").querySelector(".prog i").style.width, "40%");
-  await ui("end", { kind: "reply", text: "Here it is" });
-  await update(80);
-  assert.equal(text("sheet"), "Here it is");
-});
-
 test("voice stops if a microphone opens but never delivers audio", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   const permission = Promise.withResolvers();
@@ -1080,8 +1068,8 @@ test("late playback cannot use or close a replacement screen", async () => {
 
 test("a Windows capture failure suggests a setting without retrying or showing driver details", async () => {
   const guidance =
-    "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
-  const generic = "Opensky couldn’t see the screen.";
+    "Deskling couldn’t see the screen. Check screen capture in Windows Settings.";
+  const generic = "Deskling couldn’t see the screen.";
   for (const [platform, name, message] of [
     ["win32", "NotReadableError", guidance],
     ["win32", "NotAllowedError", generic],
@@ -1122,7 +1110,7 @@ test("failed opens and playback release their own tracks before a retry", async 
   assert.equal(failed.track.stops, 1);
   await ui("media", { id: 3, kind: "frame" });
   assert.deepEqual(sent, [
-    ["result", 1, null, "Opensky couldn’t see the screen."],
+    ["result", 1, null, "Deskling couldn’t see the screen."],
     ["result", 2, null, "Playback failed"],
     ["result", 3, "next"],
   ]);
@@ -1327,7 +1315,7 @@ test("the bar takes a new request after someone took over", async () => {
   assert.equal(typed.get("prompt").value, "h");
   assert.deepEqual(typed.sent, []);
   // With the microphone still on, typing turns it off, as it does while
-  // Opensky listens.
+  // Deskling listens.
   const heard = loadBar();
   await heard.submit();
   await heard.ui("end", { kind: "paused", text: "Paused. You took over." });

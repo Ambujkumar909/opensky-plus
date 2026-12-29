@@ -5,10 +5,10 @@ function bubble(text) {
   label.textContent = text;
   return label;
 }
-// The logo's peak points at the exact coordinate. Its label stays off it.
+// The arrow points at the exact coordinate. Its label stays off it.
 function pointer() {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  // Center the outer edge of the stroked peak on the Windows target.
+  // Center the outer edge of the stroked tip on the Windows target.
   svg.setAttribute(
     "viewBox",
     navigator.platform.startsWith("Win")
@@ -16,7 +16,7 @@ function pointer() {
       : "14.500 22 108 84",
   );
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = '<path d="M18 87 65 29q4-5 7 1l37 57-38-24z"/>';
+  svg.innerHTML = '<path d="M68.4 26.7 105 91 68.4 76 32 91z"/>';
   return svg;
 }
 function placeLabel(

@@ -184,7 +184,7 @@ test("static localization updates text and ARIA, but not option values or script
 });
 
 // Words that stay the same in every language.
-const names = /^(?:Opensky|Dock|ChatGPT|[^\p{L}]*)$/u;
+const names = /^(?:Deskling|Dock|ChatGPT|[^\p{L}]*)$/u;
 test("everything the app says is translated, and nothing else is kept", () => {
   const { translated, written } = require("./fixtures/ui-strings");
   const { tables } = require("../app/i18n");
@@ -220,14 +220,13 @@ test("an error somebody can read as written is translated", () => {
     "Incomplete AX search",
     "Invalid pointer coordinates.",
     "Missing AX result",
-    "Opensky is closing.",
-    "Opensky only opens secure web addresses.",
+    "Deskling is closing.",
+    "Deskling only opens secure web addresses.",
     "Pointer outside the shared display.",
     "Recording failed",
     "The X server can't tell.",
     "The X server closed the connection.",
     "The server stopped.",
-    "The update manifest does not match the release.",
     "Too slow",
     "Typing only.",
     "Unexpected release data.",
@@ -237,7 +236,6 @@ test("an error somebody can read as written is translated", () => {
     "Unknown window.",
     "Unknown windows",
     "Unsupported character in the login path.",
-    "Update unavailable",
   ]);
   const seen = new Set();
   const missing = [];

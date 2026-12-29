@@ -108,7 +108,8 @@ function refresh() {
       : tr("Learning · {count}/8", { count: lesson.count })
     : hasReply
       ? tr("Ask a follow-up…")
-      : hint || (prefs?.oneWindow ? tr("One window only") : tr("Ask Opensky…"));
+      : hint ||
+        (prefs?.oneWindow ? tr("One window only") : tr("Ask Deskling…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);
@@ -636,7 +637,7 @@ document.onkeydown = (e) => {
 };
 const screenCancelled = Error("Cancelled");
 const refused =
-  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
+  "Deskling couldn’t see the screen. Check screen capture in Windows Settings.";
 function capture() {
   if (opening) return opening;
   if (display) return Promise.resolve();
@@ -651,7 +652,7 @@ function capture() {
         throw Error(
           prefs?.platform === "win32" && cause?.name === "NotReadableError"
             ? refused
-            : "Opensky couldn’t see the screen.",
+            : "Deskling couldn’t see the screen.",
           { cause },
         );
       });
@@ -940,18 +941,9 @@ sky.on("ui", async (name, data) => {
       refresh();
       break;
     case "offer":
-      // Nothing to offer any more, for example after a rejected update.
+      // Nothing to offer any more.
       if (!data && $("sheet").dataset.kind === "offer") closeSheet();
       offer(data ?? null);
-      break;
-    case "update":
-      // Progress stays where it is. Closing it doesn't stop the download.
-      if ($("sheet").dataset.kind === "update")
-        $("sheet").querySelector(".prog i").style.width = data.percent + "%";
-      else if (!data.percent) {
-        notice({ ...data, progress: 0 });
-        $("sheet").dataset.kind = "update";
-      }
       break;
     case "reset":
       reset();

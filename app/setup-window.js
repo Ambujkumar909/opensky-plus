@@ -125,7 +125,7 @@ class Setup {
       fullscreenable: false,
       hasShadow: mac,
       show: false,
-      title: "Opensky",
+      title: "Deskling",
       webPreferences: {
         preload: path.join(__dirname, "setup-preload.js"),
         sandbox: true,
@@ -265,7 +265,7 @@ class Setup {
     this.stopListening();
   }
 
-  /* Dragging Opensky into a list in System Settings. macOS decides. Opensky
+  /* Dragging Deskling into a list in System Settings. macOS decides. Deskling
      only watches whether the permission changed. */
   bundle() {
     const program = app.getPath("exe");
