@@ -1,4 +1,4 @@
-// What Deskling does with a step. Outside “act”, nothing reaches the mouse, the
+// What Jarvis does with a step. Outside “act”, nothing reaches the mouse, the
 // keyboard, an app, the clipboard or a file. A step only becomes a note on screen.
 const { keyNames, visible } = require("./controls/question");
 const { cost } = require("./controls/cost");
@@ -122,7 +122,7 @@ const rules = {
 };
 const notes = {
   rehearse: "Practice mode: nothing was really done.",
-  guide: "Guide mode: Deskling only points. The rest is yours.",
+  guide: "Guide mode: Jarvis only points. The rest is yours.",
 };
 module.exports = {
   describe,

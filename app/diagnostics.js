@@ -43,10 +43,10 @@ async function computerCheck({
     restricted
       ? "One window only is on. Screen test skipped."
       : platform === "win32"
-        ? "Deskling couldn’t see the screen. Check screen capture in Windows Settings."
+        ? "Jarvis couldn’t see the screen. Check screen capture in Windows Settings."
         : platform === "linux" && available(permissions.screen)
-          ? "Deskling couldn’t see the screen."
-          : "Turn on screen access and reopen Deskling.",
+          ? "Jarvis couldn’t see the screen."
+          : "Turn on screen access and reopen Jarvis.",
   );
   if (restricted) rows[0].skipped = true;
   const monitor = await probe(display);

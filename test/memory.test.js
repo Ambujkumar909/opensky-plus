@@ -7,7 +7,7 @@ const { Memory, limits, memoryCommand } = require("../app/memory");
 const { History } = require("../app/history");
 
 function folder(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "deskling-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   return (name) => path.join(dir, name);
 }

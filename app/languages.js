@@ -75,11 +75,11 @@ function withoutTrailingPunctuation(text) {
 }
 // Whisper can split the app's name into several words.
 const greeting = RegExp(
-  "^(?:hey,?\\s+)?" + [..."deskling"].join("\\s*") + "[,.!]?\\s+",
+  "^(?:hey,?\\s+)?" + [..."jarvis"].join("\\s*") + "[,.!]?\\s+",
   "i",
 );
 // Workflows also accept these prefixes but their values are case-sensitive.
-// Whisper can write the greeting as a sentence, such as “Hey Deskling. Scroll down.”
+// Whisper can write the greeting as a sentence, such as “Hey Jarvis. Scroll down.”
 function withoutCommandPrefix(input) {
   return input
     .replace(greeting, "")

@@ -35,7 +35,7 @@ function isGnomeWayland(env) {
   );
 }
 
-// GNOME and Hyprland both position Deskling's windows through XWayland.
+// GNOME and Hyprland both position Jarvis's windows through XWayland.
 function usesX11Overlay(env, platform = process.platform) {
   return (
     platform === "linux" &&
@@ -187,7 +187,7 @@ class Portal {
     // Replaced by the app so a later launch can skip the GNOME dialog.
     this.token = { load: () => null, save: () => {}, clear: () => {} };
     this.skipRestore = false;
-    // Called if sharing ends without Deskling asking for it.
+    // Called if sharing ends without Jarvis asking for it.
     this.ended = () => {};
   }
   open() {
@@ -340,7 +340,7 @@ class Portal {
     this.bounds = monitor;
     this.rest();
   }
-  // Stop sharing when Deskling has nothing to do. A voice session that is still
+  // Stop sharing when Jarvis has nothing to do. A voice session that is still
   // listening can resume with its next request.
   rest() {
     clearTimeout(this.timer);
@@ -404,7 +404,7 @@ function gnome(options) {
     // out of the taskbar, but only the bar needs to be movable.
     windowTypes: { bar: "utility", overlay: "toolbar" },
     portal,
-    // Updated by cursor(), which Deskling reads right before this.
+    // Updated by cursor(), which Jarvis reads right before this.
     typing: () => portal.touched,
     open: () => portal.open(),
     ready: () => Boolean(portal.bounds),
@@ -424,7 +424,7 @@ function gnome(options) {
       await portal.resume();
       return portal.bounds;
     },
-    // Deskling hides its bar right after this. The next picture waits until the
+    // Jarvis hides its bar right after this. The next picture waits until the
     // bar has left it. Never start sharing for this.
     leaving(area) {
       if (portal.bounds) portal.send("leaving", { area }).catch(() => {});

@@ -16,9 +16,9 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Automation;
 
-[assembly: AssemblyTitle("Deskling screen controls")]
-[assembly: AssemblyProduct("Deskling")]
-[assembly: AssemblyDescription("Reads the buttons of the window in front for Deskling.")]
+[assembly: AssemblyTitle("Jarvis screen controls")]
+[assembly: AssemblyProduct("Jarvis")]
+[assembly: AssemblyDescription("Reads the buttons of the window in front for Jarvis.")]
 [assembly: AssemblyCompany("Saad Kamal and Opensky contributors")]
 [assembly: AssemblyCopyright("Copyright \u00a9 2026 Saad Kamal and Opensky contributors")]
 [assembly: AssemblyVersion("1.0.0.0")]
@@ -346,7 +346,7 @@ public sealed class ActiveWindow {
   }
 }
 
-// Reads one request per line from Deskling and answers on its own output. It has
+// Reads one request per line from Jarvis and answers on its own output. It has
 // no window, opens no files and no connections, and ends with its input.
 public static class Helper {
   static readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 1 << 20 };

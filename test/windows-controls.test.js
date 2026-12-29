@@ -437,8 +437,8 @@ test("Windows bounds unresponsive helpers and doesn't take silence for a no", as
 test("reading Windows buttons starts one ready-made program", () => {
   const at = (root) => helperPath("x64", root + "\\app\\controls");
   assert.equal(
-    at("C:\\Programs\\Deskling\\resources\\app.asar"),
-    "C:\\Programs\\Deskling\\resources\\controls\\opensky-controls.exe",
+    at("C:\\Programs\\Jarvis\\resources\\app.asar"),
+    "C:\\Programs\\Jarvis\\resources\\controls\\opensky-controls.exe",
   );
   assert.equal(
     at("C:\\code\\opensky"),
@@ -450,7 +450,7 @@ test("reading Windows buttons starts one ready-made program", () => {
 
 // Windows and antivirus programs show these details when they ask about a file.
 test(
-  "the Windows helper says who made it, like Deskling.exe",
+  "the Windows helper says who made it, like Jarvis.exe",
   { skip: process.platform !== "win32" },
   () => {
     const details = fs.readFileSync(helper).toString("utf16le");
@@ -943,7 +943,7 @@ test(
       // reply can already have arrived before this test starts listening.
       const warming = access.warm();
       const child = children.at(-1);
-      // The helper unrefs itself so it cannot keep Deskling alive. After it
+      // The helper unrefs itself so it cannot keep Jarvis alive. After it
       // has answered, that can empty the event loop before Stop's close.
       child.ref();
       const closed = once(child, "close");

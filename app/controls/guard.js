@@ -216,7 +216,7 @@ class Guard {
     pressed = () => false,
     // How late a picture of the screen can be, in milliseconds.
     lag = 0,
-    // Which part of the screen Deskling's own bar covered until a moment ago.
+    // Which part of the screen Jarvis's own bar covered until a moment ago.
     barWas = () => null,
     // What a paste would put there.
     clipboard = () => "",
@@ -297,7 +297,7 @@ class Guard {
     this.skipped = this.unplaced = this.answered = this.unfinished = false;
     this.looks = this.unclear = 0;
     this.unmeasured = false;
-    // Where Deskling's own click put the cursor, while nothing can have moved it.
+    // Where Jarvis's own click put the cursor, while nothing can have moved it.
     this.placed = null;
     // The text or key that still has to get through before that counts again.
     this.held = null;
@@ -310,7 +310,7 @@ class Guard {
   get signal() {
     return this.controller.signal;
   }
-  // Remember what Deskling typed and in which window, so “Send” can show the
+  // Remember what Jarvis typed and in which window, so “Send” can show the
   // exact words. A window that can't be identified leaves them out. So does
   // typing twice, because the last words may be only part of the message.
   wrote(text) {
@@ -767,7 +767,7 @@ class Guard {
       mutates(step)
     )
       throw Error("Paused · Waiting for a new screen.");
-    // The person clicked after Deskling's last input, and nobody has looked at
+    // The person clicked after Jarvis's last input, and nobody has looked at
     // where the keys would go now.
     if (this.strayed && keys(step))
       throw Error("Paused · Waiting for a new screen.");
@@ -875,7 +875,7 @@ class Guard {
         : cost(step, { item: item ?? onto, app, secret, wanted: this.wanted })
       : null;
     if (review && this.wrecks(step, app))
-      throw Error("Paused · Deskling won’t run a command like this one.");
+      throw Error("Paused · Jarvis won’t run a command like this one.");
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
@@ -948,7 +948,7 @@ class Guard {
         area = keyArea(seen, at, touched);
         if (area === false) stale();
         // They can go on to another box that looks the same. If the app doesn't
-        // name it, X11 can still tell that they pressed something after Deskling.
+        // name it, X11 can still tell that they pressed something after Jarvis.
         const { placed } = this;
         const unnamed = !(seen.field && at?.field);
         if (placed && !allowed && unnamed && (await this.pressed(placed.at)))
@@ -1139,7 +1139,7 @@ class Guard {
         stale();
     };
   }
-  // Deskling's own bar hides before each step, but it can still be in the pictures
+  // Jarvis's own bar hides before each step, but it can still be in the pictures
   // for a moment, on a busy Mac for a quarter of a second. Whether that can be why
   // this place looks different.
   underBar(step, area) {
@@ -1177,7 +1177,7 @@ class Guard {
     if (!keys(step)) compare = this.movement(step, null, place.box);
     else if (area?.field) compare = this.movement(step, area, area);
     else {
-      // A whole window says too little about where the keys go. If Deskling just
+      // A whole window says too little about where the keys go. If Jarvis just
       // clicked in it, they go there, as long as nobody did anything since.
       const at = this.placed;
       if (!area || !at || !contains(area, at)) return false;
@@ -1314,7 +1314,7 @@ class Guard {
   }
   // Whether the person is still where they were when that picture was taken, as
   // far as the system says. They may click elsewhere in the same window while
-  // Deskling clicks, but text could follow them into another chat.
+  // Jarvis clicks, but text could follow them into another chat.
   async stayed(step, seen, { hands, app }) {
     // An app that is busy can fail to name its window for that picture.
     if (!seen)
@@ -1343,7 +1343,7 @@ class Guard {
         throw Error("Paused · You took control");
     };
   }
-  // Deskling just brought the window at this place forward. That can uncover more
+  // Jarvis just brought the window at this place forward. That can uncover more
   // of it, so an ordinary click compares only what's right at the pointer. If
   // that changed as well, the AI can look again: this window is in use now.
   async cameForward(before, step) {
@@ -1428,7 +1428,7 @@ class Guard {
     }
     if (before.verify) await before.verify();
   }
-  // A button can light up under the pointer that Deskling itself put there. The
+  // A button can light up under the pointer that Jarvis itself put there. The
   // spot looked the same right before, so its new look is what a click there
   // compares with. Everywhere else the earlier picture still counts.
   async hover(step, { hover } = {}) {
@@ -1458,7 +1458,7 @@ class Guard {
   // `handed` means the app itself was asked to press the button. That's as good
   // for the last step, but what follows needs to see a result.
   // `more` is the step that comes next, if there is one.
-  // `hand` tells how often the person had clicked and pressed a key when Deskling
+  // `hand` tells how often the person had clicked and pressed a key when Jarvis
   // sent its input, how many of each that input added, whether keys follow,
   // which window was in front, if the system says so right away, and whether the
   // app was there.
@@ -1887,7 +1887,7 @@ class Guard {
     if (this.unverified && scrolling)
       return (
         (this.unmeasured
-          ? "The content there changed, but Deskling could not verify how far it scrolled. Look where it is now before you decide whether to scroll again."
+          ? "The content there changed, but Jarvis could not verify how far it scrolled. Look where it is now before you decide whether to scroll again."
           : "Could not verify scrolling in the requested direction. Check the pane or its boundary. Do not repeat this input.") +
         (more ? " Remaining actions were skipped." : "")
       );

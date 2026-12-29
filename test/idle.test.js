@@ -18,8 +18,8 @@ function desk() {
   return it;
 }
 
-test("after Deskling's own input it waits for the next whole second, once", async () => {
-  // The answer comes a moment after the input, whenever Deskling asks.
+test("after Jarvis's own input it waits for the next whole second, once", async () => {
+  // The answer comes a moment after the input, whenever Jarvis asks.
   for (let later = 20; later < 1000; later += 37) {
     const it = desk();
     it.used = it.time;

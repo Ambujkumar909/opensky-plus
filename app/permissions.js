@@ -91,11 +91,11 @@ async function requestMicrophone(system, openSettings) {
     return;
   if (status === "denied" && openSettings) await openSettings();
   throw Error(
-    "Turn on Deskling in System Settings → Privacy & Security → Microphone. Then quit and reopen Deskling.",
+    "Turn on Jarvis in System Settings → Privacy & Security → Microphone. Then quit and reopen Jarvis.",
   );
 }
 // macOS ties a permission to an app's ID and its signature. If another build
-// with the same ID was allowed before, System Settings shows Deskling switched
+// with the same ID was allowed before, System Settings shows Jarvis switched
 // on, but macOS still refuses this one. Remove that old entry before asking.
 const lists = {
   input: "Accessibility",
@@ -106,7 +106,7 @@ class OldAccess {
   constructor(plist, run = execFile, read = readFileSync) {
     Object.assign(this, { plist, run, read, done: new Set() });
   }
-  // At most once each time Deskling runs. macOS can report new screen access
+  // At most once each time Jarvis runs. macOS can report new screen access
   // only after a restart, so a second reset could remove a fresh permission.
   async clear(kind) {
     if (!Object.hasOwn(lists, kind) || this.done.has(kind)) return false;

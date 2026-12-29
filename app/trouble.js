@@ -122,8 +122,8 @@ function trouble(message, { connection, platform, tr, original = message }) {
       right: { label: "Settings", act: "settings", page: "voice" },
     },
     microphone: {
-      title: "Deskling can’t hear you",
-      text: "Check that the microphone is on and that Deskling may use it. You can still type.",
+      title: "Jarvis can’t hear you",
+      text: "Check that the microphone is on and that Jarvis may use it. You can still type.",
       left: dismiss("Type instead"),
       // Linux has no page for it.
       right:
@@ -132,8 +132,8 @@ function trouble(message, { connection, platform, tr, original = message }) {
           : { label: "Turn on", act: "mic" },
     },
     access: {
-      title: "Deskling isn’t allowed to click",
-      text: "Turn on “Click and type” and Deskling will finish this for you.",
+      title: "Jarvis isn’t allowed to click",
+      text: "Turn on “Click and type” and Jarvis will finish this for you.",
       left: dismiss("Not now"),
       right: { label: "Turn on", act: "setup:access" },
     },
@@ -152,7 +152,7 @@ function trouble(message, { connection, platform, tr, original = message }) {
     },
     outdated: {
       title: "ChatGPT needs a newer connector",
-      text: "The one on {computer} is too old for this model. Deskling adds its own and leaves yours as it is.",
+      text: "The one on {computer} is too old for this model. Jarvis adds its own and leaves yours as it is.",
       left: dismiss("Not now"),
       right: { label: "Add it", act: "setup:chatgpt" },
     },
@@ -222,25 +222,25 @@ function trouble(message, { connection, platform, tr, original = message }) {
     },
     unusable: {
       title: "That didn’t work",
-      text: "The AI sent something Deskling can’t use. Try again, or use another AI.",
+      text: "The AI sent something Jarvis can’t use. Try again, or use another AI.",
       left: another,
       right: retry,
     },
     sameId: {
       title: "That didn’t work",
-      text: "The AI used the same ID for two tool calls. Deskling stopped so nothing happens twice. Check your server, or use another AI.",
+      text: "The AI used the same ID for two tool calls. Jarvis stopped so nothing happens twice. Check your server, or use another AI.",
       left: another,
       right: retry,
     },
     impossible: {
       title: "That didn’t work",
-      text: "Deskling can’t do one of these steps. Say it another way, or use another AI.",
+      text: "Jarvis can’t do one of these steps. Say it another way, or use another AI.",
       left: another,
       right: retry,
     },
     unseen: {
       title: "That didn’t work",
-      text: "Deskling couldn’t see the screen.",
+      text: "Jarvis couldn’t see the screen.",
       left: dismiss("OK"),
       right: retry,
     },
@@ -293,11 +293,11 @@ function unanswered(why, effect, tr) {
   return {
     id: timeout ? "timeout" : "cancelled",
     title: tr(
-      timeout ? "No answer, so Deskling stopped" : stopped[effect] || "Stopped",
+      timeout ? "No answer, so Jarvis stopped" : stopped[effect] || "Stopped",
     ),
     text: tr(
       timeout
-        ? "Deskling waits 24 seconds, then cancels to be safe."
+        ? "Jarvis waits 24 seconds, then cancels to be safe."
         : "Everything is still as it was, in case you cancelled by accident.",
     ),
     left: dismiss(tr("Discard")),
@@ -319,7 +319,7 @@ function unsure(tr, reason, canLook = true) {
     title: tr("Did that work?"),
     text: tr(
       advice[reason] ??
-        "Deskling couldn’t confirm the result. It stopped to avoid a second click.",
+        "Jarvis couldn’t confirm the result. It stopped to avoid a second click.",
     ),
     ...(canLook
       ? {

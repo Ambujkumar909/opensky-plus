@@ -338,7 +338,7 @@ test("the AI hears what every effect means, and what has none", () => {
   assert.equal(Math.min(...places), places[effects.indexOf("none")]);
 });
 
-test("anything Deskling can’t place asks first", () => {
+test("anything Jarvis can’t place asks first", () => {
   assert.equal(cost(click(), {}), "unknown");
   assert.equal(cost(press("enter"), { app: browser }), "unknown");
   assert.equal(cost(press("enter", "none"), { app: null }), "unknown");
@@ -493,7 +493,7 @@ test("paying, deleting, commands and unfamiliar keys need a hand", () => {
   assert(!needsHand({ action: "record" }, "record"));
 });
 
-test("“Accept All” that Deskling can’t read can be allowed by voice", () => {
+test("“Accept All” that Jarvis can’t read can be allowed by voice", () => {
   const ask = (step, options) => {
     const kind = cost(step, {});
     const hand = needsHand(step, kind);
@@ -524,7 +524,7 @@ test("the question names the action and shows the exact words", () => {
     { voice: true, keys: "⌘ ⇧ Return", platform: "darwin" },
   );
   assert.equal(send.title, "Send this?");
-  assert.match(send.details, /^“Hi”\nDeskling will click “Send” in Slack\.$/);
+  assert.match(send.details, /^“Hi”\nJarvis will click “Send” in Slack\.$/);
   assert.equal(send.no, "Don’t send");
   assert.equal(send.how, "Say “Allow” or “Don’t send”");
   const pay = question(
@@ -560,7 +560,7 @@ test("Page Up and Page Down keep their two-word names in a question", () => {
   assert.equal(review.title, "Send this?");
   assert.equal(
     review.details,
-    "Deskling will press Ctrl + Page Down in Google Chrome.",
+    "Jarvis will press Ctrl + Page Down in Google Chrome.",
   );
   assert.equal(step.text, "ctrl+pagedown");
 });
@@ -593,7 +593,7 @@ test("only a whole “Allow” allows, and no is easy", () => {
     "¡Para!",
     "停止",
     "Stop, please.",
-    "Hey Deskling, stop",
+    "Hey Jarvis, stop",
     "No, no, no!",
     "Cancel, please.",
     "Please don't.",
@@ -609,7 +609,7 @@ test("only a whole “Allow” allows, and no is easy", () => {
     "Allow, please",
     "Please allow",
     "Allow, allow",
-    "Hey Deskling, allow",
+    "Hey Jarvis, allow",
     "No, allow",
   ])
     assert.notEqual(spokenAnswer(text, words), true, text);

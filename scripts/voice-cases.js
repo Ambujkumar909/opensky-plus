@@ -114,8 +114,8 @@ const cases = [
       ["add", "kyoto", "itinerary", "notion"],
     ],
     [
-      "Search GitHub for the Deskling repository",
-      ["github|git hub", "deskling|desk ling", "repository"],
+      "Search GitHub for the Jarvis repository",
+      ["github|git hub", "jarvis|jar vis", "repository"],
     ],
     ["Show me the invoice from Acme Robotics", ["invoice", "acme robotics"]],
     ["Make Chrome my default browser", ["chrome", "default browser"]],
@@ -393,7 +393,7 @@ const terms = [
   ["Priya", "Preeya"],
   ["Szymon", "Simon"],
   ["Kyoto", "Kioto"],
-  ["Deskling", "Open Skies"],
+  ["Jarvis", "Open Skies"],
   ["Acme Robotics", "Acne Robotics"],
   ["Chrome", "Crone"],
 ];

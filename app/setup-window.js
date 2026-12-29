@@ -125,7 +125,7 @@ class Setup {
       fullscreenable: false,
       hasShadow: mac,
       show: false,
-      title: "Deskling",
+      title: "Jarvis",
       webPreferences: {
         preload: path.join(__dirname, "setup-preload.js"),
         sandbox: true,
@@ -265,7 +265,7 @@ class Setup {
     this.stopListening();
   }
 
-  /* Dragging Deskling into a list in System Settings. macOS decides. Deskling
+  /* Dragging Jarvis into a list in System Settings. macOS decides. Jarvis
      only watches whether the permission changed. */
   bundle() {
     const program = app.getPath("exe");

@@ -1,6 +1,6 @@
 # Notices
 
-Deskling contains code from these projects. Each notice below stays with every copy.
+Jarvis contains code from these projects. Each notice below stays with every copy.
 
 ## Opensky
 

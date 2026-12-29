@@ -173,7 +173,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
       clipboard.write = trap("clipboard");
       for (const [mode, said] of [
         ["rehearse", "Practice mode: nothing was really done."],
-        ["guide", "Guide mode: Deskling only points. The rest is yours."],
+        ["guide", "Guide mode: Jarvis only points. The rest is yours."],
       ]) {
         await run(`sky.invoke("set", "mode", "${mode}")`);
         await run('sky.invoke("set", "pace", "fast")');

@@ -1,10 +1,10 @@
-# Deskling
+# Jarvis
 
 A desktop assistant for Windows and Mac. You say or type what you want, and it clicks, types, scrolls and points on your screen. You choose the AI behind it, including one that runs only on your own computer.
 
-**Deskling is a working name.** This is an independent project, still in testing.
+**The name can still change** with one command, `node scripts/rename.js Jarvis NewName`. This is an independent project, still in testing.
 
-It is based on [Opensky](https://github.com/saadkamal/opensky) 0.9.19 by Saad Kamal and contributors, with features modelled on [Freefall](https://github.com/walidboulanouar/freefall) by its contributors. Both are MIT licensed, and [NOTICE.md](NOTICE.md) keeps their notices. Deskling is not affiliated with, endorsed by or supported by Opensky, Freefall or OpenAI.
+It is based on [Opensky](https://github.com/saadkamal/opensky) 0.9.19 by Saad Kamal and contributors, with features modelled on [Freefall](https://github.com/walidboulanouar/freefall) by its contributors. Both are MIT licensed, and [NOTICE.md](NOTICE.md) keeps their notices. Jarvis is not affiliated with, endorsed by or supported by Opensky, Freefall or OpenAI.
 
 ## What it adds to Opensky
 

@@ -1,10 +1,10 @@
-# Use on a clean release runner with no existing Deskling session.
+# Use on a clean release runner with no existing Jarvis session.
 param([Parameter(Mandatory)][string]$Root)
 $ErrorActionPreference = 'Stop'
-$exe = Join-Path $Root 'Deskling.exe'
+$exe = Join-Path $Root 'Jarvis.exe'
 $expected = Join-Path $Root 'resources\app.asar.unpacked\node_modules\@koromix\koffi-win32-x64\win32_x64\koffi.node'
-if (Get-Process -Name Deskling -ErrorAction SilentlyContinue) {
-  throw 'An existing Deskling instance would intercept this startup test.'
+if (Get-Process -Name Jarvis -ErrorAction SilentlyContinue) {
+  throw 'An existing Jarvis instance would intercept this startup test.'
 }
 
 function Check-LaunchEvents([datetime]$Since) {
@@ -24,15 +24,15 @@ function Check-LaunchEvents([datetime]$Since) {
   }
   foreach ($event in $events) {
     $text = @($event.Message) + @($event.Properties.Value) -join ' '
-    if ($text -match 'Deskling|koffi\.node|dxcompiler\.dll|vk_swiftshader\.dll') {
-      throw "Code Integrity recorded event $($event.Id) for an Deskling component during launch."
+    if ($text -match 'Jarvis|koffi\.node|dxcompiler\.dll|vk_swiftshader\.dll') {
+      throw "Code Integrity recorded event $($event.Id) for an Jarvis component during launch."
     }
   }
 }
 
 $profileDir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
 $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
-Write-Host "Deskling.exe SHA-256 $digest"
+Write-Host "Jarvis.exe SHA-256 $digest"
 $proc = $null
 $started = Get-Date
 try {
@@ -43,27 +43,27 @@ try {
   for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Seconds 1
     $proc.Refresh()
-    if ($proc.HasExited) { throw "Deskling exited on launch ($($proc.ExitCode))" }
-    if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $proc.MainWindowTitle -eq 'Deskling' -and
+    if ($proc.HasExited) { throw "Jarvis exited on launch ($($proc.ExitCode))" }
+    if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $proc.MainWindowTitle -eq 'Jarvis' -and
         $expected -in @($proc.Modules | ForEach-Object { $_.FileName })) {
       $loaded = $true
       break
     }
   }
-  if (!$loaded) { throw "Deskling did not show setup and load $expected" }
+  if (!$loaded) { throw "Jarvis did not show setup and load $expected" }
   Start-Sleep -Seconds 3
   $proc.Refresh()
-  if ($proc.HasExited) { throw "Deskling exited after loading Koffi" }
-  if ($proc.MainWindowTitle -ne 'Deskling') { throw 'Deskling setup closed on launch.' }
+  if ($proc.HasExited) { throw "Jarvis exited after loading Koffi" }
+  if ($proc.MainWindowTitle -ne 'Jarvis') { throw 'Jarvis setup closed on launch.' }
   if ((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash -ne $digest) {
-    throw 'Deskling.exe changed on launch.'
+    throw 'Jarvis.exe changed on launch.'
   }
-  Write-Host "Deskling showed setup and loaded $expected"
+  Write-Host "Jarvis showed setup and loaded $expected"
 } finally {
   try {
     if ($proc) {
       if (!$proc.HasExited) { $proc.Kill($true) }
-      if (!$proc.WaitForExit(10000)) { throw 'Deskling did not exit after verification.' }
+      if (!$proc.WaitForExit(10000)) { throw 'Jarvis did not exit after verification.' }
     }
     # WaitForExit covers the parent. A Chromium helper can still hold a profile file.
     for ($attempt = 0; (Test-Path -LiteralPath $profileDir); $attempt++) {

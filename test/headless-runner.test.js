@@ -494,7 +494,7 @@ test("Linux keys stop as soon as another window has the keyboard", async () => {
     // During the last key, so even a single character isn't reported as done.
     [text.length, { action: "type", text }],
     [1, { action: "type", text: "a" }],
-    // While Deskling looks at the pointer before the first key.
+    // While Jarvis looks at the pointer before the first key.
     [0, { action: "type", text }],
     [0, { action: "press", text: "enter" }],
   ]) {

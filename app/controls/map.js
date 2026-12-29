@@ -102,7 +102,7 @@ function controlMap(snapshot, bounds, named = false) {
   return items;
 }
 
-// Whether an app can press this for Deskling. Some buttons need the mouse.
+// Whether an app can press this for Jarvis. Some buttons need the mouse.
 const pressable = (item) =>
   item?.role === "button" && !item.target?.control?.pointer;
 

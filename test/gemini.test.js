@@ -1471,8 +1471,8 @@ test("Gemini can restore missing spaces only where matching visible text confirm
     "NewYork",
   );
   assert.equal(
-    await reply(["Desk", "ling"], [{ text: "D esk ling" }]),
-    "Deskling",
+    await reply(["Jar", "vis"], [{ text: "J ar vis" }]),
+    "Jarvis",
   );
   assert.equal(
     await reply(["500", " grams."], [{ text: "50 0 grams." }]),

@@ -211,11 +211,11 @@ async function main() {
   for (let wait = 0; alive(pid); wait++) {
     if (wait > 100) {
       process.kill(pid);
-      throw Error("The speech server outlived Deskling.");
+      throw Error("The speech server outlived Jarvis.");
     }
     await delay(50);
   }
-  console.log("The server exits when Deskling is force quit");
+  console.log("The server exits when Jarvis is force quit");
 }
 function alive(pid) {
   try {

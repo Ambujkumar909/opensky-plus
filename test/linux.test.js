@@ -177,7 +177,7 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
   await driver.steady();
   await driver.quiet(signal);
   const [steady, quiet] = calls.splice(0);
-  // Only Deskling's own windows, never one that a browser gave this title.
+  // Only Jarvis's own windows, never one that a browser gave this title.
   for (const [command, script] of [steady, quiet]) {
     assert.equal(command, "eval");
     assert.match(script, /match = \{ title = title, xwayland = true \}/);
@@ -185,7 +185,7 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
     const titles = [...script.matchAll(/rule\("[a-z-]+", ("[^"]*")/g)];
     assert.deepEqual(
       titles.map(([, title]) => title),
-      ['"^Deskling( Overlay)?$"', '"^Deskling$"', '"^Deskling$"'],
+      ['"^Jarvis( Overlay)?$"', '"^Jarvis$"', '"^Jarvis$"'],
     );
   }
   // They draw their own round edge. The desktop's would be a box around it, and

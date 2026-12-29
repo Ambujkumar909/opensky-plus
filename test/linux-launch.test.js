@@ -27,7 +27,7 @@ function launchFixture() {
   const options = {
     env: {
       APPDIR: "/tmp/.mount_test",
-      APPIMAGE: "/home/user/Apps here/Deskling.AppImage",
+      APPIMAGE: "/home/user/Apps here/Jarvis.AppImage",
     },
     execPath: "/tmp/.mount_test/opensky",
     argv: [
@@ -114,14 +114,14 @@ test("release launches use a disposable X11 profile without inherited credential
 test("only the expected archive or a FUSE-mounted AppImage can pass startup", () => {
   const profile = "--user-data-dir=/tmp/test profile";
   const archive = "/tmp/app dir/opensky";
-  const image = "/tmp/app dir/Deskling.AppImage";
+  const image = "/tmp/app dir/Jarvis.AppImage";
   const mounted = "/tmp/.mount_test/opensky";
   const flag = "--ozone-platform=x11";
   const check = (extra) =>
     checkOwner({
       target: image,
       exe: mounted,
-      type: "fuse.Deskling",
+      type: "fuse.Jarvis",
       args: [mounted, profile, flag],
       profile,
       mode: "relaunch",

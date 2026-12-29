@@ -410,7 +410,7 @@ test("a Mac brings their app forward again after a click on the bar", async (t) 
   let tick;
   t.mock.method(global, "setInterval", (fn) => ((tick = fn), {}));
   t.mock.method(global, "clearInterval", () => {});
-  // After a quick second click, macOS can bring Deskling forward without telling
+  // After a quick second click, macOS can bring Jarvis forward without telling
   // it, and then the bar doesn't look focused.
   for (const told of [true, false]) {
     const desk = desktop("darwin", null, {}, undefined, { pid: 42 });
@@ -420,13 +420,13 @@ test("a Mac brings their app forward again after a click on the bar", async (t) 
       isDestroyed: () => false,
       isFocused: () => focused,
       isVisible: () => true,
-      // The bar lets go, but macOS leaves Deskling in front.
+      // The bar lets go, but macOS leaves Jarvis in front.
       blur: () => (focused = false),
       webContents: {
         send: (_, name, data) => name === "end" && ends.push(data.kind),
       },
     });
-    // macOS made Deskling the app in front, so keys would go nowhere.
+    // macOS made Jarvis the app in front, so keys would go nowhere.
     desk.app = { pid: process.pid };
     const { type: send } = desk.driver;
     const where = [];
@@ -1194,7 +1194,7 @@ test("Stop during a pending focus lookup prevents dispatch, a moving mouse doesn
   }
 });
 
-// Deskling has its own pointer on a Mac and on Windows.
+// Jarvis has its own pointer on a Mac and on Windows.
 for (const platform of ["win32", "darwin"])
   test(platform + " keeps working while people move their mouse", async () => {
     const desk = desktop(platform);
@@ -1379,7 +1379,7 @@ test("the first Linux command also waits for a moving hand", async (t) => {
       await desk.act([step], true);
       assert.equal(sent.length, 1);
       assert.ok(sent[0] >= from + 200, `${step.action} ${sent[0]} ${from}`);
-      // Nothing moved since then, except by Deskling itself.
+      // Nothing moved since then, except by Jarvis itself.
       const [last] = sent.splice(0);
       await desk.act([step], true);
       assert.ok(sent[0] - last < 100, `${step.action} ${sent[0]} ${last}`);
@@ -1595,7 +1595,7 @@ test("a Mac that can't say which window is in use keeps the screen it had", asyn
   for (const [app, windows, expected] of [
     // An app without a window says nothing, so the pointer decides.
     [other, [], 2],
-    // macOS couldn't list the windows, or Deskling itself is still in front.
+    // macOS couldn't list the windows, or Jarvis itself is still in front.
     [other, null, 1],
     [{ pid: process.pid }, [], 1],
     [null, [], 1],

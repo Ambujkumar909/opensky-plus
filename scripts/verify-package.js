@@ -122,7 +122,7 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
         "Local AI will be slow on Windows for ARM. Run npm run servers:arm64 before a release.",
       );
     for (const [file, machine] of [
-      [join(root, "..", "Deskling.exe"), cpu],
+      [join(root, "..", "Jarvis.exe"), cpu],
       [binding, cpu],
       [join(root, "llama", "llama-server.exe"), cpu],
       ...require("../app/whisper")

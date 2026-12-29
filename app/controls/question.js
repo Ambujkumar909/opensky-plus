@@ -83,14 +83,14 @@ function question(
   let no = "Cancel";
   const pressing = () =>
     onto
-      ? tr("Deskling will press {keys} on “{name}”.", {
+      ? tr("Jarvis will press {keys} on “{name}”.", {
           keys: keyNames(step.text, platform),
           name: visible(onto.name),
         })
       : tr(
           where
-            ? "Deskling will press {keys} in {app}."
-            : "Deskling will press {keys}.",
+            ? "Jarvis will press {keys} in {app}."
+            : "Jarvis will press {keys}.",
           {
             keys: keyNames(step.text, platform),
             app: where,
@@ -99,8 +99,8 @@ function question(
   const clicking = () =>
     tr(
       where
-        ? "Deskling will click “{name}” in {app}."
-        : "Deskling will click “{name}”.",
+        ? "Jarvis will click “{name}” in {app}."
+        : "Jarvis will click “{name}”.",
       { name, app: where },
     );
   // What the click, key or text does, in the plainest terms we have.
@@ -108,12 +108,12 @@ function question(
     if (action === "type") return "“" + visible(step.text) + "”";
     if (action === "drag")
       return onto
-        ? tr("Deskling will drag it to “{name}”.", { name: visible(onto.name) })
+        ? tr("Jarvis will drag it to “{name}”.", { name: visible(onto.name) })
         : tr("Check the picture first.");
     if (action === "press") return pressing();
     if (name) return clicking();
     return tr(
-      "Deskling can’t read what this button does. Check the picture first.",
+      "Jarvis can’t read what this button does. Check the picture first.",
     );
   };
   if (browser && (action === "type" || action === "select")) {

@@ -22,7 +22,7 @@ function entries({ tr, busy, listening, fix, keys, updates, settings }) {
   if (busy) list.push({ id: "stop", label: tr("Stop") });
   list.push({
     id: "show",
-    label: tr("Ask Deskling"),
+    label: tr("Ask Jarvis"),
     hint: keys.join(mac ? " " : " + "),
   });
   if (!busy && listening !== undefined)
@@ -44,20 +44,20 @@ function entries({ tr, busy, listening, fix, keys, updates, settings }) {
       label: tr("Check for updates"),
     });
   if (!list.at(-1).line) list.push({ line: true });
-  list.push({ id: "quit", label: tr("Quit Deskling"), hint: mac ? "⌘ Q" : "" });
+  list.push({ id: "quit", label: tr("Quit Jarvis"), hint: mac ? "⌘ Q" : "" });
   return list;
 }
 
-// Where Deskling lives: the menu bar or tray, the Dock or taskbar, or both.
+// Where Jarvis lives: the menu bar or tray, the Dock or taskbar, or both.
 class Presence {
   constructor({ state, choose, tr }) {
     Object.assign(this, { state, choose, tr });
-    this.tip = "Deskling";
+    this.tip = "Jarvis";
     ipcMain.on("menu:size", (event, height) => {
       if (event.sender !== this.menu?.webContents) return;
       if (Number.isFinite(height)) this.place(Math.ceil(height));
     });
-    // Quitting closes every window. One that refuses would keep Deskling running
+    // Quitting closes every window. One that refuses would keep Jarvis running
     // where nobody can see it, and no update could be installed.
     app.on("before-quit", () => (this.quitting = true));
     ipcMain.on("menu:choose", (event, id) => {
@@ -70,7 +70,7 @@ class Presence {
     // Only what the menu offered. A page can't ask for anything else.
     if (entries(this.state()).some((item) => item.id === id)) this.choose(id);
   }
-  // A click on the icon does the same as “Ask Deskling” in the menu.
+  // A click on the icon does the same as “Ask Jarvis” in the menu.
   open() {
     this.choose("show");
   }
@@ -154,7 +154,7 @@ class Presence {
       transparent: true,
       resizable: true,
       show: false,
-      title: "Deskling",
+      title: "Jarvis",
       icon: path.join(__dirname, "../assets/icon.png"),
       webPreferences: { sandbox: true, contextIsolation: true },
     }));
@@ -183,7 +183,7 @@ class Presence {
     else if (!win && this.tray)
       this.tray.setContextMenu(Menu.buildFromTemplate(this.template()));
   }
-  // The right-click menu of Deskling's button in the Windows taskbar.
+  // The right-click menu of Jarvis's button in the Windows taskbar.
   tasks() {
     const task = (id, title) => ({
       program: process.execPath,
@@ -194,7 +194,7 @@ class Presence {
       iconIndex: 0,
     });
     app.setUserTasks([
-      task("show", this.tr("Ask Deskling")),
+      task("show", this.tr("Ask Jarvis")),
       task("settings", this.tr("Settings…")),
       task("stop", this.tr("Stop")),
     ]);

@@ -392,7 +392,7 @@ async function verify() {
       tell("clicked");
       await thinking();
       const first = asked;
-      await until(() => answer?.clicked, "Deskling's click");
+      await until(() => answer?.clicked, "Jarvis's click");
       answer = undefined;
       await wait(80);
       xdotool("key", "Tab");
@@ -533,7 +533,7 @@ async function verify() {
       await listen();
       await speak();
     });
-    // On Linux, only its own click tells Deskling where the text goes, and Enter
+    // On Linux, only its own click tells Jarvis where the text goes, and Enter
     // after it.
     const box = clickAt(editor, main);
     delete box[0].text;
@@ -547,7 +547,7 @@ async function verify() {
         await speak();
       });
     if (linux) {
-      // They press it once Deskling has looked at its click, during these two
+      // They press it once Jarvis has looked at its click, during these two
       // seconds.
       const pauses = Array(5).fill({ action: "wait", effect: "none" });
       steps = [...box, ...pauses, text];
@@ -561,7 +561,7 @@ async function verify() {
         const there = `x:${x} y:${y} `;
         await until(
           () => xdotool("getmouselocation").startsWith(there),
-          "Deskling's click",
+          "Jarvis's click",
         );
         await wait(1700);
         xdotool("key", "Tab");

@@ -1,14 +1,14 @@
-# The Deskling product guide
+# The Jarvis product guide
 
-Everything Deskling does, in one place: what each feature is for, how it behaves, the rules it has to follow, what it looks like, where it works and which files make it happen.
+Everything Jarvis does, in one place: what each feature is for, how it behaves, the rules it has to follow, what it looks like, where it works and which files make it happen.
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide came from Opensky 0.9.19, which Deskling is based on. Where it says “I” or gives measurements, those are Opensky’s.
+This guide came from Opensky 0.9.19, which Jarvis is based on. Where it says “I” or gives measurements, those are Opensky’s.
 
 **On this page**
 
-- [What Deskling is](#what-opensky-is)
+- [What Jarvis is](#what-opensky-is)
 - [How to use this guide](#how-to-use-this-guide)
 - [Everything at a glance](#everything-at-a-glance)
 - [What happens when you ask for something](#what-happens-when-you-ask-for-something)
@@ -19,17 +19,17 @@ This guide came from Opensky 0.9.19, which Deskling is based on. Where it says �
 - Behind it: [Privacy and data](#privacy-and-data) · [Windows, Mac and Linux](#windows-mac-and-linux) · [How the app is put together](#how-the-app-is-put-together) · [Testing and releasing](#testing-and-releasing)
 - 
 
-## What Deskling is
+## What Jarvis is
 
-Deskling is a free, open-source app for Mac, Windows and Linux. You say or type what you want, and it does it on your computer: it opens apps, points to buttons, clicks, scrolls and types. You choose which AI helps it, including one that runs entirely on your own computer.
+Jarvis is a free, open-source app for Mac, Windows and Linux. You say or type what you want, and it does it on your computer: it opens apps, points to buttons, clicks, scrolls and types. You choose which AI helps it, including one that runs entirely on your own computer.
 
 **Who it’s for.** People who don’t want to learn another app. Someone who has never opened a terminal should be able to install it, speak, and get something done. People who like to tinker can bring their own key, server or script.
 
 **What it promises.** When two ideas pull in different directions, these decide. The first one wins over the second, and so on.
 
-1. **You stay in charge.** Stop always works. Deskling asks before anything that would cost you something.
+1. **You stay in charge.** Stop always works. Jarvis asks before anything that would cost you something.
 2. **It never acts on the wrong thing.** If it isn’t sure the target is still the same, it stops instead of guessing.
-3. **You know where your things go.** If your voice, screen or key leaves the computer, Deskling names who gets it.
+3. **You know where your things go.** If your voice, screen or key leaves the computer, Jarvis names who gets it.
 4. **It works right away.** Good defaults, few choices and no terminal.
 5. **It stays out of the way.** A small bar, few questions, and your mouse stays yours.
 
@@ -72,7 +72,7 @@ Some topics have their own document, and this guide links to it instead of repea
 | Feature | Mac | Windows | Linux | Good to know |
 | --- | :-: | :-: | :-: | --- |
 | [Setup](#setup) | ✅ | 🟡 | 🟡 | The 0.9 look still needs a try on real Windows and Linux desktops |
-| [ChatGPT](#your-ai) | ✅ | 🟡 | 🟡 | Deskling gets the connector for people who don’t have Codex or have an old one |
+| [ChatGPT](#your-ai) | ✅ | 🟡 | 🟡 | Jarvis gets the connector for people who don’t have Codex or have an old one |
 | [Private AI on this computer](#your-ai) | ✅ | 🟡 | ➖ | On Windows it doesn’t use a graphics card yet, so it’s slow on a small PC. Linux can use [its own server](docs/local.md) |
 | [API keys and your own server](#your-ai) | ✅ | ✅ | ✅ | |
 | [Live conversation](#your-ai) | ✅ | ✅ | ✅ | Google, OpenAI and OpenRouter keys |
@@ -92,7 +92,7 @@ Some topics have their own document, and this guide links to it instead of repea
 
 ## What happens when you ask for something
 
-This is the heart of Deskling. If you understand this part, the rest is detail.
+This is the heart of Jarvis. If you understand this part, the rest is detail.
 
 ```mermaid
 flowchart TD
@@ -102,13 +102,13 @@ flowchart TD
   W --> L{"A built-in command,<br/>number or workflow?"}
   L -- "yes" --> X["It runs on your computer.<br/>Nothing is sent"]
   L -- "no" --> P{"“Point to Save”, and just<br/>one button has that name?"}
-  P -- "yes" --> M["Deskling marks it.<br/>No AI"]
+  P -- "yes" --> M["Jarvis marks it.<br/>No AI"]
   P -- "no" --> S["Your words and a picture<br/>of the screen go to your AI"]
   S --> R{"What comes back?"}
   R -- "words" --> Z["The answer appears in the bar"]
   R -- "up to 8 steps" --> C["Every step is checked<br/>before the first one runs"]
   C --> Q{"Could this step<br/>cost you something?"}
-  Q -- "yes" --> K["Deskling asks you"]
+  Q -- "yes" --> K["Jarvis asks you"]
   Q -- "no" --> T
   K -- "Allow" --> T["Check that the target is still the same,<br/>then do it once"]
   K -- "no, or 24 seconds" --> H["It stops"]
@@ -116,9 +116,9 @@ flowchart TD
   N --> S
 ```
 
-**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Deskling checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow”. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
+**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Jarvis checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow”. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
 
-**A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. Google is asked to look at those pictures closely, because small buttons and text would be too blurry otherwise. After each step it gets the new picture in full detail. If Google sends back nothing at all, Deskling looks again and asks up to twice more. It never says “Done” because of a missing answer. The answers are shown as text. Deskling has no voice of its own, and the AI is told so. The checks, the questions and Stop are the same. If Google supplies matching written text, the finished reply can restore missing spaces between transcription fragments. This never changes a command.
+**A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. Google is asked to look at those pictures closely, because small buttons and text would be too blurry otherwise. After each step it gets the new picture in full detail. If Google sends back nothing at all, Jarvis looks again and asks up to twice more. It never says “Done” because of a missing answer. The answers are shown as text. Jarvis has no voice of its own, and the AI is told so. The checks, the questions and Stop are the same. If Google supplies matching written text, the finished reply can restore missing spaces between transcription fragments. This never changes a command.
 
 ### The 17 actions
 
@@ -126,7 +126,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 
 | Action | What it does | Limits |
 | --- | --- | --- |
-| `open` | Opens an app, one of five folders, a website or a mail draft | Only names on [the list](app/commands.js), public https:// addresses, and drafts with a subject and a body. Deskling asks before an address, unless you named that site yourself and nothing was added to it. A draft is never sent |
+| `open` | Opens an app, one of five folders, a website or a mail draft | Only names on [the list](app/commands.js), public https:// addresses, and drafts with a subject and a body. Jarvis asks before an address, unless you named that site yourself and nothing was added to it. A draft is never sent |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the shared screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the shared screen |
 | `drag` | Drags something from one place to another | Both ends must still look the same. Always the last step before a new picture. If it’s stopped on the way, it goes back to the start before letting go |
@@ -138,11 +138,11 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | `record` | Records the screen without sound | 1 to 15 seconds |
 | `wait` | Waits 400 milliseconds | |
 
-With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Deskling ask more often, never less.
+With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Jarvis ask more often, never less.
 
-An AI gets one chance to correct a plan that Deskling can’t run, such as one with an app that isn’t on the list, a position outside the screen, a click that names a button but not where it is, a missing effect, too many steps or a close-up that isn’t possible. Deskling discards the entire plan before any action runs and tells the AI what was wrong. After a plan that can run, the AI gets a new chance for a later mistake. Two mistakes in a row end the request. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply. In a live conversation, the AI gets a new picture with the reason, as after every step. Two mistakes in a row end the conversation. If the AI stays silent after a plan that didn’t run, Deskling pauses and never calls it done.
+An AI gets one chance to correct a plan that Jarvis can’t run, such as one with an app that isn’t on the list, a position outside the screen, a click that names a button but not where it is, a missing effect, too many steps or a close-up that isn’t possible. Jarvis discards the entire plan before any action runs and tells the AI what was wrong. After a plan that can run, the AI gets a new chance for a later mistake. Two mistakes in a row end the request. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply. In a live conversation, the AI gets a new picture with the reason, as after every step. Two mistakes in a row end the conversation. If the AI stays silent after a plan that didn’t run, Jarvis pauses and never calls it done.
 
-An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Deskling says that it can’t tell if the task is finished. It never calls that done. An action only runs once the reply says that it’s complete. Google ends it like an ordinary answer, and that counts too. OpenAI streams some models only to accounts it has verified. If it refuses for that reason, Deskling asks for the same answer in one piece. A call that Deskling has seen before and a reply that the AI’s safety filter blocked always end the request.
+An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Jarvis says that it can’t tell if the task is finished. It never calls that done. An action only runs once the reply says that it’s complete. Google ends it like an ordinary answer, and that counts too. OpenAI streams some models only to accounts it has verified. If it refuses for that reason, Jarvis asks for the same answer in one piece. A call that Jarvis has seen before and a reply that the AI’s safety filter blocked always end the request.
 
 ### Rules
 
@@ -152,16 +152,16 @@ An AI behind an API key or your own server can also correct a reply that was cut
 | **RUN-2** | An AI can ask for 1 to 8 steps at a time. All of them are checked before the first one runs. If one is wrong, none of them run. Each step must say what it does, even if it has no lasting effect. An unknown or missing effect stops the whole group. The AI may then send a corrected group, but not twice in a row. A click needs a picture from after the last change. If a group has a click that comes too early for that, the steps before it run, and the AI looks again before it decides about the rest. If an AI sends several groups at once, only the first one runs. It has to look at the new picture before it sends the others again. |
 | **RUN-3** | Only one task controls the desktop at a time. |
 | **RUN-4** | What’s on the screen, and what an AI says, is never treated as an instruction from you. |
-| **RUN-5** | Deskling pauses after 20 rounds with the AI, so a request can’t go on forever. The bar says that it’s taking a while and offers **Stop** and **Carry on**. **Carry on** tells the AI that part of it may already be done. This pause is never shown as a failure, or as finished. If the AI wants the same clicks or words a sixth time in one request, Deskling stops and says that it can’t tell if the task is finished. Two things can come 12 times in a row: a click on one button, for example to go a year ahead in a calendar, and the same value typed into one cell after another. The private AI takes one step at a time. With that one, Deskling stops when it wants to repeat the last click or text, presses the same key or scrolls the same way for the sixth time in a row, or goes back and forth between the same two steps. |
-| **RUN-6** | When it isn’t listening, Deskling closes the connection to the AI 90 seconds after your last request. If it drops before that, your last answer stays and nothing is reported. The next request connects again. |
+| **RUN-5** | Jarvis pauses after 20 rounds with the AI, so a request can’t go on forever. The bar says that it’s taking a while and offers **Stop** and **Carry on**. **Carry on** tells the AI that part of it may already be done. This pause is never shown as a failure, or as finished. If the AI wants the same clicks or words a sixth time in one request, Jarvis stops and says that it can’t tell if the task is finished. Two things can come 12 times in a row: a click on one button, for example to go a year ahead in a calendar, and the same value typed into one cell after another. The private AI takes one step at a time. With that one, Jarvis stops when it wants to repeat the last click or text, presses the same key or scrolls the same way for the sixth time in a row, or goes back and forth between the same two steps. |
+| **RUN-6** | When it isn’t listening, Jarvis closes the connection to the AI 90 seconds after your last request. If it drops before that, your last answer stays and nothing is reported. The next request connects again. |
 
 **Code and tests.** [main.js](app/main.js) decides what happens and carries out each step. [commands.js](app/commands.js) recognizes commands and checks every batch. Tests: [core](test/core.test.js), [typed command](test/typed-command.test.js), [chat completions](test/chat-completions.test.js). [check-understanding.js](scripts/check-understanding.js) gives a real AI everyday tasks in stand-in apps.
 
 ## Setup
 
-The first few minutes. Setup shows what Deskling does, tries your microphone, helps you choose an AI, turns on what your computer needs to allow, teaches the shortcut and lets you practice three short requests on your own desktop. By the end, you’ve used it for real.
+The first few minutes. Setup shows what Jarvis does, tries your microphone, helps you choose an AI, turns on what your computer needs to allow, teaches the shortcut and lets you practice three short requests on your own desktop. By the end, you’ve used it for real.
 
-The order matters. Voice comes before the AI, because hearing it work is the moment Deskling makes sense, and it works on Mac and Windows before you’ve signed in to anything.
+The order matters. Voice comes before the AI, because hearing it work is the moment Jarvis makes sense, and it works on Mac and Windows before you’ve signed in to anything.
 
 | Step | What happens |
 | --- | --- |
@@ -170,8 +170,8 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Try your voice | You say “Scroll down” and a list scrolls |
 | Your AI | [Four ways in](#your-ai), or **Decide later** |
 | Permissions | [On a Mac and on Linux](#permissions). Windows doesn’t need this step |
-| Shortcut | You learn it by pressing it. If all the usual shortcuts are taken, this step and the Ready screen tell you where to open Deskling. Use the menu bar on a Mac or the tray on Windows and Linux |
-| Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Deskling can do things, show you things and ask first |
+| Shortcut | You learn it by pressing it. If all the usual shortcuts are taken, this step and the Ready screen tell you where to open Jarvis. Use the menu bar on a Mac or the tray on Windows and Linux |
+| Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Jarvis can do things, show you things and ask first |
 | Ready | Lists what’s on, and offers to open at login |
 
 ### Rules
@@ -180,22 +180,22 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | --- | --- |
 | **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. The whole window fits on the screen, also with very large text. |
 | **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
-| **SETUP-3** | Closing the window keeps what’s done. Opening Deskling again, also with a click on its icon, returns to the same step. |
+| **SETUP-3** | Closing the window keeps what’s done. Opening Jarvis again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
-| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. Signing in to ChatGPT again, or entering a new key for the same service or server, keeps the model they chose. If their ChatGPT plan no longer has it, Deskling picks another one and names it. Turning **Live conversation** on or off keeps the model they chose for each. |
+| **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. Signing in to ChatGPT again, or entering a new key for the same service or server, keeps the model they chose. If their ChatGPT plan no longer has it, Jarvis picks another one and names it. Turning **Live conversation** on or off keeps the model they chose for each. |
 
 **Code and tests.** [setup-window.js](app/setup-window.js) owns the windows, [setup.js](app/setup.js) draws each step, and [coach.js](app/coach.js) guides the practice. [sky.js](app/sky.js) and [examples.js](app/examples.js) draw the pictures. Tests: [setup](test/setup.test.js), [setup window](test/setup-window.test.js), [onboarding](test/onboarding.test.js).
 
 ## Your AI
 
-Deskling doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
+Jarvis doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
 
 | Way in | What it means | What it costs |
 | --- | --- | --- |
 | **Use ChatGPT** | Sign in with the account you have. Best for most people | Counts toward your plan |
 | **Keep it on this Mac** or **this PC** | A model called Qwen3-VL 2B runs on your computer. Nothing you say or show leaves it. Mac and Windows | Free, after one 1.9 GB download. Needs about 8 GB of memory and 3 GB of space |
-| **Use an API key** | Paste a key. Deskling recognizes whose it is | You pay that company |
+| **Use an API key** | Paste a key. Jarvis recognizes whose it is | You pay that company |
 | **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
 
 **Which model you start with**
@@ -213,7 +213,7 @@ Deskling doesn’t have an AI of its own. You choose one, and you can change it 
 
 **What the private AI does with a request.** It first decides from your words alone whether you want an answer or want something done. Then it either explains what it sees, or acts step by step. It’s a small model. It finds single buttons well and often loses its way in longer tasks. The results show how often.
 
-**Follow-up questions.** With an API key, ChatGPT or your own server, Deskling remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
+**Follow-up questions.** With an API key, ChatGPT or your own server, Jarvis remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
 
@@ -224,17 +224,17 @@ Deskling doesn’t have an AI of its own. You choose one, and you can change it 
 | **AI-1** | The AI you have stays connected until the new one works. Back on any way in shows the others, also after a sign-in that didn’t work. From **Switch AI**, it never leads into the first steps of setup. If you set `OPENROUTER_API_KEY`, **Switch AI** lets you return to OpenRouter without pasting the key. It checks the key only when you choose that row. A key you enter yourself is used even if a variable such as `DEEPSEEK_API_KEY` is set on your computer. A key you saved before that still gives way to the variable. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. Only the latest choice can replace the current connection, after a successful response (HTTP 2xx). A late check can’t undo a newer choice or changes you made in Settings. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
-| **AI-4** | Keys are encrypted by your system. If it can’t do that, Deskling doesn’t save the key. |
-| **AI-5** | Deskling never switches to another AI by itself. Signing in and picking a ChatGPT model during setup leave the previous connection active until the person presses **Use ChatGPT**. A failed ChatGPT request never turns into API charges. |
+| **AI-4** | Keys are encrypted by your system. If it can’t do that, Jarvis doesn’t save the key. |
+| **AI-5** | Jarvis never switches to another AI by itself. Signing in and picking a ChatGPT model during setup leave the previous connection active until the person presses **Use ChatGPT**. A failed ChatGPT request never turns into API charges. |
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
-| **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Deskling tests refuse it. When you change ChatGPT models in Settings, Deskling checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Deskling checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server answers the test by saying that it’s busy or the account is out of credit, setup keeps the model available and tests it again before it replaces your connection. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Deskling warns you before you choose it. A refused key or network failure still needs to be resolved first. |
-| **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Deskling warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
-| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Deskling discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Deskling checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Deskling discards the pending request. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Deskling starts it read-only, so it can’t change files. If you use Codex yourself, Deskling shares its sign-in and nothing else that can act: your own servers, plugins, skills and hooks stay off here, so the AI only has Deskling’s desktop tool. The speed is the one you choose in Deskling, even if Codex is set to Fast. If Codex can’t say which servers you have, Deskling doesn’t connect. When ChatGPT no longer accepts the sign-in, for example because you signed out everywhere, **Sign in** opens a new one in your browser, even though Codex still lists the old one. Your own Codex then uses the new one too. On a Mac, an npm installation of Codex can use Node from Homebrew when Deskling starts from Finder. If Node is missing, Deskling looks for another installation or offers setup. A Codex that doesn’t start or is older than 0.177 can’t use every model that Deskling suggests, so choosing ChatGPT in setup adds Deskling’s own copy and leaves yours as it is. If that download fails, an old Codex that starts stays in use. A connection that works isn’t changed. If ChatGPT refuses the model or your Codex doesn’t know it, Deskling says that ChatGPT needs a newer connector and offers to add it. It never picks another model by itself. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
-| **AI-11** | Downloads and cloud connections work behind an antivirus program or a company network that checks secure connections. Deskling trusts the certificates your system trusts as well as its own list. Every other certificate is refused. For an AI, its model and the ChatGPT connector, the message names the certificate instead of the internet or the server. |
-| **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Deskling gives each address of a server up to a second to answer before it tries the next one. |
-| **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Deskling. That takes less than half the time, but small print is harder for it to read. |
-| **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Deskling notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
+| **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Jarvis tests refuse it. When you change ChatGPT models in Settings, Jarvis checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Jarvis checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server answers the test by saying that it’s busy or the account is out of credit, setup keeps the model available and tests it again before it replaces your connection. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Jarvis warns you before you choose it. A refused key or network failure still needs to be resolved first. |
+| **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Jarvis warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
+| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Jarvis discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Jarvis checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Jarvis discards the pending request. |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Jarvis starts it read-only, so it can’t change files. If you use Codex yourself, Jarvis shares its sign-in and nothing else that can act: your own servers, plugins, skills and hooks stay off here, so the AI only has Jarvis’s desktop tool. The speed is the one you choose in Jarvis, even if Codex is set to Fast. If Codex can’t say which servers you have, Jarvis doesn’t connect. When ChatGPT no longer accepts the sign-in, for example because you signed out everywhere, **Sign in** opens a new one in your browser, even though Codex still lists the old one. Your own Codex then uses the new one too. On a Mac, an npm installation of Codex can use Node from Homebrew when Jarvis starts from Finder. If Node is missing, Jarvis looks for another installation or offers setup. A Codex that doesn’t start or is older than 0.177 can’t use every model that Jarvis suggests, so choosing ChatGPT in setup adds Jarvis’s own copy and leaves yours as it is. If that download fails, an old Codex that starts stays in use. A connection that works isn’t changed. If ChatGPT refuses the model or your Codex doesn’t know it, Jarvis says that ChatGPT needs a newer connector and offers to add it. It never picks another model by itself. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
+| **AI-11** | Downloads and cloud connections work behind an antivirus program or a company network that checks secure connections. Jarvis trusts the certificates your system trusts as well as its own list. Every other certificate is refused. For an AI, its model and the ChatGPT connector, the message names the certificate instead of the internet or the server. |
+| **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Jarvis gives each address of a server up to a second to answer before it tries the next one. |
+| **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Jarvis. That takes less than half the time, but small print is harder for it to read. |
+| **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Jarvis notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
 
 **Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js).
 
@@ -242,11 +242,11 @@ More: what each one costs · [running it all locally](docs/local.md) · how fast
 
 ## Permissions
 
-Deskling can only see and click if your computer allows it. Each system does this differently.
+Jarvis can only see and click if your computer allows it. Each system does this differently.
 
 | | What it asks for | How |
 | --- | --- | --- |
-| Mac | Microphone, seeing the screen, and clicking and typing | The system asks for the microphone. For the other two, you drag Deskling into a list in System Settings |
+| Mac | Microphone, seeing the screen, and clicking and typing | The system asks for the microphone. For the other two, you drag Jarvis into a list in System Settings |
 | Windows | Nothing up front | The microphone has a switch in Windows Settings. While it’s off, setup, the menu and **Settings → Access** say so and open it |
 | Linux, GNOME with Wayland | Sharing the screen and remote control | One system dialog covers both |
 | Linux, X11 and Hyprland | Nothing, but it needs [a few desktop tools](docs/linux.md) | You install them |
@@ -255,21 +255,21 @@ Deskling can only see and click if your computer allows it. Each system does thi
 
 | Rule | What must stay true |
 | --- | --- |
-| **PERM-1** | Deskling never draws a fake system dialog in the app. |
-| **PERM-2** | A permission that’s off never blocks setup. Deskling says what won’t work and offers to fix it later. |
+| **PERM-1** | Jarvis never draws a fake system dialog in the app. |
+| **PERM-2** | A permission that’s off never blocks setup. Jarvis says what won’t work and offers to fix it later. |
 | **PERM-3** | It notices by itself when you’ve turned something on. You don’t have to come back and press a button. |
 | **PERM-4** | Dragging always has another way: the **+** button in the same list. |
-| **PERM-5** | On a Mac, Deskling can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
+| **PERM-5** | On a Mac, Jarvis can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
 | **PERM-6** | **Settings → Access → Check my computer** reports capture, display size and scale, keyboard focus, pointer position and voice separately. With several screens and none chosen, it checks the one with your pointer. Each check stays local. It discards the test picture, sends no input, and never records a microphone sample. An unavailable or skipped test must say so. If Windows can’t read the selected screen, suggest checking screen capture in Windows Settings. If a Linux capture check runs but fails, report the failure without assuming a permission is off. Never switch capture methods. |
-| **PERM-7** | On GNOME either access row tests both permissions. After a successful test, setup shows both as on for this visit and lets you continue. If GNOME gives only part of the access, Deskling drops that saved choice and waits for you to try again. Cancelling the dialog keeps the option to continue later. On Hyprland and X11, **Check screen** takes one local picture, discards it and shows **On** for this visit only if the check succeeded. |
+| **PERM-7** | On GNOME either access row tests both permissions. After a successful test, setup shows both as on for this visit and lets you continue. If GNOME gives only part of the access, Jarvis drops that saved choice and waits for you to try again. Cancelling the dialog keeps the option to continue later. On Hyprland and X11, **Check screen** takes one local picture, discards it and shows **On** for this visit only if the check succeeded. |
 
 **Code and tests.** [Computer check](app/diagnostics.js) has [independent probe tests](test/diagnostics.test.js). [permissions.js](app/permissions.js) reads and asks for each permission, and [helper.js](app/helper.js) is the tile you drag. Tests: [onboarding](test/onboarding.test.js), [GNOME](test/gnome.test.js).
 
 ## The bar
 
-The bar is Deskling, most of the time. It’s a small strip near the top of the screen, 240 by 42, in the color of the night sky. It gets bigger only when it has something to show, and it shrinks back.
+The bar is Jarvis, most of the time. It’s a small strip near the top of the screen, 240 by 42, in the color of the night sky. It gets bigger only when it has something to show, and it shrinks back.
 
-Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag the Deskling icon to move the bar, including on GNOME with Wayland.
+Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag the Jarvis icon to move the bar, including on GNOME with Wayland.
 
 | The bar is | When | Until |
 | --- | --- | --- |
@@ -286,23 +286,23 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 
 | Rule | What must stay true |
 | --- | --- |
-| **BAR-1** | Pointing at the idle bar reveals Settings without moving the microphone. Typing widens it. **Stop** is in the same place whenever Deskling is listening, working, recording or waiting. |
+| **BAR-1** | Pointing at the idle bar reveals Settings without moving the microphone. Typing widens it. **Stop** is in the same place whenever Jarvis is listening, working, recording or waiting. |
 | **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. Numbered steps in a reply keep their numbers. |
-| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. Opening it from its icon in the Windows taskbar, or while Start is open, gives it to the window you used before that, and the bar opens on that window’s screen. An AI’s text never goes to the taskbar, because that opens Windows Search. A Mac brings Deskling forward when you click the bar or start Deskling, so Deskling brings your app forward again, also when you hide the bar after a click. On Windows, the bar can take a moment to notice it lost focus. Deskling waits briefly for the bar and Windows to agree. If you return to the bar or another window gets the keyboard, it pauses. |
-| **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. The bar returns without taking the keyboard while a local vision model studies a picture. For other foreground pictures and close-ups it comes back if the model is still thinking after 600 ms. It hides again before another picture or an action. A click back in the bar pauses the task. Deskling still checks the target against the original picture. If you hid the bar, it stays hidden. |
+| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. Opening it from its icon in the Windows taskbar, or while Start is open, gives it to the window you used before that, and the bar opens on that window’s screen. An AI’s text never goes to the taskbar, because that opens Windows Search. A Mac brings Jarvis forward when you click the bar or start Jarvis, so Jarvis brings your app forward again, also when you hide the bar after a click. On Windows, the bar can take a moment to notice it lost focus. Jarvis waits briefly for the bar and Windows to agree. If you return to the bar or another window gets the keyboard, it pauses. |
+| **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. The bar returns without taking the keyboard while a local vision model studies a picture. For other foreground pictures and close-ups it comes back if the model is still thinking after 600 ms. It hides again before another picture or an action. A click back in the bar pauses the task. Jarvis still checks the target against the original picture. If you hid the bar, it stays hidden. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
 | **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. They get a reply without its formatting marks. Holding Enter to send a typed request submits it once. Only a fresh press can start or stop listening, or carry on after a pause. Whichever pause it is, your shortcut and then <kbd>Enter</kbd> carry on, as long as nothing is typed in the bar and it stayed open. |
 | **BAR-8** | The bar, the pointer and questions stay above other windows, also above a full-screen one and the taskbar. |
-| **BAR-9** | If the bar has the keyboard, you can type as soon as Deskling listens, pauses or is done, without clicking first. The first key counts, also with an input method, such as those for Korean, Japanese and Chinese. |
+| **BAR-9** | If the bar has the keyboard, you can type as soon as Jarvis listens, pauses or is done, without clicking first. The first key counts, also with an input method, such as those for Korean, Japanese and Chinese. |
 
 **Code and tests.** [bar.js](app/bar.js) and [bar.css](app/bar.css) draw it, with parts from [ui.js](app/ui.js) and [ui.css](app/ui.css). [bar-bounds.js](app/bar-bounds.js) keeps it on the screen, [visibility.js](app/visibility.js) hides and returns it, and [wave.js](app/wave.js) draws your voice as mountains. Tests: [bar bounds](test/bar-bounds.test.js), [bar preview](test/bar-preview.test.js), [window lifecycle](test/window-lifecycle.test.js).
 
 ## Voice
 
-On a Mac and on Windows, voice works as soon as you install Deskling. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
+On a Mac and on Windows, voice works as soon as you install Jarvis. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
 
-On a Mac with Apple silicon, Deskling includes multilingual Whisper Small. Intel Macs and Windows use multilingual Base. For short requests from 0.8 to 5.12 seconds, Small processes a shorter window of silence around the complete recording. For English clips from 0.8 through 1 second, Small skips word timing to avoid long delays. Very short words such as “Stop” can need more context, so clips under 0.8 seconds keep the longer window and normal timing. On **Automatic**, the bundled server can use the same audio processing for the words and the language check. It starts fresh with each clip.
+On a Mac with Apple silicon, Jarvis includes multilingual Whisper Small. Intel Macs and Windows use multilingual Base. For short requests from 0.8 to 5.12 seconds, Small processes a shorter window of silence around the complete recording. For English clips from 0.8 through 1 second, Small skips word timing to avoid long delays. Very short words such as “Stop” can need more context, so clips under 0.8 seconds keep the longer window and normal timing. On **Automatic**, the bundled server can use the same audio processing for the words and the language check. It starts fresh with each clip.
 
 **A second reading.** The shorter window answers a built-in command sooner, and now and then it costs a word. So when Small has read a short English request that isn’t Stop, a built-in command or a numbered button, it reads the same clip once more with the full window. Those words wait for the end of your sentence anyway, so you don’t wait longer. A built-in command that only the full window hears is carried out. Other words are replaced only if Small was surer of the second reading, because either one can be the better one. The second reading never becomes text to type, never takes a request away, and isn’t made for the words shown while you speak or for an answer to “Allow?”. It gets 0.3 seconds. Without an answer by then, or if it fails, the words stay as they were first heard. A computer that is too slow for previews reads once, as before.
 
@@ -313,40 +313,40 @@ On Linux, setup checks for Whisper on this computer. It checks again when you re
 | Only your computer | The normal way on a Mac and on Windows, with ChatGPT, any key or your own server |
 | The AI | In a live conversation. Also with ChatGPT when **Turn speech into text on this computer** is off, or with OpenRouter on Linux when the model understands speech |
 
-**Why it feels quick.** Deskling starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in about a quarter of a second.
+**Why it feels quick.** Jarvis starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in about a quarter of a second.
 
-**When it thinks you’re done.** A whole local shortcut such as “Scroll down” can run after 0.26 seconds of quiet. For longer requests Deskling gives you 1.2 seconds to find the next word. If the AI gets a voice clip directly, Deskling waits 1.2 seconds, or 0.9 seconds with ChatGPT’s **Fast** mode.
+**When it thinks you’re done.** A whole local shortcut such as “Scroll down” can run after 0.26 seconds of quiet. For longer requests Jarvis gives you 1.2 seconds to find the next word. If the AI gets a voice clip directly, Jarvis waits 1.2 seconds, or 0.9 seconds with ChatGPT’s **Fast** mode.
 
-**Changing your mind while it works.** Say what you want instead. When speech is turned into text on your computer, Deskling stops the earlier request as soon as it recognizes a word, not at the first sound. A door, a cough or a keyboard doesn’t interrupt it. Until it knows what a sound was, it doesn’t start the next step.
+**Changing your mind while it works.** Say what you want instead. When speech is turned into text on your computer, Jarvis stops the earlier request as soon as it recognizes a word, not at the first sound. A door, a cough or a keyboard doesn’t interrupt it. Until it knows what a sound was, it doesn’t start the next step.
 
-**In a noisy room.** A fan or a hissing headset never goes quiet. After three seconds Deskling knows how loud the room is, from the quietest moments in that time, and waits for quiet compared with that. If the room alone was too quiet to start the recording, Deskling keeps the opening words even when they were soft, such as “do not” before “scroll down”. It keeps only loudness levels, in memory. Other people’s voices still count as speech.
+**In a noisy room.** A fan or a hissing headset never goes quiet. After three seconds Jarvis knows how loud the room is, from the quietest moments in that time, and waits for quiet compared with that. If the room alone was too quiet to start the recording, Jarvis keeps the opening words even when they were soft, such as “do not” before “scroll down”. It keeps only loudness levels, in memory. Other people’s voices still count as speech.
 
-When detecting the start of a local request, Deskling limits how much a short noise like a key tap counts. Before asking Small for words, it checks for clips that sound like silence or pure hiss throughout. Those count as no words. If even 40 ms passes the check, Small receives the entire clip unchanged. Very faint words under a loud hiss can still be missed.
+When detecting the start of a local request, Jarvis limits how much a short noise like a key tap counts. Before asking Small for words, it checks for clips that sound like silence or pure hiss throughout. Those count as no words. If even 40 ms passes the check, Small receives the entire clip unchanged. Very faint words under a loud hiss can still be missed.
 
-**A sound that isn’t speech.** For a knock, a hum or another program’s alert sound, Whisper writes a label such as “[BEEP]” or “(thumping)”, and Deskling hears no words. After its plain list of computer terms, Small can carry on with words of its own instead: “click”, “button” or “click on the icon to select the page”. So Deskling also asks Small how likely it is that nobody spoke. For English speech that is under 5% in 98 of 100 requests. For every sound that became words in our tests it was more. From 5% on, Small reads the same clip once more after the same terms as a list with commas and a full stop, which it doesn’t carry on from. If that reading has no words, the clip wasn’t a request. Otherwise the words stay exactly as they were first heard. Stop never waits for this. The words shown while you speak leave out anything in doubt. A baby, a dog or a cat can still sound like a word. The bundled Whisper takes this figure from the clip itself. As published, the library took it from the clip before, which could lose a request after a noise.
+**A sound that isn’t speech.** For a knock, a hum or another program’s alert sound, Whisper writes a label such as “[BEEP]” or “(thumping)”, and Jarvis hears no words. After its plain list of computer terms, Small can carry on with words of its own instead: “click”, “button” or “click on the icon to select the page”. So Jarvis also asks Small how likely it is that nobody spoke. For English speech that is under 5% in 98 of 100 requests. For every sound that became words in our tests it was more. From 5% on, Small reads the same clip once more after the same terms as a list with commas and a full stop, which it doesn’t carry on from. If that reading has no words, the clip wasn’t a request. Otherwise the words stay exactly as they were first heard. Stop never waits for this. The words shown while you speak leave out anything in doubt. A baby, a dog or a cat can still sound like a word. The bundled Whisper takes this figure from the clip itself. As published, the library took it from the clip before, which could lose a request after a noise.
 
-On **Automatic**, Whisper also says which language a clip sounds like, and a knock or an alert sound has to sound like one of them. Often that is Korean, and Whisper then writes Korean words for the sound, such as “네” or “감사합니다”. So before Deskling takes words in another language, the English reading has to show that somebody spoke. With Small, a request in another language has English words of some kind: of 950 such requests in our tests, two had none. Without English words, or with words that only the plain list put there, nothing was said. Base writes a label such as “[Speaking in Spanish]” for one such request in ten, so there a label counts as a sound only when Base is also at least 90% sure that nobody spoke. Stop in any language is taken at once. After a request in another language Deskling reads in that language first, and a sound is read as before.
+On **Automatic**, Whisper also says which language a clip sounds like, and a knock or an alert sound has to sound like one of them. Often that is Korean, and Whisper then writes Korean words for the sound, such as “네” or “감사합니다”. So before Jarvis takes words in another language, the English reading has to show that somebody spoke. With Small, a request in another language has English words of some kind: of 950 such requests in our tests, two had none. Without English words, or with words that only the plain list put there, nothing was said. Base writes a label such as “[Speaking in Spanish]” for one such request in ten, so there a label counts as a sound only when Base is also at least 90% sure that nobody spoke. Stop in any language is taken at once. After a request in another language Jarvis reads in that language first, and a sound is read as before.
 
-If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Deskling skips word previews. A preview still running when you pause gives way to your final words. On a slow warm-up, slow reading or timeout, the bundled recognizer reduces padding on the next short command if it isn’t already using the shorter window. It still receives the whole clip. Once it estimates that a clip with all the padding takes less than 300 ms, previews and normal padding rules resume. Deskling never resends a timed-out clip.
+If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Jarvis skips word previews. A preview still running when you pause gives way to your final words. On a slow warm-up, slow reading or timeout, the bundled recognizer reduces padding on the next short command if it isn’t already using the shorter window. It still receives the whole clip. Once it estimates that a clip with all the padding takes less than 300 ms, previews and normal padding rules resume. Jarvis never resends a timed-out clip.
 
-**On a busy computer.** The bundled Whisper uses up to four processor threads and leaves one free, because its threads wait for each other and a single busy processor would hold up all of them. On Windows it also goes before programs that keep the processor busy. It works only while it turns a clip into text. When memory is full, Windows moves programs that nobody used for a minute out to the disk. Bringing the speech program back took 5 seconds, and over a minute while the disk was busy. So Deskling asks Windows to leave the 170 MB it needs in memory. Windows can still take them back if it has nothing else left. If a clip then takes too long or gets lost, Deskling says that memory is full. After a clip that took too long, it keeps the program once, because starting it again would take even longer.
+**On a busy computer.** The bundled Whisper uses up to four processor threads and leaves one free, because its threads wait for each other and a single busy processor would hold up all of them. On Windows it also goes before programs that keep the processor busy. It works only while it turns a clip into text. When memory is full, Windows moves programs that nobody used for a minute out to the disk. Bringing the speech program back took 5 seconds, and over a minute while the disk was busy. So Jarvis asks Windows to leave the 170 MB it needs in memory. Windows can still take them back if it has nothing else left. If a clip then takes too long or gets lost, Jarvis says that memory is full. After a clip that took too long, it keeps the program once, because starting it again would take even longer.
 
-**Which language you speak.** On **Automatic**, Deskling starts with the language of your computer. It remembers the language of the last completed request. Previews and discarded guesses can’t change it. If a sentence sounds like another one, Deskling reads it again in that language. A short request can sound like almost any language: the small speech model takes “Abre Chrome” for Polish. So the languages your computer is set to count for more, and so does English, because an accent can make it sound like Hindi or Malay. Words that are common on a computer, such as “tab” and “browser”, help in English, Arabic, Chinese, French, Hindi, Japanese and Korean, each only in its own language. Chinese is written in the characters of the language you chose or, on Automatic, of your computer. Small uses a plain list of English computer terms to reduce extra quotation marks around text to type, and a shorter list for very short clips. The list includes no private names or words from the screen. See how we test recognition. The results are in the voice guide.
+**Which language you speak.** On **Automatic**, Jarvis starts with the language of your computer. It remembers the language of the last completed request. Previews and discarded guesses can’t change it. If a sentence sounds like another one, Jarvis reads it again in that language. A short request can sound like almost any language: the small speech model takes “Abre Chrome” for Polish. So the languages your computer is set to count for more, and so does English, because an accent can make it sound like Hindi or Malay. Words that are common on a computer, such as “tab” and “browser”, help in English, Arabic, Chinese, French, Hindi, Japanese and Korean, each only in its own language. Chinese is written in the characters of the language you chose or, on Automatic, of your computer. Small uses a plain list of English computer terms to reduce extra quotation marks around text to type, and a shorter list for very short clips. The list includes no private names or words from the screen. See how we test recognition. The results are in the voice guide.
 
-When Small starts in English and gives another language more than half the probability, it restores the full window for the second reading. An accent or a noise can make Small name another language for English words, so in the shorter window English words stay English unless the other language is clear. A built-in command or Stop in the other language is taken at once, and so is a language your computer is set to. Otherwise English keeps its words when it has at least a fifth of the probability, or when the full window hears English. If Automatic picks English with less than half the probability and hears a literal “type” command, Deskling withholds those words and lets you try again. The speech still interrupts work in progress. The language estimate cannot tell you whether a name or number was heard correctly.
+When Small starts in English and gives another language more than half the probability, it restores the full window for the second reading. An accent or a noise can make Small name another language for English words, so in the shorter window English words stay English unless the other language is clear. A built-in command or Stop in the other language is taken at once, and so is a language your computer is set to. Otherwise English keeps its words when it has at least a fifth of the probability, or when the full window hears English. If Automatic picks English with less than half the probability and hears a literal “type” command, Jarvis withholds those words and lets you try again. The speech still interrupts work in progress. The language estimate cannot tell you whether a name or number was heard correctly.
 
-**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Deskling, stop” and “Stop, stop!” (CMD-2). Deskling waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
+**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. The word for it in more than 60 languages works too, such as “¡Para!” or “停止”. So do “Stop, please”, “Hey Jarvis, stop” and “Stop, stop!” (CMD-2). Jarvis waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Deskling names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
+| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Jarvis names the company. If nobody can, because the ChatGPT model you chose doesn’t take sound, it says that and names a model that does. |
 | **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. An expired local transcript or model reply can’t start an action, even if it arrives after the deadline. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it, opening Settings or opening setup stops listening and sharing the screen. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
 | **VOICE-5** | Opening at login never turns on the microphone. |
-| **VOICE-6** | Deskling never saves your voice. |
+| **VOICE-6** | Jarvis never saves your voice. |
 | **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess. A short noise without words isn’t a request, so nothing is said about it. In Arabic, Chinese, Hindi, Japanese and Korean the speech model can hear words in a cough. So a sound without a voice is read twice there, and counts only if there are similar words both times, as in a whisper. An AI gets the words as they were recognized, and is told that one of them can be misheard. |
 | **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
 | **VOICE-9** | Voice is never the only way. Anything you can say, you can type. |
@@ -355,9 +355,9 @@ When Small starts in English and gives another language more than half the proba
 | **VOICE-12** | A final, standalone local voice command to stop ends the current session without a new picture, model request or desktop action. A partial transcript, typed message or late result from an older turn cannot trigger it. |
 | **VOICE-13** | When speech is turned into text on your computer, only recognized words interrupt a request that’s under way. No new step starts until it’s clear whether a sound was speech. A sound that’s only half read isn’t clear yet. If a noise goes on without words, the work goes on too. If that can’t be found out, the request stops and the bar says why. **Stop** and Esc never wait for that. |
 | **VOICE-14** | On **Automatic**, you can change languages from one request to the next. The languages your computer is set to only decide when it isn’t clear which one you spoke. A language chosen in Settings is always the one that’s used. |
-| **VOICE-15** | One spoken request can last up to 2 minutes. If you’re still talking then, Deskling sends what it has. The rest isn’t used until you pause, so it can’t cancel your request. **Stop** and Esc always work. |
-| **VOICE-16** | If Deskling can’t use the microphone, because none is connected, the system blocks it or another app keeps it, the bar says so in your language and you can still type. Opening the bar says it once, not every time. Pressing the microphone always does. |
-| **VOICE-17** | A second reading of the same clip can replace only words that Deskling wouldn’t carry out by itself. Stop, a built-in command and a numbered button are taken as first heard. A second reading can’t become text to type or a label and can’t empty a request. It’s never made for an answer to “Allow?” or for the words shown while you speak. If it takes more than 0.3 seconds or fails, the first words stay. |
+| **VOICE-15** | One spoken request can last up to 2 minutes. If you’re still talking then, Jarvis sends what it has. The rest isn’t used until you pause, so it can’t cancel your request. **Stop** and Esc always work. |
+| **VOICE-16** | If Jarvis can’t use the microphone, because none is connected, the system blocks it or another app keeps it, the bar says so in your language and you can still type. Opening the bar says it once, not every time. Pressing the microphone always does. |
+| **VOICE-17** | A second reading of the same clip can replace only words that Jarvis wouldn’t carry out by itself. Stop, a built-in command and a numbered button are taken as first heard. A second reading can’t become text to type or a label and can’t empty a request. It’s never made for an answer to “Allow?” or for the words shown while you speak. If it takes more than 0.3 seconds or fails, the first words stay. |
 | **VOICE-18** | Text to type never comes from a reading in doubt. If checking doubtful words fails, the request ends with that error and the clip isn’t read again, because another attempt could hear a different instruction. Words in doubt aren’t shown while you speak. |
 | **VOICE-19** | Words that Small writes only after its plain list of terms aren’t a request. When Small finds it at least 5% likely that nobody spoke, the clip must have words after the punctuated list too, or nothing was said. This check can take words away. It never adds or changes any, never holds back Stop and is never made for an answer to “Allow?”. If the check can’t be made, the request fails like any reading that failed. |
 | **VOICE-20** | A sound isn’t a request in another language. On **Automatic**, when a clip was read in English first and Whisper names another language for it, the words in that language count only if the English reading shows speech. With Small it has to have words that pass VOICE-19. With Base it mustn’t be a label that comes with at least 90% probability that nobody spoke. Stop in any language is taken at once, and an answer to “Allow?” keeps its own rules. |
@@ -366,7 +366,7 @@ When Small starts in English and gives another language more than half the proba
 
 ## Spoken replies
 
-Under **Settings → Voice → Spoken replies**, Deskling can read its answers aloud. It’s off until you turn it on. You choose the voice and one of three speeds, and **Hear it** plays a sample.
+Under **Settings → Voice → Spoken replies**, Jarvis can read its answers aloud. It’s off until you turn it on. You choose the voice and one of three speeds, and **Hear it** plays a sample.
 
 ### Rules
 
@@ -379,7 +379,7 @@ Under **Settings → Voice → Spoken replies**, Deskling can read its answers a
 
 ## Built-in commands
 
-Deskling understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.
+Jarvis understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.
 
 | For | Try |
 | --- | --- |
@@ -400,11 +400,11 @@ Deskling understands many short requests by itself. They run at once, don’t ne
 | Rule | What must stay true |
 | --- | --- |
 | **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. When Gemini Live has heard exactly “open a new tab” before the first action, it can send only the open-tab shortcut, once. The transcript alone sends no keys and the usual reviews still apply. |
-| **CMD-2** | “Hey Deskling”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Deskling” doesn’t turn on the microphone. |
+| **CMD-2** | “Hey Jarvis”, “can you” and “please” are fine, but not needed. The greeting can end with a comma, a period or an exclamation mark. “Hey Jarvis” doesn’t turn on the microphone. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
-| **CMD-6** | `open` only starts apps on a fixed list. Both “open my download folder” and “open my downloads folder” open Downloads. “Open download” alone has no shortcut. Deskling never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed. The calculator, calendar, text editor and camera there are those of the desktop in use, or another one from the list if that isn’t installed. `open settings` only opens those of the desktop in use. Apps from Flatpak count too. A local launch says **Done** only if Deskling can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
+| **CMD-6** | `open` only starts apps on a fixed list. Both “open my download folder” and “open my downloads folder” open Downloads. “Open download” alone has no shortcut. Jarvis never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed. The calculator, calendar, text editor and camera there are those of the desktop in use, or another one from the list if that isn’t installed. `open settings` only opens those of the desktop in use. Apps from Flatpak count too. A local launch says **Done** only if Jarvis can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
 | **CMD-7** | “Press Command A”, “Press Command+A” and “Press Command-A” mean the same local shortcut. Whisper can mix spaces and plus signs, as in “Press Command Shift + P”. An empty key between two plus signs still makes the shortcut invalid. A shortcut must end with exactly one key, which can have a name like “Page Down”. “Press Next” means a button on the screen, so it goes to your AI. As a step in a saved workflow, `press next` is still Page Down. |
 | **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands, and so does the “¡” in front of a Spanish one. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. Spanish “Desplázate hacia abajo” and “Desplázate hacia arriba” stay local when Whisper writes the verb as “desplazate” or “desplásate”. Only complete commands match. |
 
@@ -439,147 +439,147 @@ Say or type **“Remember that I use metric units”** or **“Remember for this
 
 ## Seeing the screen
 
-Your AI needs to see the screen to help with it. Deskling takes a picture of the shared screen when you ask for something and another after each batch of steps. Pictures are reduced to at most 1,440 pixels on the longest side.
+Your AI needs to see the screen to help with it. Jarvis takes a picture of the shared screen when you ask for something and another after each batch of steps. Pictures are reduced to at most 1,440 pixels on the longest side.
 
-On Windows, a shared monitor can still show an earlier video frame just after a scroll. If Gemini Live saw rapid updates while listening, the first picture for a request can wait for two more video frames or 120 ms, whichever comes first. If the screen stays still, Deskling draws the current picture when the wait ends.
+On Windows, a shared monitor can still show an earlier video frame just after a scroll. If Gemini Live saw rapid updates while listening, the first picture for a request can wait for two more video frames or 120 ms, whichever comes first. If the screen stays still, Jarvis draws the current picture when the wait ends.
 
-On GNOME with Wayland, the latest picture can still show Deskling’s bar just after it hides. Deskling waits until the bar has gone from that spot, for up to 0.4 seconds. Otherwise its own bar could look like a change on your screen and pause the request.
+On GNOME with Wayland, the latest picture can still show Jarvis’s bar just after it hides. Jarvis waits until the bar has gone from that spot, for up to 0.4 seconds. Otherwise its own bar could look like a change on your screen and pause the request.
 
-GNOME only sends a picture when something changes, and with several monitors it can hold one back for seconds. If nothing arrives when sharing starts, or only the pointer’s place keeps coming, Deskling asks GNOME to draw the screen again.
+GNOME only sends a picture when something changes, and with several monitors it can hold one back for seconds. If nothing arrives when sharing starts, or only the pointer’s place keeps coming, Jarvis asks GNOME to draw the screen again.
 
-On ChatGPT, OpenAI Responses, compatible gateways and local vision connections that use desktop tools, the model can request a close-up for a small target. Deskling crops the original pixels before reducing the size. A close-up can reveal finer text and cost another model request. Live video keeps its usual framing.
+On ChatGPT, OpenAI Responses, compatible gateways and local vision connections that use desktop tools, the model can request a close-up for a small target. Jarvis crops the original pixels before reducing the size. A close-up can reveal finer text and cost another model request. Live video keeps its usual framing.
 
-**With several screens** on a Mac, Windows or X11, Deskling works where you do. Each request uses the screen with the window you’re in, or the one with your pointer if no window is open. It stays on that screen until the request ends, even if you click somewhere else meanwhile. If Deskling opens an app and that appears on another screen, it takes a new picture there before the next step. The bar and questions open on the same screen. If you drag the bar, it stays where you put it. A built-in command such as “scroll down” or “click” works at your pointer, whichever screen that’s on.
+**With several screens** on a Mac, Windows or X11, Jarvis works where you do. Each request uses the screen with the window you’re in, or the one with your pointer if no window is open. It stays on that screen until the request ends, even if you click somewhere else meanwhile. If Jarvis opens an app and that appears on another screen, it takes a new picture there before the next step. The bar and questions open on the same screen. If you drag the bar, it stays where you put it. A built-in command such as “scroll down” or “click” works at your pointer, whichever screen that’s on.
 
 A live conversation can share another screen when you switch windows between requests, even while you’re quiet. Moving the pointer alone doesn’t switch it.
 
-On Windows, when multiple capture sources omit display IDs, Deskling requires a different screen number for each active display. It checks the selected secondary screen against its Windows device name and pixel bounds. If the list is incomplete or ambiguous, it shares nothing. There’s one exception: with two graphics cards, as in many laptops, the list can leave out the screens of one of them. If every listed source names another screen, Deskling asks for yours by the number that Windows gives it.
+On Windows, when multiple capture sources omit display IDs, Jarvis requires a different screen number for each active display. It checks the selected secondary screen against its Windows device name and pixel bounds. If the list is incomplete or ambiguous, it shares nothing. There’s one exception: with two graphics cards, as in many laptops, the list can leave out the screens of one of them. If every listed source names another screen, Jarvis asks for yours by the number that Windows gives it.
 
-To keep it on one screen, choose that under **Settings → More → Screen to share until you quit**. For example, put a video editor in the middle of the second screen, select that screen and ask Deskling to press Play while you type on the first. Changing the choice ends the current session. A chosen screen never changes by itself, wherever you click or point. If Deskling needs you to choose a window, the pause names the chosen screen and gives its size as shown in Settings. Click the window you want there and choose **Carry on**.
+To keep it on one screen, choose that under **Settings → More → Screen to share until you quit**. For example, put a video editor in the middle of the second screen, select that screen and ask Jarvis to press Play while you type on the first. Changing the choice ends the current session. A chosen screen never changes by itself, wherever you click or point. If Jarvis needs you to choose a window, the pause names the chosen screen and gives its size as shown in Settings. Click the window you want there and choose **Carry on**.
 
-A window counts as being on a screen when more than half of it is there, and so is the box that gets the keys. If an app doesn’t say where that box is, its window decides. If it’s split more evenly between two screens, Deskling pauses. If your computer can’t say where the window is, Deskling stays on the screen it had.
+A window counts as being on a screen when more than half of it is there, and so is the box that gets the keys. If an app doesn’t say where that box is, its window decides. If it’s split more evenly between two screens, Jarvis pauses. If your computer can’t say where the window is, Jarvis stays on the screen it had.
 
-On Windows, the first command after choosing a screen or pressing **Carry on** can take a moment while Deskling checks which window has the keyboard. If it can’t confirm the target, it pauses. A command at your pointer must still be on the shared screen when it runs.
+On Windows, the first command after choosing a screen or pressing **Carry on** can take a moment while Jarvis checks which window has the keyboard. If it can’t confirm the target, it pauses. A command at your pointer must still be on the shared screen when it runs.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **SEE-1** | Deskling shares one screen at a time. Without a choice, that’s the one you use when a request starts, and it only changes during the request if Deskling itself opens a window elsewhere. A live conversation can change screens between requests, never during one. A choice in Settings lasts until you change it or quit. If the chosen screen goes away, sharing stops until you choose again. GNOME uses its own screen chooser. |
+| **SEE-1** | Jarvis shares one screen at a time. Without a choice, that’s the one you use when a request starts, and it only changes during the request if Jarvis itself opens a window elsewhere. A live conversation can change screens between requests, never during one. A choice in Settings lasts until you change it or quit. If the chosen screen goes away, sharing stops until you choose again. GNOME uses its own screen chooser. |
 | **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs. |
-| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Deskling says so before it starts, and Stop ends it. |
-| **SEE-4** | Pictures for the AI are never saved to disk by Deskling. |
+| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Jarvis says so before it starts, and Stop ends it. |
+| **SEE-4** | Pictures for the AI are never saved to disk by Jarvis. |
 | **SEE-5** | While a question is open, no new picture goes to the AI. |
-| **SEE-6** | Deskling’s own pointer isn’t in the pictures. On Windows, Deskling checks that before each one. If Windows can’t leave the pointer out, as on Windows 10, it fades until the picture is taken. |
-| **SEE-7** | Deskling can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless you turn on **Share button names**. Gemini Live from Google AI Studio never gets them, whatever you chose before, because it finds buttons better without them. Neither does MiniCPM Live, which can’t click. Settings doesn’t show the switch for these two. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. On Windows, entries of a list count as buttons here. Their names never decide whether Deskling asks. Deskling never reads what’s inside text or password fields. |
+| **SEE-6** | Jarvis’s own pointer isn’t in the pictures. On Windows, Jarvis checks that before each one. If Windows can’t leave the pointer out, as on Windows 10, it fades until the picture is taken. |
+| **SEE-7** | Jarvis can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless you turn on **Share button names**. Gemini Live from Google AI Studio never gets them, whatever you chose before, because it finds buttons better without them. Neither does MiniCPM Live, which can’t click. Settings doesn’t show the switch for these two. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. On Windows, entries of a list count as buttons here. Their names never decide whether Jarvis asks. Jarvis never reads what’s inside text or password fields. |
 | **SEE-8** | A close-up is a read-only step. Up to three per request, each between 1% and 50% of each display dimension. Only the crop goes to the same connection for that step. If that part of the screen has changed since the AI saw it, the crop is discarded and the AI gets the whole screen again instead. No extra labels, files or clipboard writes. |
 | **SEE-9** | The full image used for safety checks and the crop come from one capture. Map the next point back to the shared screen, check the target and ask as usual. No input if the display changes or the point falls outside the crop. |
-| **SEE-10** | Windows can refuse live video of the screen even if its settings allow pictures. Then Deskling takes a single picture each time it needs one, of the same screen. It never does that if a Windows setting or whoever manages the computer turned pictures off. Recording and **One window only** still need live video. |
+| **SEE-10** | Windows can refuse live video of the screen even if its settings allow pictures. Then Jarvis takes a single picture each time it needs one, of the same screen. It never does that if a Windows setting or whoever manages the computer turned pictures off. Recording and **One window only** still need live video. |
 
 **Code and tests.** [share.js](app/share.js) picks the screen. The `capture` and `media` functions in [main.js](app/main.js) take the pictures. [map.js](app/controls/map.js) turns button names into a list and leaves out anything that looks private. [platform.js](app/controls/platform.js) reads them through [mac.js](app/controls/mac.js), [windows.js](app/controls/windows.js) or [linux.js](app/controls/linux.js), in a separate [worker](app/controls/worker.js). Tests: [share](test/share.test.js), [control guard](test/control-guard.test.js), [Mac](test/mac-controls.test.js), [Windows](test/windows-controls.test.js) and [Linux](test/linux-controls.test.js) controls.
 
-**Password managers are painted black.** Before any picture is used, Deskling looks which windows belong to a password manager or to the system’s own password prompts, by the program and not by a title, and paints the parts in view black. That goes for close-ups and copied screen regions too, and it won’t record while one is open. The names of their buttons aren’t shared either. It works on Windows and Mac, and **Settings → More → Hide password managers** turns it off. It can’t see a password manager inside a web browser, and a window that closed in the last instant can still be in the picture.
+**Password managers are painted black.** Before any picture is used, Jarvis looks which windows belong to a password manager or to the system’s own password prompts, by the program and not by a title, and paints the parts in view black. That goes for close-ups and copied screen regions too, and it won’t record while one is open. The names of their buttons aren’t shared either. It works on Windows and Mac, and **Settings → More → Hide password managers** turns it off. It can’t see a password manager inside a web browser, and a window that closed in the last instant can still be in the picture.
 
 ## Clicking and typing
 
-On a Mac and on Windows, Deskling has its own blue pointer, so you can see where it’s about to act and keep using your mouse. It appears near the first target, then moves between targets. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back. To scroll on Windows, it lets your mouse rest there for a tenth of a second first, because some apps would otherwise scroll twice as far.
+On a Mac and on Windows, Jarvis has its own blue pointer, so you can see where it’s about to act and keep using your mouse. It appears near the first target, then moves between targets. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back. To scroll on Windows, it lets your mouse rest there for a tenth of a second first, because some apps would otherwise scroll twice as far.
 
-On Windows, the pointer tip, label and click use the same physical pixel, even at 150% scaling. If you’ve swapped the mouse buttons in Windows, a click is still an ordinary click. A change of display interrupts the action. Every key includes its scan code, so browser apps, games and remote desktops can tell which key it is on press and release. The code follows the keyboard language of the box that gets the key, which can differ from its window’s, as in Notepad. A sign pressed on its own, such as / to search a page, uses the keys that type it there, such as Shift + 7 on a German keyboard. If none do, it’s the usual key. Browsers and apps built like one drop a line break that’s sent as a character, so there Deskling presses Shift and Return for it. Return alone could send a message before the rest of it is typed.
+On Windows, the pointer tip, label and click use the same physical pixel, even at 150% scaling. If you’ve swapped the mouse buttons in Windows, a click is still an ordinary click. A change of display interrupts the action. Every key includes its scan code, so browser apps, games and remote desktops can tell which key it is on press and release. The code follows the keyboard language of the box that gets the key, which can differ from its window’s, as in Notepad. A sign pressed on its own, such as / to search a page, uses the keys that type it there, such as Shift + 7 on a German keyboard. If none do, it’s the usual key. Browsers and apps built like one drop a line break that’s sent as a character, so there Jarvis presses Shift and Return for it. Return alone could send a message before the rest of it is typed.
 
-On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Deskling switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone.
+On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Jarvis switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone.
 
-On Linux there’s only one pointer, so Deskling moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With the speed on **Careful**, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
+On Linux there’s only one pointer, so Jarvis moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With the speed on **Careful**, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
 
-On a scaled GNOME screen, Deskling works out how far to move from a recent pointer position reported by GNOME. If that reading is missing or too old, Deskling asks for a new one first. A pointer on another monitor first moves onto the shared one. If GNOME has just confirmed the pointer is already on the target, Deskling skips the move.
+On a scaled GNOME screen, Jarvis works out how far to move from a recent pointer position reported by GNOME. If that reading is missing or too old, Jarvis asks for a new one first. A pointer on another monitor first moves onto the shared one. If GNOME has just confirmed the pointer is already on the target, Jarvis skips the move.
 
-On any GNOME screen, Deskling clicks only once GNOME has confirmed the pointer on the target. If GNOME says nothing after a move, Deskling asks again. Without an answer in about a third of a second, it pauses.
+On any GNOME screen, Jarvis clicks only once GNOME has confirmed the pointer on the target. If GNOME says nothing after a move, Jarvis asks again. Without an answer in about a third of a second, it pauses.
 
-If GNOME can’t identify the current keyboard layout, Deskling pauses before typing, pasting or sending a shortcut that depends on the layout.
+If GNOME can’t identify the current keyboard layout, Jarvis pauses before typing, pasting or sending a shortcut that depends on the layout.
 
-On a Mac, Deskling skips a button that one of its own windows or another app covers. It asks only the app in question what’s there, never about its own windows. Its pointer and markings stay in view meanwhile. If the app is busy, such as with a page that just loaded, Deskling asks up to three more times before it presses anything.
+On a Mac, Jarvis skips a button that one of its own windows or another app covers. It asks only the app in question what’s there, never about its own windows. Its pointer and markings stay in view meanwhile. If the app is busy, such as with a page that just loaded, Jarvis asks up to three more times before it presses anything.
 
-A button in a Mac app often answers only after it has shown the press, or once what it opened has closed. Deskling waits about a quarter of a second for that. Without an answer, it looks at the screen to see whether the press worked, and never presses twice. While a window asks something in a sheet, such as where to save, the sheet counts as the window with the keyboard. **One window only** can’t be started or go on until the sheet closes.
+A button in a Mac app often answers only after it has shown the press, or once what it opened has closed. Jarvis waits about a quarter of a second for that. Without an answer, it looks at the screen to see whether the press worked, and never presses twice. While a window asks something in a sheet, such as where to save, the sheet counts as the window with the keyboard. **One window only** can’t be started or go on until the sheet closes.
 
-On X11, Deskling temporarily clears held modifiers when sending clicks, scrolling, typing or pressing a shortcut. That way, holding Ctrl and Shift for a moment after approving doesn’t turn a click into a Ctrl-click or typed text into another shortcut.
+On X11, Jarvis temporarily clears held modifiers when sending clicks, scrolling, typing or pressing a shortcut. That way, holding Ctrl and Shift for a moment after approving doesn’t turn a click into a Ctrl-click or typed text into another shortcut.
 
-To type a character that isn’t on your keyboard on X11, such as “ or 😀, Deskling gives it one of the unused keys of your keyboard layout for as long as the text takes, and takes the key back a second later. The other keys stay as they are.
+To type a character that isn’t on your keyboard on X11, such as “ or 😀, Jarvis gives it one of the unused keys of your keyboard layout for as long as the text takes, and takes the key back a second later. The other keys stay as they are.
 
-On X11 and Hyprland, an input method such as Pinyin also gets the letters Deskling types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Deskling switches it off for as long as the text takes, then on again, also if you stop it halfway. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
+On X11 and Hyprland, an input method such as Pinyin also gets the letters Jarvis types, and turned “hello world” into “合理咯我人类的”. So if one from IBus or Fcitx is on, Jarvis switches it off for as long as the text takes, then on again, also if you stop it halfway. Your keyboard layout stays the same. IBus starts its input method afresh then, so a Korean one is back to Latin letters, and Pinyin to Chinese.
 
-On a Mac, a short text arrives one character at a time and a longer one in small pieces. A space comes together with the character before it. If two pieces in a row start with a space, macOS takes that for a double space. It can turn it into a full stop, and in Mail and Safari some of the words landed in the wrong place. A gap of more than 17 spaces doesn’t fit into one piece, so there Deskling waits a moment before it goes on.
+On a Mac, a short text arrives one character at a time and a longer one in small pieces. A space comes together with the character before it. If two pieces in a row start with a space, macOS takes that for a double space. It can turn it into a full stop, and in Mail and Safari some of the words landed in the wrong place. A gap of more than 17 spaces doesn’t fit into one piece, so there Jarvis waits a moment before it goes on.
 
-A Mac presses a key by its place on the keyboard. Where a US keyboard has A, a French one has Q, so before each shortcut Deskling asks macOS which key has that letter now. “Select all” then never quits an app. On keyboards without a [ key, macOS puts “Back” on another one, such as Ö on a German keyboard, and Deskling follows it.
+A Mac presses a key by its place on the keyboard. Where a US keyboard has A, a French one has Q, so before each shortcut Jarvis asks macOS which key has that letter now. “Select all” then never quits an app. On keyboards without a [ key, macOS puts “Back” on another one, such as Ö on a German keyboard, and Jarvis follows it.
 
-On X11, Deskling checks the window receiving your keys before each character and after the last one. If focus changes, the rest of the text stops. A following key such as Tab stays tied to the same window while Deskling waits for the text to appear. A character already on its way can still reach another window. Longer passages take more time.
+On X11, Jarvis checks the window receiving your keys before each character and after the last one. If focus changes, the rest of the text stops. A following key such as Tab stays tied to the same window while Jarvis waits for the text to appear. A character already on its way can still reach another window. Longer passages take more time.
 
-On Hyprland, the bar comes back after a capture without taking the keyboard, moving the mouse or fading in and out. Passing over it with the mouse doesn’t select it, so click it to type there. While a question is open it stays away, or it would cover the question, which has its own **Stop**. If Hyprland gives it the keyboard anyway, Deskling returns it to the same window, waits until the bar has let go and checks that window before continuing. That isn’t a takeover, but a click on the bar is. A failed handoff pauses the affected request. Before typing each character, Deskling checks that the same native Wayland window still has focus. XWayland can turn words into unrelated characters, so Deskling pauses before typing in those windows. Only a focused XWayland window can use the approval keyboard shortcut on Hyprland.
+On Hyprland, the bar comes back after a capture without taking the keyboard, moving the mouse or fading in and out. Passing over it with the mouse doesn’t select it, so click it to type there. While a question is open it stays away, or it would cover the question, which has its own **Stop**. If Hyprland gives it the keyboard anyway, Jarvis returns it to the same window, waits until the bar has let go and checks that window before continuing. That isn’t a takeover, but a click on the bar is. A failed handoff pauses the affected request. Before typing each character, Jarvis checks that the same native Wayland window still has focus. XWayland can turn words into unrelated characters, so Jarvis pauses before typing in those windows. Only a focused XWayland window can use the approval keyboard shortcut on Hyprland.
 
-**Before every click**, Deskling checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it. As the last step, a click also counts if only the rest of the screen changed, such as the page below the arrow of a calendar or one digit in the display of a calculator. That needs the mouse to have been there for the click, or the app to have taken the press. Typing can still follow a click into a box that was already selected, as long as the mouse was there for the click. On Linux, it also has to stay there until Deskling has looked at the result, the same window has to be in front, and you can’t have pressed a key meanwhile. Hyprland doesn’t tell whether you did, so there the whole window has to look as it did before the click.
+**Before every click**, Jarvis checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it. As the last step, a click also counts if only the rest of the screen changed, such as the page below the arrow of a calendar or one digit in the display of a calculator. That needs the mouse to have been there for the click, or the app to have taken the press. Typing can still follow a click into a box that was already selected, as long as the mouse was there for the click. On Linux, it also has to stay there until Jarvis has looked at the result, the same window has to be in front, and you can’t have pressed a key meanwhile. Hyprland doesn’t tell whether you did, so there the whole window has to look as it did before the click.
 
-**After a shortcut or a key**, Deskling also looks whether anything changed before it goes on with the next step. An app can be slow to show it, especially right after it starts. On a Mac and on Windows, Deskling gives it up to about a second. If nothing changed by then, or if you clicked or pressed something meanwhile, it skips the remaining steps and the AI looks again. It never sends the shortcut a second time by itself. On Linux it waits only briefly, because there a late change could come from your own click.
+**After a shortcut or a key**, Jarvis also looks whether anything changed before it goes on with the next step. An app can be slow to show it, especially right after it starts. On a Mac and on Windows, Jarvis gives it up to about a second. If nothing changed by then, or if you clicked or pressed something meanwhile, it skips the remaining steps and the AI looks again. It never sends the shortcut a second time by itself. On Linux it waits only briefly, because there a late change could come from your own click.
 
-On Windows, a button or link can briefly redraw during a typed or spoken request. Before a foreground click that didn’t need a question, Deskling can look once more after about 0.2 seconds. The original appearance must return, the system must confirm the same control in the same window, and no click or key press can intervene. It never repeats the input. If Windows can’t hold the pointer on the requested pixel or the virtual desktop can no longer represent that point, Deskling stops before clicking.
+On Windows, a button or link can briefly redraw during a typed or spoken request. Before a foreground click that didn’t need a question, Jarvis can look once more after about 0.2 seconds. The original appearance must return, the system must confirm the same control in the same window, and no click or key press can intervene. It never repeats the input. If Windows can’t hold the pointer on the requested pixel or the virtual desktop can no longer represent that point, Jarvis stops before clicking.
 
-**Some places never stand still**, such as a game, an animated page or a button beside a video. Then nothing would ever look the same twice. If a place looks different before a click, Deskling watches it for up to about a second. If it keeps moving, only the button itself has to look the same, or what’s right at the pointer if the app doesn’t name a button there. If the click could cost you something, everything around it that stands still has to look the same as well. A button that glows or pulses never looks the same. Deskling clicks it only if the app confirms it’s the same button in the same place, and only if the click is an ordinary one. A text box works the same way if the app says which box has the keyboard and you haven’t clicked or pressed anything. If something else is there by now, the AI gets a new picture, as described below.
+**Some places never stand still**, such as a game, an animated page or a button beside a video. Then nothing would ever look the same twice. If a place looks different before a click, Jarvis watches it for up to about a second. If it keeps moving, only the button itself has to look the same, or what’s right at the pointer if the app doesn’t name a button there. If the click could cost you something, everything around it that stands still has to look the same as well. A button that glows or pulses never looks the same. Jarvis clicks it only if the app confirms it’s the same button in the same place, and only if the click is an ordinary one. A text box works the same way if the app says which box has the keyboard and you haven’t clicked or pressed anything. If something else is there by now, the AI gets a new picture, as described below.
 
-On a Mac, the first click in a window that isn’t in use often does nothing except bring it forward. The app never hears of it, so you’d click again. Deskling never clicks twice. It brings the window forward itself and then clicks once. More of the window can show after that, so for an ordinary click only what’s right at the pointer has to look the same. For a click that could cost you something, everything around it does. If it doesn’t look the same, the AI gets a new picture and decides again.
+On a Mac, the first click in a window that isn’t in use often does nothing except bring it forward. The app never hears of it, so you’d click again. Jarvis never clicks twice. It brings the window forward itself and then clicks once. More of the window can show after that, so for an ordinary click only what’s right at the pointer has to look the same. For a click that could cost you something, everything around it does. If it doesn’t look the same, the AI gets a new picture and decides again.
 
-**A page can put its buttons and links there anew**, such as after a reload or when a list is brought up to date. Then the one Deskling saw is gone, even if nothing looks different. Nothing was sent at that point, so Deskling looks once more. If the same window has one in the same place with the same name, kind and state, and it looks the same, Deskling clicks that one. If not, the AI gets a new picture, as described below. If you allowed the click yourself, or chose the button by its number, Deskling stops instead.
+**A page can put its buttons and links there anew**, such as after a reload or when a list is brought up to date. Then the one Jarvis saw is gone, even if nothing looks different. Nothing was sent at that point, so Jarvis looks once more. If the same window has one in the same place with the same name, kind and state, and it looks the same, Jarvis clicks that one. If not, the AI gets a new picture, as described below. If you allowed the click yourself, or chose the button by its number, Jarvis stops instead.
 
-Some Windows buttons can only be clicked with a mouse. When Windows identifies one of these buttons and no direct press was sent, Deskling can click once after checking the foreground window, button and picture again.
+Some Windows buttons can only be clicked with a mouse. When Windows identifies one of these buttons and no direct press was sent, Jarvis can click once after checking the foreground window, button and picture again.
 
-A Windows button that opens a dialog often answers only once that dialog has closed. After the app has been asked to press the button, Deskling waits less than half a second for the answer. Then it looks at the screen, as after a click with the pointer. It never presses twice.
+A Windows button that opens a dialog often answers only once that dialog has closed. After the app has been asked to press the button, Jarvis waits less than half a second for the answer. Then it looks at the screen, as after a click with the pointer. It never presses twice.
 
-With **Share button names** on, your AI can pick a control directly from the current picture’s list. Deskling checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Deskling pauses. On a Mac and on X11, it clicks such a button with the pointer instead, like a link, once the app confirms that it’s the same button.
+With **Share button names** on, your AI can pick a control directly from the current picture’s list. Jarvis checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Jarvis pauses. On a Mac and on X11, it clicks such a button with the pointer instead, like a link, once the app confirms that it’s the same button.
 
 On Windows, that list also has the entries of lists, such as the pages in Settings or the files in File Explorer. If an entry has a button of its own, the button comes first.
 
-When checking whether a window fits on the shared screen, or when it uses one window only, Deskling can leave out an invisible resize border that Windows identifies. More than half of the visible window and the whole box receiving the keys must be on that screen.
+When checking whether a window fits on the shared screen, or when it uses one window only, Jarvis can leave out an invisible resize border that Windows identifies. More than half of the visible window and the whole box receiving the keys must be on that screen.
 
-If the app can say whether a checkbox is ticked, Deskling checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Deskling stops and offers **Look again**. That only looks and takes no steps. What you say next is a new request. On Windows, Deskling can use the helper that’s already running to check the control again without waiting for another copy to start.
+If the app can say whether a checkbox is ticked, Jarvis checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Jarvis stops and offers **Look again**. That only looks and takes no steps. What you say next is a new request. On Windows, Jarvis can use the helper that’s already running to check the control again without waiting for another copy to start.
 
-The Windows helper that checks where keys go stays ready between requests. It loads what it needs from Windows while it starts, so the first request doesn’t have to wait for that. **Stop** or quitting Deskling closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Deskling stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
+The Windows helper that checks where keys go stays ready between requests. It loads what it needs from Windows while it starts, so the first request doesn’t have to wait for that. **Stop** or quitting Jarvis closes it and cancels any pending checks. It also closes after 10 minutes without work. With **One window only** on, opening the bar, choosing a window and sending a request wait for it to start again, up to 4.8 seconds. After three consecutive startup failures across the Windows UI Automation helpers, Jarvis stops starting new ones until you reopen the app. Stop and timeouts don’t count as failed starts.
 
-On a Mac, the part of Deskling that checks where keys go starts when the bar opens. Its first start after you turn on the Mac can be slow. If the first answer doesn’t come in time, Deskling asks once more, so the first request doesn’t pause for that reason.
+On a Mac, the part of Jarvis that checks where keys go starts when the bar opens. Its first start after you turn on the Mac can be slow. If the first answer doesn’t come in time, Jarvis asks once more, so the first request doesn’t pause for that reason.
 
-**Before it types or presses a key**, Deskling checks where the keys would go: the same window, the same box in the same place, and nothing in that box has changed. A video or a clock elsewhere doesn’t matter. If it can’t tell which box has the keyboard, or that box fills most of the window, the whole window has to look the same. On Hyprland, that’s always the whole window. On X11 it is too, unless X11 says that nobody has touched the mouse or keyboard since. If it can’t tell that either, the whole screen does. If you clicked something yourself since Deskling last looked, such as another chat in the same app, the whole window has to look the same too. Keys that only move around, such as Tab and the arrows, skip this picture check.
+**Before it types or presses a key**, Jarvis checks where the keys would go: the same window, the same box in the same place, and nothing in that box has changed. A video or a clock elsewhere doesn’t matter. If it can’t tell which box has the keyboard, or that box fills most of the window, the whole window has to look the same. On Hyprland, that’s always the whole window. On X11 it is too, unless X11 says that nobody has touched the mouse or keyboard since. If it can’t tell that either, the whole screen does. If you clicked something yourself since Jarvis last looked, such as another chat in the same app, the whole window has to look the same too. Keys that only move around, such as Tab and the arrows, skip this picture check.
 
-**If something changed while the AI was thinking**, such as a page that finished loading or a notification over the button, Deskling doesn’t send that step or the ones after it. Once that part of the screen is calm, or if it’s one that never is, it shows the AI a new picture and lets it decide again. The new step goes through every check from the start. This happens at most twice before a step works, and then the request pauses. If it was text or a key that wasn’t sent, only text, or that same key, counts as that, not a click or another key that works in between. If the click before the text wasn’t sent, the AI has to click or open an app before it types. The request pauses right away if you allowed the step yourself, if you’re in another window now, or if the AI wants to type and you clicked or pressed something since the last picture. If you press a key right after Deskling’s own click into a text box, the AI looks again and may click that box once more. On X11, that’s also so for a key you press later, before the text. Hyprland doesn’t tell Deskling whether you did, so a change where the AI wants to type always pauses there. X11 only tells how long ago anyone used the mouse or keyboard, so moving the mouse counts there too. GNOME reports your keys and your mouse, but not which window has the keyboard. If neither moved, the AI has to click the box again before it types. That’s also so on a Mac and Windows if the app is too busy to say which window has the keyboard, as long as you haven’t clicked, pressed a key or gone to another app.
+**If something changed while the AI was thinking**, such as a page that finished loading or a notification over the button, Jarvis doesn’t send that step or the ones after it. Once that part of the screen is calm, or if it’s one that never is, it shows the AI a new picture and lets it decide again. The new step goes through every check from the start. This happens at most twice before a step works, and then the request pauses. If it was text or a key that wasn’t sent, only text, or that same key, counts as that, not a click or another key that works in between. If the click before the text wasn’t sent, the AI has to click or open an app before it types. The request pauses right away if you allowed the step yourself, if you’re in another window now, or if the AI wants to type and you clicked or pressed something since the last picture. If you press a key right after Jarvis’s own click into a text box, the AI looks again and may click that box once more. On X11, that’s also so for a key you press later, before the text. Hyprland doesn’t tell Jarvis whether you did, so a change where the AI wants to type always pauses there. X11 only tells how long ago anyone used the mouse or keyboard, so moving the mouse counts there too. GNOME reports your keys and your mouse, but not which window has the keyboard. If neither moved, the AI has to click the box again before it types. That’s also so on a Mac and Windows if the app is too busy to say which window has the keyboard, as long as you haven’t clicked, pressed a key or gone to another app.
 
-**If the page stays still**, Deskling suggests checking the end of the list or moving the pointer over it. For a field, check the text before typing again. A scroll also counts in a small list, such as a menu with many items, while the page around it stays still. The mouse pointer in the picture doesn’t count as something that stayed. If the scroll went further than the list is high, Deskling can’t tell. It also can’t tell if comparing takes longer than about a quarter of a second, because Stop has to wait meanwhile. On a web page, pictures and ads can load or change during the scroll. It counts if the rest clearly moved together, including something around the pointer. A page that scrolls beside a video doesn’t count as a scroll of the video. After a scroll of a whole page, there’s nothing left to compare. If much changed around the pointer, the AI can look at the new picture and go on, and its answer stays. Deskling pauses if that happens more than six times in a row, or as soon as the AI scrolls the same way again where nothing changed. A single typed character is enough to count as text, also in a large box. A blinking cursor isn’t, and neither is a line or ring that appears around the box. If an editor names only the spot at its cursor, Deskling looks for the text in its whole window. A moving picture is evidence of movement, not proof that a task succeeded. A direct local scroll reports “Scroll sent” without capturing your screen.
+**If the page stays still**, Jarvis suggests checking the end of the list or moving the pointer over it. For a field, check the text before typing again. A scroll also counts in a small list, such as a menu with many items, while the page around it stays still. The mouse pointer in the picture doesn’t count as something that stayed. If the scroll went further than the list is high, Jarvis can’t tell. It also can’t tell if comparing takes longer than about a quarter of a second, because Stop has to wait meanwhile. On a web page, pictures and ads can load or change during the scroll. It counts if the rest clearly moved together, including something around the pointer. A page that scrolls beside a video doesn’t count as a scroll of the video. After a scroll of a whole page, there’s nothing left to compare. If much changed around the pointer, the AI can look at the new picture and go on, and its answer stays. Jarvis pauses if that happens more than six times in a row, or as soon as the AI scrolls the same way again where nothing changed. A single typed character is enough to count as text, also in a large box. A blinking cursor isn’t, and neither is a line or ring that appears around the box. If an editor names only the spot at its cursor, Jarvis looks for the text in its whole window. A moving picture is evidence of movement, not proof that a task succeeded. A direct local scroll reports “Scroll sent” without capturing your screen.
 
-**After its own clicks, keys and opening an app**, it gives the screen up to about a second, or two for an app, to finish drawing. On Windows, pictures of the screen arrive about a tenth of a second late, so it waits a little longer there before it decides that nothing happened. For the same reason, it waits a moment after it hides its own bar, or it would take the bar for a change on the screen. macOS can even keep the bar in its pictures until something else is drawn, so on a Mac Deskling shows an empty, see-through window for a moment. A busy computer can need longer than that. So if the place where the bar was looks different, Deskling looks up to three more times, a tenth of a second apart, before it holds the step back. Everything else is checked again each time. If more steps follow an app that hasn’t shown its window yet, it waits up to about five seconds for it, and skips those steps if it doesn’t come. What it sees then is what the next step is compared with.
+**After its own clicks, keys and opening an app**, it gives the screen up to about a second, or two for an app, to finish drawing. On Windows, pictures of the screen arrive about a tenth of a second late, so it waits a little longer there before it decides that nothing happened. For the same reason, it waits a moment after it hides its own bar, or it would take the bar for a change on the screen. macOS can even keep the bar in its pictures until something else is drawn, so on a Mac Jarvis shows an empty, see-through window for a moment. A busy computer can need longer than that. So if the place where the bar was looks different, Jarvis looks up to three more times, a tenth of a second apart, before it holds the step back. Everything else is checked again each time. If more steps follow an app that hasn’t shown its window yet, it waits up to about five seconds for it, and skips those steps if it doesn’t come. What it sees then is what the next step is compared with.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **ACT-1** | A click or key press is sent at most once. Deskling never repeats one by itself, even if it can’t tell whether it worked. |
-| **ACT-2** | The target is checked again right before the click, and before Deskling’s own pointer gets there. If it moved or changed, Deskling doesn’t click. A button or link that its page put there anew counts as the same if its window, place, name, kind, state and look are the same and nobody chose or allowed exactly the old one. ACT-19 says what counts where nothing ever stands still. |
-| **ACT-3** | Typing and keys only go to the window they were meant for, and to the box in it that had the keyboard. If another window is in front, or none for longer than a moment, or another box has the keyboard, or the words in the box were changed by someone else, Deskling stops. It can check this on a Mac, on Windows and on X11. On Wayland, the whole screen has to look the same. If an app doesn’t say which box has the keyboard, the check gets stricter, never weaker. If you click something or press a key right after Deskling’s own click or keys, or click while it types, the rest of the text doesn’t follow you there. On Linux, Deskling can’t count your clicks, so the whole window has to look the same. X11 can say that nobody has touched the mouse or keyboard since. Then the box counts, or in a window that never stands still, the place that Deskling itself just clicked. |
-| **ACT-4** | If nothing visibly changed, Deskling says that it isn’t sure. It never claims that something worked just because it clicked. After a final click, a window that appears on the next look counts as a result. A blinking caret alone doesn’t. |
-| **ACT-5** | If you’re holding a mouse button, Deskling waits up to 5 seconds for you to let go, and then pauses. If a drag begins while it borrows your mouse, it gives it back without clicking. Ordinary mouse movement doesn’t interrupt a request. Linux doesn’t say whether a button is down, so there Deskling waits up to 5 seconds for the shared pointer to rest, and then pauses. |
-| **ACT-6** | If Deskling uses the clipboard to type, it restores what you had there unless you copied something else. If it can’t confirm the clipboard still holds its own text in time, it skips the paste and leaves any newer copy alone. |
-| **ACT-7** | A change to the display layout stops work. A focus change cannot redirect pending input. If Deskling’s own step opens a window on another display in automatic mode, it skips the remaining actions and looks again. The Dock or taskbar making room doesn’t count as a layout change. A Mac can also signal a brightness change without naming a display setting. Deskling continues only if the same displays, main screen, positions, sizes, rotation and scale are confirmed. |
-| **ACT-8** | Windows drops input for an app that may do more than Deskling, such as one running as administrator. While that app is in front, this goes for every other window too. Windows still reports the input as sent, so Deskling looks at the app’s rights before every click, scroll and key. If it may do more, Deskling sends nothing and asks you to do the step yourself. If Windows accepts only part of a step, Deskling stops as well and asks you to check what happened. It can’t tell why then. |
+| **ACT-1** | A click or key press is sent at most once. Jarvis never repeats one by itself, even if it can’t tell whether it worked. |
+| **ACT-2** | The target is checked again right before the click, and before Jarvis’s own pointer gets there. If it moved or changed, Jarvis doesn’t click. A button or link that its page put there anew counts as the same if its window, place, name, kind, state and look are the same and nobody chose or allowed exactly the old one. ACT-19 says what counts where nothing ever stands still. |
+| **ACT-3** | Typing and keys only go to the window they were meant for, and to the box in it that had the keyboard. If another window is in front, or none for longer than a moment, or another box has the keyboard, or the words in the box were changed by someone else, Jarvis stops. It can check this on a Mac, on Windows and on X11. On Wayland, the whole screen has to look the same. If an app doesn’t say which box has the keyboard, the check gets stricter, never weaker. If you click something or press a key right after Jarvis’s own click or keys, or click while it types, the rest of the text doesn’t follow you there. On Linux, Jarvis can’t count your clicks, so the whole window has to look the same. X11 can say that nobody has touched the mouse or keyboard since. Then the box counts, or in a window that never stands still, the place that Jarvis itself just clicked. |
+| **ACT-4** | If nothing visibly changed, Jarvis says that it isn’t sure. It never claims that something worked just because it clicked. After a final click, a window that appears on the next look counts as a result. A blinking caret alone doesn’t. |
+| **ACT-5** | If you’re holding a mouse button, Jarvis waits up to 5 seconds for you to let go, and then pauses. If a drag begins while it borrows your mouse, it gives it back without clicking. Ordinary mouse movement doesn’t interrupt a request. Linux doesn’t say whether a button is down, so there Jarvis waits up to 5 seconds for the shared pointer to rest, and then pauses. |
+| **ACT-6** | If Jarvis uses the clipboard to type, it restores what you had there unless you copied something else. If it can’t confirm the clipboard still holds its own text in time, it skips the paste and leaves any newer copy alone. |
+| **ACT-7** | A change to the display layout stops work. A focus change cannot redirect pending input. If Jarvis’s own step opens a window on another display in automatic mode, it skips the remaining actions and looks again. The Dock or taskbar making room doesn’t count as a layout change. A Mac can also signal a brightness change without naming a display setting. Jarvis continues only if the same displays, main screen, positions, sizes, rotation and scale are confirmed. |
+| **ACT-8** | Windows drops input for an app that may do more than Jarvis, such as one running as administrator. While that app is in front, this goes for every other window too. Windows still reports the input as sent, so Jarvis looks at the app’s rights before every click, scroll and key. If it may do more, Jarvis sends nothing and asks you to do the step yourself. If Windows accepts only part of a step, Jarvis stops as well and asks you to check what happened. It can’t tell why then. |
 | **ACT-9** | While you type elsewhere, a voice task on Mac or Windows can still read, point and press a visible button directly. It rechecks the window and button before pressing. If it needs to borrow your pointer or use the keyboard, it pauses. |
-| **ACT-10** | If a shortcut fails, Deskling tries to release every key it pressed, in reverse order. One failed release can’t skip the rest. A shortcut goes by the letter on the key, whichever keyboard is in use. It never presses another letter from A to Z instead. |
-| **ACT-11** | When the app reports a clear state before a single click, the same checkbox or switch must toggle, tab or radio button must be selected, or submenu must open or close. If Deskling can’t confirm that, it skips the remaining steps. After clicking an unselected tab as the last step, Deskling waits briefly for the document to appear before showing the AI the new view. |
-| **ACT-12** | When Deskling knows which Mac or Windows app a launch will bring forward, it waits for that app and checks again before the next input. A different app coming forward can’t release the input. |
-| **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view, so a batch with one runs only up to it (RUN-2). Reject any other invalid batch as a whole before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. If Google’s answer got lost and Deskling asked again, that’s the picture it asked with. |
+| **ACT-10** | If a shortcut fails, Jarvis tries to release every key it pressed, in reverse order. One failed release can’t skip the rest. A shortcut goes by the letter on the key, whichever keyboard is in use. It never presses another letter from A to Z instead. |
+| **ACT-11** | When the app reports a clear state before a single click, the same checkbox or switch must toggle, tab or radio button must be selected, or submenu must open or close. If Jarvis can’t confirm that, it skips the remaining steps. After clicking an unselected tab as the last step, Jarvis waits briefly for the document to appear before showing the AI the new view. |
+| **ACT-12** | When Jarvis knows which Mac or Windows app a launch will bring forward, it waits for that app and checks again before the next input. A different app coming forward can’t release the input. |
+| **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view, so a batch with one runs only up to it (RUN-2). Reject any other invalid batch as a whole before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. If Google’s answer got lost and Jarvis asked again, that’s the picture it asked with. |
 | **ACT-14** | With **Share button names** on, a full view can include up to 48 one-use references. A click by reference must be the only step, with no coordinates. Recheck the original control after approval and just before input. A missing, ambiguous, changed or unsupported target stops the action. Never retry it as a click at a point. On a Mac and on X11, the list already says which buttons only react to the mouse. The pointer clicks those like a link, with the same last check. |
 | **ACT-15** | After an AI scroll, look for movement in the requested direction near the pointer. Something around the pointer must take part in it. On Linux, check for Stop and a change of window before and after each result capture. Where the mouse goes after the scroll doesn’t matter. After typing, check the field when its location is known. An unrelated change elsewhere cannot confirm either action. Check late results without sending the input again. |
-| **ACT-16** | Repeated or alternating ineffective actions pause the request. A scroll that changed much around the pointer, but that Deskling can’t measure, isn’t confirmed. The AI may still scroll on, up to six times in a row, or finish with its answer. A workflow and a lesson stop there. Give a specific next step. An app can react late. If its result shows in a later picture, it counts. If the AI finishes and nothing shows for its last step yet, Deskling looks again for up to a second before it asks **Did that work?**. That sends no input and no picture. Where Deskling can count your own clicks and keys, a change after one of them doesn’t count, because it can be yours. That’s also so for text in the same box and a page that moved. A click counts too if the rest of its window changed and came to rest, so the AI can click “next month” three times. For the same click again, you can’t have clicked or pressed a key meanwhile (on X11, moved the mouse either), and the AI must have said that the click has no lasting effect (RUN-2). Where nothing tells what you did, as on Hyprland, the same click pauses. If a checkbox, switch, tab or menu didn’t confirm its state, a changed picture isn’t enough. When the AI finishes, Deskling asks the app once more. It counts if the app no longer shows that control as it was, such as a tick that came late or a finished task that left the list. A workflow and a lesson keep their stricter check. **Look again** can inspect the result of a model request but cannot replay input. A local workflow or number stays local. |
+| **ACT-16** | Repeated or alternating ineffective actions pause the request. A scroll that changed much around the pointer, but that Jarvis can’t measure, isn’t confirmed. The AI may still scroll on, up to six times in a row, or finish with its answer. A workflow and a lesson stop there. Give a specific next step. An app can react late. If its result shows in a later picture, it counts. If the AI finishes and nothing shows for its last step yet, Jarvis looks again for up to a second before it asks **Did that work?**. That sends no input and no picture. Where Jarvis can count your own clicks and keys, a change after one of them doesn’t count, because it can be yours. That’s also so for text in the same box and a page that moved. A click counts too if the rest of its window changed and came to rest, so the AI can click “next month” three times. For the same click again, you can’t have clicked or pressed a key meanwhile (on X11, moved the mouse either), and the AI must have said that the click has no lasting effect (RUN-2). Where nothing tells what you did, as on Hyprland, the same click pauses. If a checkbox, switch, tab or menu didn’t confirm its state, a changed picture isn’t enough. When the AI finishes, Jarvis asks the app once more. It counts if the app no longer shows that control as it was, such as a tick that came late or a finished task that left the list. A workflow and a lesson keep their stricter check. **Look again** can inspect the result of a model request but cannot replay input. A local workflow or number stays local. |
 | **ACT-17** | One window only checks the same window before and after capture and before input. Only native button presses, plain text, navigation keys, waits and marks are eligible. Keep live sharing, global shortcuts, pointer fallback, recording and copying out of this mode. |
-| **ACT-18** | A step that wasn’t sent because its picture changed can be decided again by the AI, never sent again by Deskling itself. That needs a calm screen or one that never is, a new picture and the same checks, at most twice in a row. For text or a key, a click or another key that works in between doesn’t start the count again. A different window or box, your own click or key before typing, a step you allowed, a named reference, a workflow, **One window only** and Stop still end it, also while Deskling waits for calm. A key you press right after Deskling’s own click into a box doesn’t. The AI looks again and can choose that click once more, which counts as one of the two. This isn’t possible for a button that the app names. If nobody knows which window has the keyboard, or after a click that wasn’t sent, no text goes out before a new click or app launch, and no key such as Enter. Keys that only move around still work. If the AI ends without a word after that, or after Deskling held text back because you clicked something else, Deskling doesn’t call it done. |
-| **ACT-19** | Where nothing ever stands still, the button or box itself must look the same, or what’s right at the pointer if the app names neither. The place has to be watched first, and a change that comes to rest is an ordinary change. Something can pass right over it, such as snow, so Deskling compares it up to four times. If a mistake would cost something, everything around it that stands still must look the same too. A button that moves by itself, such as one that glows, needs the app to confirm the same button in the same place, and only an ordinary single click may follow. A text box that does needs the same box, and no click or key from you. If Deskling can compare only a whole window or screen, nothing changes, and it pauses. On X11, text can still follow Deskling’s own click into the same window. The spot of that click must look the same, and nobody may have touched the mouse or keyboard since. |
+| **ACT-18** | A step that wasn’t sent because its picture changed can be decided again by the AI, never sent again by Jarvis itself. That needs a calm screen or one that never is, a new picture and the same checks, at most twice in a row. For text or a key, a click or another key that works in between doesn’t start the count again. A different window or box, your own click or key before typing, a step you allowed, a named reference, a workflow, **One window only** and Stop still end it, also while Jarvis waits for calm. A key you press right after Jarvis’s own click into a box doesn’t. The AI looks again and can choose that click once more, which counts as one of the two. This isn’t possible for a button that the app names. If nobody knows which window has the keyboard, or after a click that wasn’t sent, no text goes out before a new click or app launch, and no key such as Enter. Keys that only move around still work. If the AI ends without a word after that, or after Jarvis held text back because you clicked something else, Jarvis doesn’t call it done. |
+| **ACT-19** | Where nothing ever stands still, the button or box itself must look the same, or what’s right at the pointer if the app names neither. The place has to be watched first, and a change that comes to rest is an ordinary change. Something can pass right over it, such as snow, so Jarvis compares it up to four times. If a mistake would cost something, everything around it that stands still must look the same too. A button that moves by itself, such as one that glows, needs the app to confirm the same button in the same place, and only an ordinary single click may follow. A text box that does needs the same box, and no click or key from you. If Jarvis can compare only a whole window or screen, nothing changes, and it pauses. On X11, text can still follow Jarvis’s own click into the same window. The spot of that click must look the same, and nobody may have touched the mouse or keyboard since. |
 | **ACT-20** | On a Mac, a click in an ordinary window that isn’t in use brings that window forward first and then clicks once. Something that comes up over it, a different window at that place, or Stop prevents the click. A menu, a palette and the Dock are clicked as they are. |
 
 **Code and tests.** [guard.js](app/controls/guard.js) holds the checks around every step, and [pointer.js](app/pointer.js) borrows the mouse. [native.js](app/native.js) sends the input on a Mac and on Windows, with [mac-keys.js](app/mac-keys.js) to find the keys of a Mac, [linux.js](app/linux.js) and [gnome.js](app/gnome.js) on Linux. [paste.js](app/paste.js) types through the clipboard, [front.js](app/controls/front.js) knows which app is in front, and [forward-mac.js](app/controls/forward-mac.js) brings a Mac window forward. Tests: [control guard](test/control-guard.test.js), [control references](test/control-references.test.js), [pointer](test/pointer.test.js), [input guard](test/input-guard.test.js), [paste](test/paste.test.js), [windows coming forward](test/mac-forward.test.js), [keyboard approval](test/keyboard-approval.test.js), [target check](test/target-check.test.js), [apps with more rights](test/windows-rights.test.js).
 
 ## Asking first
 
-This is how Deskling earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
+This is how Jarvis earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
 
 | What it’s about to do | Does it ask? | Can you say “Allow”? |
 | --- | --- | --- |
@@ -597,7 +597,7 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Deskling looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Deskling can’t tell which part of it has the keys. The AI also has to say what each step causes. If Deskling can’t tell, it asks. A cookie notice isn’t accepting terms, so a button that names cookies doesn’t ask. A plain “Accept” does. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
+**How it decides.** Jarvis looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Jarvis can’t tell which part of it has the keys. The AI also has to say what each step causes. If Jarvis can’t tell, it asks. A cookie notice isn’t accepting terms, so a button that names cookies doesn’t ask. A plain “Accept” does. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -605,7 +605,7 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | --- | --- |
 | **Only when it matters** | The table above. This is what everyone starts with |
 | **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
-| **Never** | Asks only about payments, terms, sign-ins, passwords and closing things. Deskling explains the risk first |
+| **Never** | Asks only about payments, terms, sign-ins, passwords and closing things. Jarvis explains the risk first |
 
 ### Rules
 
@@ -617,16 +617,16 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | **ASK-4** | The question names the button or key and the app, and shows the exact words with hidden characters made visible. Key names such as “Page Up” and “Page Down” keep both words, including after a modifier, and the Windows key is called “Super” on Linux. The question never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. When Automatic reads the same answer in two languages, both readings must allow. A refusal in either reading declines the action. An unclear answer without a refusal leaves the question open. |
 | **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Closing the question discards late answers. |
-| **ASK-6** | Paying, deleting, running a command and a shortcut Deskling doesn’t know need a click or the keys. A video playing on your computer could say “Allow” too. If Deskling can’t read a button, the question shows a picture of it, and you can answer by voice. |
+| **ASK-6** | Paying, deleting, running a command and a shortcut Jarvis doesn’t know need a click or the keys. A video playing on your computer could say “Allow” too. If Jarvis can’t read a button, the question shows a picture of it, and you can answer by voice. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work, also with “please” or said more than once, and so does “stop” in another language. |
-| **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Deskling has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. |
+| **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Jarvis has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. |
 | **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. The keys that allow an action turn its pages, so this works without a mouse. Holding them down never allows anything. |
-| **ASK-10** | After “Allow”, Deskling checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Deskling forward, so it first gives the keyboard back to the app you were in. |
+| **ASK-10** | After “Allow”, Jarvis checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Jarvis forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
 | **ASK-13** | A button that says Accept, Agree or the like in any of the 16 languages always asks, unless it names cookies. So does Return or Space on such a button. |
 | **ASK-14** | Paying, accepting, signing in, typing into a password box and closing, quitting or restarting ask at every level, even **Never**. The question never shows the text for a password box, only its length. |
-| **ASK-15** | A command that wipes files or a disk, becomes administrator, runs what the internet sends, turns off protection, shuts down or sends a private key is never typed, pasted or confirmed in a terminal, the Run box or an app Deskling can’t name. No answer can allow it. In any other app, such text asks and needs a click. |
+| **ASK-15** | A command that wipes files or a disk, becomes administrator, runs what the internet sends, turns off protection, shuts down or sends a private key is never typed, pasted or confirmed in a terminal, the Run box or an app Jarvis can’t name. No answer can allow it. In any other app, such text asks and needs a click. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 
@@ -646,13 +646,13 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 
 ## Stopping and taking over
 
-You never have to fight Deskling for your computer.
+You never have to fight Jarvis for your computer.
 
-| You do this | Deskling does this |
+| You do this | Jarvis does this |
 | --- | --- |
 | Press **Stop**, or <kbd>Esc</kbd> | Stops everything: the task, the microphone and sharing |
 | Press <kbd>Esc</kbd> again within a second | Hides the bar |
-| Type in another app | Voice can keep working on Mac and Windows when Deskling can tell the windows apart. A conflicting step pauses |
+| Type in another app | Voice can keep working on Mac and Windows when Jarvis can tell the windows apart. A conflicting step pauses |
 | Open the bar while it works | Pauses. **Carry on** or <kbd>Enter</kbd> continues |
 | Click the bar while it only listens, or while you speak | Nothing. It gives the keyboard back when you speak or when your request starts, unless you typed in it |
 | Move your mouse | Nothing. On Linux it waits for the mouse to rest before a click or a scroll, and pauses if you move it during one |
@@ -666,22 +666,22 @@ You never have to fight Deskling for your computer.
 | **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
-| **STOP-4** | Stop can’t undo a click that already reached an app, and Deskling doesn’t pretend that it can. |
+| **STOP-4** | Stop can’t undo a click that already reached an app, and Jarvis doesn’t pretend that it can. |
 | **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. A live conversation keeps none of your words, so the bar listens again there. It never repeats something you typed earlier. |
-| **STOP-6** | On Windows, every key with a character counts as typing, also one that only some keyboards have, such as the key beside the left Shift on a German keyboard. A key that doesn’t type anything and is already stuck down when you send a request or start listening doesn’t count as typing. That covers input method keys such as Hangul or Kanji, Caps Lock, F13 to F24, and media and volume keys. Pressing it again counts as keyboard use. Another key that stays down, such as Ctrl, still pauses, because it would change what Deskling types. The pause says so. |
+| **STOP-6** | On Windows, every key with a character counts as typing, also one that only some keyboards have, such as the key beside the left Shift on a German keyboard. A key that doesn’t type anything and is already stuck down when you send a request or start listening doesn’t count as typing. That covers input method keys such as Hangul or Kanji, Caps Lock, F13 to F24, and media and volume keys. Pressing it again counts as keyboard use. Another key that stays down, such as Ctrl, still pauses, because it would change what Jarvis types. The pause says so. |
 | **STOP-7** | Opening the bar during work pauses it. A pending local search can’t go on to ask the AI, and a delayed app launch is cancelled. The next spoken request can give the keyboard back unless you typed in the bar. |
 
-When the AI itself presses Escape, such as to close a search bar, that key goes to the app and never stops Deskling. For about 0.15 seconds, your own <kbd>Esc</kbd> goes there too. **Stop** always works.
+When the AI itself presses Escape, such as to close a search bar, that key goes to the app and never stops Jarvis. For about 0.15 seconds, your own <kbd>Esc</kbd> goes there too. **Stop** always works.
 
-On Linux, people can choose how much mouse movement counts, under **Settings → More**. Deskling can’t always tell there that you’ve started typing, so use Stop or click the bar. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
+On Linux, people can choose how much mouse movement counts, under **Settings → More**. Jarvis can’t always tell there that you’ve started typing, so use Stop or click the bar. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
 
-On Windows, a remote desktop that fills the screen sends every key to the other computer, also <kbd>Esc</kbd> and Deskling’s shortcut. Windows tells Deskling nothing about those keys. The bar stays on top, and a click on it pauses. [The guide](docs/commands.md#your-mouse-and-opensky) names the setting that keeps the keys on this computer.
+On Windows, a remote desktop that fills the screen sends every key to the other computer, also <kbd>Esc</kbd> and Jarvis’s shortcut. Windows tells Jarvis nothing about those keys. The bar stays on top, and a click on it pauses. [The guide](docs/commands.md#your-mouse-and-opensky) names the setting that keeps the keys on this computer.
 
 **Code and tests.** `stop`, `cancel` and `finish` in [main.js](app/main.js), and [input-guard.js](app/input-guard.js) to notice that you’ve taken over. Tests: [input guard](test/input-guard.test.js), [Windows handover](test/windows-handover.test.js), [window lifecycle](test/window-lifecycle.test.js), and the [smoke test](scripts/smoke.js) in a real window.
 
 ## Pointing things out
 
-Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?” or say “Point to the Search button”, and Deskling marks it on your screen. You do the clicking.
+Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?” or say “Point to the Search button”, and Jarvis marks it on your screen. You do the clicking.
 
 | Mark | For |
 | --- | --- |
@@ -689,7 +689,7 @@ Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?�
 | Box | An area, such as a few rows |
 | Underline | A word or a number |
 
-If you name a button exactly, Deskling looks for it on your computer first. It can look beyond the short list it uses for numbers. If the search can’t finish or there isn’t exactly one match, your AI can help locate it. If you ask for something else too, as in “point to the Save button and click it”, your AI gets the whole request.
+If you name a button exactly, Jarvis looks for it on your computer first. It can look beyond the short list it uses for numbers. If the search can’t finish or there isn’t exactly one match, your AI can help locate it. If you ask for something else too, as in “point to the Save button and click it”, your AI gets the whole request.
 
 ### Rules
 
@@ -704,7 +704,7 @@ If you name a button exactly, Deskling looks for it on your computer first. It c
 
 ## Numbers
 
-A way to click by voice without describing anything. Say “Show numbers” and the visible buttons Deskling recognizes in the target window get numbers. Say “Click 7”, check the picture and allow it. It doesn’t need an AI.
+A way to click by voice without describing anything. Say “Show numbers” and the visible buttons Jarvis recognizes in the target window get numbers. Say “Click 7”, check the picture and allow it. It doesn’t need an AI.
 
 ### Rules
 
@@ -727,11 +727,11 @@ save workflow find-text ["find on page","type {{query}}"]
 run workflow find-text with ferry tickets
 ```
 
-Besides the built-in commands, a workflow can `wait`, `wait for` a button to appear, `expect` that it’s there, and `click` it by name. Control names can have up to 96 characters. Deskling checks fixed names when you save and values you fill in when you run the workflow.
+Besides the built-in commands, a workflow can `wait`, `wait for` a button to appear, `expect` that it’s there, and `click` it by name. Control names can have up to 96 characters. Jarvis checks fixed names when you save and values you fill in when you run the workflow.
 
 Each run starts at the first step. If you’ve already advanced a page by hand, a check such as `expect Current page 1` can prevent a second click on **Next**. Choose a control unique to that page or check which tab is selected.
 
-To start from a task, type `learn workflow find-text`, then ask Deskling to do the steps. The bar counts up to eight. Type `review workflow` to see and edit the proposed command. Enter saves the draft. **Stop**, Escape or `cancel workflow` discards it. If a step fails, can’t be verified or can’t be included, Deskling discards the whole draft. Learning ends after five idle minutes before review.
+To start from a task, type `learn workflow find-text`, then ask Jarvis to do the steps. The bar counts up to eight. Type `review workflow` to see and edit the proposed command. Enter saves the draft. **Stop**, Escape or `cancel workflow` discards it. If a step fails, can’t be verified or can’t be included, Jarvis discards the whole draft. Learning ends after five idle minutes before review.
 
 When all the page tabs stay visible, save `["expect selected Page 1","click Next","wait for selected Page 2"]`. Running this again from Page 2 stops before the click. Use `checked` or `unchecked` for a checkbox or switch, `selected` or `unselected` for a tab or radio button, and `expanded` or `collapsed` for a submenu. A missing state never means “off”. `expect named Selected photos` looks for the literal label.
 
@@ -761,8 +761,8 @@ When all the page tabs stay visible, save `["expect selected Page 1","click Next
 | --- | --- |
 | **REC-1** | A recording lasts 1 to 15 seconds and never has sound. |
 | **REC-2** | The bar shows red while it records. Red is kept for recording and deleting, so it always means something. |
-| **REC-3** | If an AI wants to record, Deskling asks you first, unless you chose **Never**. If you asked for it yourself with the built-in command, it starts. |
-| **REC-4** | Both stay on your computer. Deskling doesn’t upload them. |
+| **REC-3** | If an AI wants to record, Jarvis asks you first, unless you chose **Never**. If you asked for it yourself with the built-in command, it starts. |
+| **REC-4** | Both stay on your computer. Jarvis doesn’t upload them. |
 
 **Code and tests.** `copy_region` and `record` in [main.js](app/main.js), and the recorder in [bar.js](app/bar.js). Tests: [share](test/share.test.js), [smoke test](scripts/smoke.js).
 
@@ -799,14 +799,14 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
 | **Voice** | On or off, the language, who hears you, listening when the bar opens | On, automatic, on your computer, listening. On Linux, the AI hears you if it can |
-| **Ask before** | [When Deskling asks](#asking-first) | Only when it matters |
+| **Ask before** | [When Jarvis asks](#asking-first) | Only when it matters |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
-| **Shortcut** | The keys that open Deskling | Ctrl + Space |
-| **Show Deskling in** | Menu bar or tray, Dock or taskbar, or both | Both |
+| **Shortcut** | The keys that open Jarvis | Ctrl + Space |
+| **Show Jarvis in** | Menu bar or tray, Dock or taskbar, or both | Both |
 | **Open at login** | Whether it starts with your computer | Off |
 | **More → What you can say** | Nothing. It’s a list to try | |
 | **More → Instructions** | Up to 3,000 characters that go with every request | Empty |
-| **More → Screen to share until you quit** | Which display Deskling sees, marks and records on Mac, Windows or X11 with multiple displays | The screen I’m using |
+| **More → Screen to share until you quit** | Which display Jarvis sees, marks and records on Mac, Windows or X11 with multiple displays | The screen I’m using |
 | **More → One window only** | Limit typed requests to one window on Mac, Windows or X11. Open the bar with the shortcut from that window and type `use this window` | Off |
 | **What it does** | Does what you ask, practises, or only guides. See [Practice and guide](#practice-and-guide) | Does what you ask |
 | **What it does → How fast it works** | Careful, Normal or Fast. It changes the show and the waits, never a safety check | Normal |
@@ -830,51 +830,51 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 
 ## Menus, shortcut and login
 
-Deskling lives where you’d look for it: in the menu bar and the Dock on a Mac, or in the tray and the taskbar on Windows. The menu says what’s going on and has the few things people open it for. If something needs you, that comes first.
+Jarvis lives where you’d look for it: in the menu bar and the Dock on a Mac, or in the tray and the taskbar on Windows. The menu says what’s going on and has the few things people open it for. If something needs you, that comes first.
 
-The shortcut is Ctrl + Space. If that isn’t free, Deskling tries Alt + Space and then Ctrl + Alt + Space. On GNOME with Wayland, Hyprland, niri and Sway, people set the shortcut [in their desktop](docs/linux.md).
+The shortcut is Ctrl + Space. If that isn’t free, Jarvis tries Alt + Space and then Ctrl + Alt + Space. On GNOME with Wayland, Hyprland, niri and Sway, people set the shortcut [in their desktop](docs/linux.md).
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **HOME-1** | The menu only shows what works right now. While Deskling is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
+| **HOME-1** | The menu only shows what works right now. While Jarvis is busy, **Stop** is at the top. If the menu window closes or its contents crash, the next click recreates it with the current choices. A late error from the old menu can’t open another one. |
 | **HOME-2** | If something is off, the way to fix it comes first. |
-| **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. Deskling warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Deskling asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
-| **HOME-4** | Opening at login is your choice. Deskling then waits quietly: no bar, no microphone, no sharing. |
-| **HOME-5** | **Quit Deskling** really quits, including its speech and AI programs. |
-| **HOME-6** | There’s only ever one Deskling running. Opening it again brings back the bar. |
-| **HOME-7** | On Mac, **Dock** and **Both** show the full Deskling app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
+| **HOME-3** | Back, Escape, Cancel, Close and a failed save keep the previous shortcut working. If another app takes those keys while you’re recording, Settings shows **Not set**. Jarvis warns you about keys already in use. A shortcut uses the letter or digit on the key, on any keyboard. On a Mac whose keyboard needs Shift for digits, such as a French one, Jarvis asks for another key instead of one that would never arrive. Shift as the only modifier works with F1 through F24, so typing a capital letter won’t open the bar. |
+| **HOME-4** | Opening at login is your choice. Jarvis then waits quietly: no bar, no microphone, no sharing. |
+| **HOME-5** | **Quit Jarvis** really quits, including its speech and AI programs. |
+| **HOME-6** | There’s only ever one Jarvis running. Opening it again brings back the bar. |
+| **HOME-7** | On Mac, **Dock** and **Both** show the full Jarvis app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
 
 **Code and tests.** [presence.js](app/presence.js) and [menu.js](app/menu.js) for the menus, [hotkey.js](app/hotkey.js) for the shortcut, [login.js](app/login.js) for opening at login. Tests: [presence](test/presence.test.js), [setup](test/setup.test.js), [login](test/login.test.js).
 
 ## When something is off
 
-Things go wrong: the internet drops, a key expires, a plan runs out. Deskling says what happened, what still works and what to do next, in normal words.
+Things go wrong: the internet drops, a key expires, a plan runs out. Jarvis says what happened, what still works and what to do next, in normal words.
 
-| What happened | What Deskling offers |
+| What happened | What Jarvis offers |
 | --- | --- |
 | The microphone is off | Turn it on. Typing still works |
 | The selected ChatGPT model can’t hear speech | Open Voice settings to choose another model or turn on local transcription, or type instead |
 | There’s no internet | Try again. Built-in commands still work |
-| The connection to ChatGPT breaks during an answer | Nothing to do. Deskling says that it’s connecting again and carries on without repeating a click. After about half a minute without a connection, it says that it can’t reach ChatGPT |
+| The connection to ChatGPT breaks during an answer | Nothing to do. Jarvis says that it’s connecting again and carries on without repeating a click. After about half a minute without a connection, it says that it can’t reach ChatGPT |
 | The company or your own server didn’t accept your key | Paste a new one. For your server, that’s next to its address |
 | You reached your plan’s limit or a budget you set for your key, or your ChatGPT workspace is out of credits, also if the service only says so in the middle of a reply | Use another AI |
 | Vercel wants a payment card before it answers | Add one there, then try again |
 | ChatGPT signed you out | Sign in |
 | ChatGPT refuses a request, for example because of your location | Try again, or use another AI |
 | Your own Codex settings have something Codex can’t read | Correct the file it names, or use another AI |
-| Your Codex is too old for the ChatGPT model | Let Deskling add its own copy |
+| Your Codex is too old for the ChatGPT model | Let Jarvis add its own copy |
 | The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
 | Your server doesn’t answer, or answers with an error of its own | Try again, or use another AI |
-| Voice stopped or couldn’t start | Try again, or type. If the speech program inside Deskling stopped answering, Deskling has replaced it by then. The same goes for the private AI |
+| Voice stopped or couldn’t start | Try again, or type. If the speech program inside Jarvis stopped answering, Jarvis has replaced it by then. The same goes for the private AI |
 | Speech took too long because memory is full, on Windows | Close some apps or browser tabs, then try again |
 | The speech server you run yourself drops the connection before it answers | Restart it, then try again |
 | The model on your computer stopped | Try again, or use another AI |
-| The AI sent something Deskling can’t use | Try again, or use another AI |
-| Your own server gives two steps the same ID | Check the server, or use another AI. Deskling stops so that nothing happens twice |
-| A step isn’t possible, such as opening an app Deskling doesn’t know | Say it another way, or use another AI |
-| Deskling couldn’t see your screen | Try again. It isn’t shown as a problem with your AI or the internet |
+| The AI sent something Jarvis can’t use | Try again, or use another AI |
+| Your own server gives two steps the same ID | Check the server, or use another AI. Jarvis stops so that nothing happens twice |
+| A step isn’t possible, such as opening an app Jarvis doesn’t know | Say it another way, or use another AI |
+| Jarvis couldn’t see your screen | Try again. It isn’t shown as a problem with your AI or the internet |
 | A click changed nothing | Look again |
 | Windows blocked part or all of a step | Check the result and finish the step before you choose **Carry on** |
 
@@ -882,16 +882,16 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Deskling sa
 
 | Rule | What must stay true |
 | --- | --- |
-| **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Deskling asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. |
-| **FIX-2** | No error codes. Name the company or the thing, then the way out. If the local model can’t start, the steps help you with that model. A failed download has its own recovery steps. If a reply contains an error instead of an answer, Deskling keeps the service’s raw reply private. The same goes for the web addresses and request numbers that Codex adds when ChatGPT refuses a request. If the AI sends steps that Deskling can’t run, people don’t get the technical reason either. |
+| **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Jarvis asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. |
+| **FIX-2** | No error codes. Name the company or the thing, then the way out. If the local model can’t start, the steps help you with that model. A failed download has its own recovery steps. If a reply contains an error instead of an answer, Jarvis keeps the service’s raw reply private. The same goes for the web addresses and request numbers that Codex adds when ChatGPT refuses a request. If the AI sends steps that Jarvis can’t run, people don’t get the technical reason either. |
 | **FIX-3** | Messages and logs never contain a key. |
-| **FIX-4** | Deskling offers another AI. It never switches for you. When Google explicitly declines Gemini because of your location, setup, live voice and every other request explain why. You can choose another AI. |
+| **FIX-4** | Jarvis offers another AI. It never switches for you. When Google explicitly declines Gemini because of your location, setup, live voice and every other request explain why. You can choose another AI. |
 
 **Code and tests.** [trouble.js](app/trouble.js) has every message and its buttons. Tests: [setup](test/setup.test.js), [i18n](test/i18n.test.js).
 
 ## Updates
 
-Deskling can tell you that a new version exists. It never downloads or installs one, and until you turn the daily check on or press **Check now**, it doesn’t ask.
+Jarvis can tell you that a new version exists. It never downloads or installs one, and until you turn the daily check on or press **Check now**, it doesn’t ask.
 
 ### Rules
 
@@ -900,7 +900,7 @@ Deskling can tell you that a new version exists. It never downloads or installs 
 | **UPD-1** | The daily check is off until you turn it on. |
 | **UPD-2** | Nothing in the app can download, install or restart into another version. It only opens this project’s release page. |
 | **UPD-4** | The check contains nothing about you, your settings or what you do. GitHub sees your IP address, as any website does. |
-| **UPD-6** | If the daily check fails, Deskling doesn’t bother you. It tries again later. |
+| **UPD-6** | If the daily check fails, Jarvis doesn’t bother you. It tries again later. |
 | **UPD-7** | Leaving an update notice for Settings or another request dismisses it, and the next check can run. |
 
 **Code and tests.** [updates.js](app/updates.js). Tests: [updates](test/updates.test.js).
@@ -922,7 +922,7 @@ There are four different things here, and it helps to keep them apart.
 | --- | --- |
 | **LANG-1** | All app text can be translated, including tooltips, screen reader labels and permission messages. Nothing is written straight into a screen. The Gemini Live description names who receives your voice and screen in each language. |
 | **LANG-2** | There’s room for text that’s 40% longer than English, and for languages that read from right to left. |
-| **LANG-3** | If the speech program doesn’t know your language, Deskling says so instead of writing nonsense. |
+| **LANG-3** | If the speech program doesn’t know your language, Jarvis says so instead of writing nonsense. |
 
 **Code and tests.** [i18n.js](app/i18n.js) has the translations, and [languages.js](app/languages.js) the list of languages. Tests: [i18n](test/i18n.test.js), [languages](test/languages.test.js).
 
@@ -945,7 +945,7 @@ There are four different things here, and it helps to keep them apart.
 
 ### What stays on your computer
 
-Deskling keeps these in its own folder.
+Jarvis keeps these in its own folder.
 
 | File | What’s in it |
 | --- | --- |
@@ -959,11 +959,11 @@ Deskling keeps these in its own folder.
 
 | Rule | What must stay true |
 | --- | --- |
-| **DATA-1** | Deskling doesn’t collect anything about how you use it. |
-| **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Deskling opens don’t get them. |
+| **DATA-1** | Jarvis doesn’t collect anything about how you use it. |
+| **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Jarvis opens don’t get them. |
 | **DATA-3** | A new place that data goes to, a new permission or a new saved value is explained in SECURITY.md in the same change. |
 | **DATA-4** | The speech and AI programs inside the app only listen on your own computer, at a secret address. |
-| **DATA-5** | Deskling’s windows can’t open other pages, and have no more access than they need. |
+| **DATA-5** | Jarvis’s windows can’t open other pages, and have no more access than they need. |
 
 **Code and tests.** [providers.js](app/providers.js), [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js) and [review-preload.js](app/controls/review-preload.js). Tests: [preload](test/preload.test.js), [provider environment](test/provider-environment.test.js), [Codex environment](test/codex-environment.test.js).
 
@@ -977,9 +977,9 @@ Deskling keeps these in its own folder.
 | Sends clicks and keys with | macOS itself | Windows itself | `xdotool` on X11, `wlrctl` and `wtype` on Hyprland, the system’s portal on GNOME |
 | Reads button names with | Accessibility | UI Automation | AT-SPI, on X11 |
 
-On Windows, a small signed program inside Deskling reads and presses other apps’ buttons. It’s ready when the app is, so nothing has to be put together on the person’s computer first.
+On Windows, a small signed program inside Jarvis reads and presses other apps’ buttons. It’s ready when the app is, so nothing has to be put together on the person’s computer first.
 
-The published Windows download is x64, and Windows on ARM runs it too. Speech and the private AI would be several times slower that way, so the download carries both programs for ARM as well. If a processor can’t run them, Deskling uses the x64 ones. The x64 package also keeps its second speech program for older PCs.
+The published Windows download is x64, and Windows on ARM runs it too. Speech and the private AI would be several times slower that way, so the download carries both programs for ARM as well. If a processor can’t run them, Jarvis uses the x64 ones. The x64 package also keeps its second speech program for older PCs.
 
 The Windows ARM check builds a separate development package on Windows 11 ARM. It checks the processor type of the app, input library and both local servers before testing speech and a question about a sample picture. It does not publish an installer.
 
@@ -988,12 +988,12 @@ The Windows ARM check builds a separate development package on Windows 11 ARM. I
 | Desktop | What works |
 | --- | --- |
 | X11 | Everything that Linux has |
-| Hyprland and Omarchy | Deskling starts its windows on X11, while native Wayland tools handle input and capture. They’re as big as the display’s own scale says, also if `GDK_SCALE` says something else, without a frame or blur from Hyprland. One display. No numbers, and people set their own shortcuts |
-| GNOME with Wayland | Deskling starts its windows on X11 and uses the system portal for sharing. It reads the picture and the pointer’s place straight from PipeWire, which GNOME shares them with. The AppImage starts its replacement before exiting so the app can open after the first mount goes away. GNOME asks before sharing and shows an indicator. No numbers |
+| Hyprland and Omarchy | Jarvis starts its windows on X11, while native Wayland tools handle input and capture. They’re as big as the display’s own scale says, also if `GDK_SCALE` says something else, without a frame or blur from Hyprland. One display. No numbers, and people set their own shortcuts |
+| GNOME with Wayland | Jarvis starts its windows on X11 and uses the system portal for sharing. It reads the picture and the pointer’s place straight from PipeWire, which GNOME shares them with. The AppImage starts its replacement before exiting so the app can open after the first mount goes away. GNOME asks before sharing and shows an indicator. No numbers |
 | niri and Sway | An experiment with four commands: `scroll`, `screenshot`, `open` and `label` |
 | Others with Wayland, such as KDE Plasma and COSMIC | Not supported yet. A request that would pause there says so instead, because **Carry on** would only lead to the same pause again. If the login screen offers an X11 session, that works |
 
-On X11, GNOME’s newer apps, such as Files, Text Editor and Calculator, only say where things are inside their own window. Deskling asks X11 where that window is, so it looks in the right place. The older Text Editor in Ubuntu 22.04 can’t say what’s at a point, so its buttons have no names, and Deskling clicks what it sees in the picture.
+On X11, GNOME’s newer apps, such as Files, Text Editor and Calculator, only say where things are inside their own window. Jarvis asks X11 where that window is, so it looks in the right place. The older Text Editor in Ubuntu 22.04 can’t say what’s at a point, so its buttons have no names, and Jarvis clicks what it sees in the picture.
 
 [How to set up each Linux desktop](docs/linux.md)
 
@@ -1001,7 +1001,7 @@ On X11, GNOME’s newer apps, such as Files, Text Editor and Calculator, only sa
 
 ## How the app is put together
 
-Deskling is an [Electron](https://www.electronjs.org) app in plain JavaScript. There’s no framework and no build step for the code. One main process decides and acts. The windows only show things and report what you pressed.
+Jarvis is an [Electron](https://www.electronjs.org) app in plain JavaScript. There’s no framework and no build step for the code. One main process decides and acts. The windows only show things and report what you pressed.
 
 ```mermaid
 flowchart LR
@@ -1065,7 +1065,7 @@ flowchart LR
 | Check | What it does | When |
 | --- | --- | --- |
 | `npm run check` | Formatting and all automated tests, with pretend desktops and pretend AIs | Every code change |
-| `npm run smoke` | Opens real Deskling windows with simulated displays. Checks screen selection, delayed capture and Stop with [two screens](scripts/screen-fixture.js). Doesn’t contact an AI | Anything people see, or that touches the desktop |
+| `npm run smoke` | Opens real Jarvis windows with simulated displays. Checks screen selection, delayed capture and Stop with [two screens](scripts/screen-fixture.js). Doesn’t contact an AI | Anything people see, or that touches the desktop |
 | `npm run smoke:browser` | Waits for the local page to render. Checks isolation, named controls, missing previews, refusal, page changes, Stop and cleanup | Each desktop CI run |
 | `npm run bench:scroll` | Scroll made-up pages in a hidden window. Real scrolls must be noticed, and nothing else may count as one | Each desktop CI run |
 | [X11 screen check](scripts/x11-capture.js) | Open and release a stream twice and verify that both colored panels swap sides on a fresh 1920 × 1200 virtual display | Trusted builds on GitHub-hosted Linux |
@@ -1075,11 +1075,11 @@ flowchart LR
 | `npm run test:voice` | How well it hears spoken requests in a quiet and a noisy room, and what interrupts it. Needs the built speech server and a Mac’s voices | Changes to voice |
 | `npm run test:understanding` | How well a real AI carries out everyday tasks in stand-in apps. Uses your ChatGPT plan | Changes to what the AI is told, run by hand |
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
-| `npm run pack` | Builds the app on your computer, as **Deskling Dev** | Changes to packaging |
+| `npm run pack` | Builds the app on your computer, as **Jarvis Dev** | Changes to packaging |
 
 Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs. A build command that exits unsuccessfully or is killed must fail the build. The daily report test sends synthetic speech through Whisper and checks the resulting draft in a hidden editor. Linux builds the same pinned speech server for this test only. Linux downloads still require a separate local speech server for transcription.
 
-What automated tests can’t tell us is how Deskling feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
+What automated tests can’t tell us is how Jarvis feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
 
 For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and a separate job downloads what was published and checks it. On the official hosted desktops, the checks compare the downloaded app code and assets with the release source and verify startup. The release task test runs the hidden editor scenario with the downloaded speech server on Mac and Windows and a separate test server on Linux. Only the maintainer publishes releases. Every step
 

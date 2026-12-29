@@ -1,6 +1,6 @@
-# Working on Deskling
+# Working on Jarvis
 
-Deskling is an Electron app that sees a desktop and sends real input. Keep the person in control. Read [PRODUCT.md](PRODUCT.md) for how each feature must behave (its rules have names, such as ASK-3) and [SECURITY.md](SECURITY.md) before you change what clicks, types, asks or sends. Update both in the same change.
+Jarvis is an Electron app that sees a desktop and sends real input. Keep the person in control. Read [PRODUCT.md](PRODUCT.md) for how each feature must behave (its rules have names, such as ASK-3) and [SECURITY.md](SECURITY.md) before you change what clicks, types, asks or sends. Update both in the same change.
 
 ## Rules
 

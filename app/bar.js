@@ -131,12 +131,12 @@ function refresh() {
       ? tr("Ask a follow-up…")
       : hint ||
         (prefs?.mode === "rehearse"
-          ? tr("Practice mode · Ask Deskling…")
+          ? tr("Practice mode · Ask Jarvis…")
           : prefs?.mode === "guide"
-            ? tr("Guide mode · Ask Deskling…")
+            ? tr("Guide mode · Ask Jarvis…")
             : prefs?.oneWindow
               ? tr("One window only")
-              : tr("Ask Deskling…"));
+              : tr("Ask Jarvis…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);
@@ -671,7 +671,7 @@ document.onkeydown = (e) => {
 };
 const screenCancelled = Error("Cancelled");
 const refused =
-  "Deskling couldn’t see the screen. Check screen capture in Windows Settings.";
+  "Jarvis couldn’t see the screen. Check screen capture in Windows Settings.";
 function capture() {
   if (opening) return opening;
   if (display) return Promise.resolve();
@@ -686,7 +686,7 @@ function capture() {
         throw Error(
           prefs?.platform === "win32" && cause?.name === "NotReadableError"
             ? refused
-            : "Deskling couldn’t see the screen.",
+            : "Jarvis couldn’t see the screen.",
           { cause },
         );
       });

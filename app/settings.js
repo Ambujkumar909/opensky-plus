@@ -237,10 +237,10 @@ const pages = {
       ),
       prefs.platform !== "linux" &&
         row(
-          tr("Show Deskling in"),
+          tr("Show Jarvis in"),
           "",
           segments(
-            tr("Show Deskling in"),
+            tr("Show Jarvis in"),
             [
               ["bar", tr(places[0])],
               ["dock", tr(places[1])],
@@ -442,7 +442,7 @@ const pages = {
       ),
       prefs.voice &&
         toggles(
-          tr("Start listening when Deskling opens"),
+          tr("Start listening when Jarvis opens"),
           prefs.hears === "ai" &&
             !prefs.deaf &&
             (followsWindow()
@@ -696,14 +696,14 @@ const pages = {
       return [
         tip(
           tr(
-            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Deskling.",
+            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Jarvis.",
           ),
         ),
       ];
     return [
       caps(prefs.shortcutKeys),
       prefs.shortcutKeys.length
-        ? tip(tr("Opens and hides Deskling from any app."))
+        ? tip(tr("Opens and hides Jarvis from any app."))
         : tip(tr("Not set"), "warn"),
       two(btn("sec", tr("Change"), () => recordShortcut())),
     ];
@@ -718,7 +718,7 @@ const pages = {
       section(
         "instructions",
         tr("Instructions"),
-        tr("How Deskling should work with you"),
+        tr("How Jarvis should work with you"),
       ),
       prefs.screens?.length > 0 &&
         h(".lab", null, tr("Screen to share until you quit")),
@@ -981,7 +981,7 @@ const pages = {
   },
   updates() {
     return [
-      row("Deskling " + prefs.version, prefs.updateProgress, ""),
+      row("Jarvis " + prefs.version, prefs.updateProgress, ""),
       prefs.packaged &&
         toggles(
           tr("Check every day"),

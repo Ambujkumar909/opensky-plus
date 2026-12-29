@@ -1,6 +1,6 @@
 {
   "name": "opensky",
-  "productName": "Deskling",
+  "productName": "Jarvis",
   "version": "0.1.0",
   "private": true,
   "description": "Control your desktop by voice or text",
@@ -10,7 +10,7 @@
     "start": "node scripts/start.js",
     "cli": "node bin/opensky-cli.js",
     "test": "node --test",
-    "pack": "npm run servers && electron-builder --dir --config.appId=app.deskling.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Deskling Dev\"",
+    "pack": "npm run servers && electron-builder --dir --config.appId=app.jarvis.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Jarvis Dev\"",
     "dist": "npm run servers && electron-builder",
     "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
     "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
@@ -26,7 +26,7 @@
     "check": "prettier --check app scripts test design/*.json package.json && node --test",
     "design": "node scripts/design.js",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Deskling-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Jarvis-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
@@ -36,7 +36,7 @@
     "test:scroll": "node scripts/start.js scripts/check-scroll.js"
   },
   "build": {
-    "appId": "app.deskling.desktop",
+    "appId": "app.jarvis.desktop",
     "files": [
       "app/**",
       "assets/**",
@@ -75,7 +75,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Deskling listens while voice control is active."
+        "NSMicrophoneUsageDescription": "Jarvis listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -160,7 +160,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Deskling-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Jarvis-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -172,7 +172,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Deskling-${version}-win-${arch}-Setup.exe"
+      "artifactName": "Jarvis-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {

@@ -1,0 +1,82 @@
+# Tests the app on Windows and builds an unsigned installer. Someone starts it
+# by hand each time: Actions → Windows → Run workflow. It never runs by itself,
+# publishes nothing and uses no secrets. Windows minutes count twice.
+name: Windows
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: What to run
+        type: choice
+        options: [check, build]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: inputs.part == 'check'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - &lockfile
+        run: node scripts/check-lockfile.js
+      - &install
+        run: npm ci --ignore-scripts
+      - name: Compile the screen helper
+        run: node scripts/windows-helper.js
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: node --test
+      - name: The app in real windows
+        id: smoke
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npm run smoke
+      - name: Keys and focus in real windows
+        id: keys
+        continue-on-error: true
+        timeout-minutes: 3
+        shell: bash
+        env:
+          OPENSKY_ARROW_SOURCE: ${{ github.repository }}
+        run: node scripts/run-window.js windows-arrows
+      - name: Results
+        if: steps.tests.outcome != 'success' || steps.smoke.outcome != 'success' || steps.keys.outcome != 'success'
+        run: |
+          echo "tests: ${{ steps.tests.outcome }}, windows: ${{ steps.smoke.outcome }}, keys: ${{ steps.keys.outcome }}"
+          exit 1
+
+  build:
+    if: inputs.part == 'build'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *node
+      - *lockfile
+      - *install
+      - name: Build the speech and model servers and the installer
+        run: npm run dist -- --win nsis --x64 --publish never
+      - name: Recognise real speech with the packaged server
+        run: npm run test:whisper -- dist/win-unpacked/resources/whisper
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Jarvis-Windows
+          path: dist/*Setup.exe
+          if-no-files-found: error
+          retention-days: 14

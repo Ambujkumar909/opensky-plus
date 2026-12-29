@@ -1,4 +1,4 @@
-// Commands that no request should end in. Deskling won't type them into a
+// Commands that no request should end in. Jarvis won't type them into a
 // terminal, the Run box or an app it can't name, whatever the AI or a page says
 // and whatever somebody allows. A person can still type them. Modelled on
 // Freefall's list (MIT), see NOTICE.md.

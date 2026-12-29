@@ -417,8 +417,8 @@ test("only the click on Allow is free while a question is open", async () => {
   await assert.rejects(ask(null, true), /target changed/);
 });
 
-test("keys don't follow a click the person made right after Deskling's", async () => {
-  // Another window is in front before Deskling looks at the result. Everything
+test("keys don't follow a click the person made right after Jarvis's", async () => {
+  // Another window is in front before Jarvis looks at the result. Everything
   // looks calm by then, but the sentence was meant for the first one.
   const after = async (clicks, hand) => {
     const desk = desktop();
@@ -441,13 +441,13 @@ test("keys don't follow a click the person made right after Deskling's", async (
   assert.equal((await after(1, { keys: true }))[2], false);
   assert.equal((await after(2, { keys: false }))[2], false);
   assert.match(said, /may have the keyboard now.*skipped/);
-  // Deskling's own click can open another window, and the text belongs there.
+  // Jarvis's own click can open another window, and the text belongs there.
   assert.equal((await after(1, { keys: true }))[0], false);
-  // The person can use the mouse while Deskling only clicks.
+  // The person can use the mouse while Jarvis only clicks.
   assert.equal((await after(2, { keys: false }))[0], false);
 });
 
-test("clicking another box while Deskling types stops the rest", async () => {
+test("clicking another box while Jarvis types stops the rest", async () => {
   const desk = desktop();
   await desk.look();
   await desk.guard.before(type, fine);
@@ -487,10 +487,10 @@ test("keys from a second answer don't follow the person's click either", async (
   await desk.guard.before(type, fine);
 });
 
-test("typing right after Deskling's input holds the rest back", async () => {
+test("typing right after Jarvis's input holds the rest back", async () => {
   for (const [strokes, own, stopped] of [
     [1, {}, true],
-    // A Mac counts Deskling's own shortcut as one press.
+    // A Mac counts Jarvis's own shortcut as one press.
     [1, { strokes: 1 }, false],
     [2, { strokes: 1 }, true],
   ]) {
@@ -505,7 +505,7 @@ test("typing right after Deskling's input holds the rest back", async () => {
   }
 });
 
-test("scrolling doesn't make Deskling forget the person's click", async () => {
+test("scrolling doesn't make Jarvis forget the person's click", async () => {
   const desk = desktop();
   const scroll = { action: "scroll", dy: 100 };
   await desk.look();
@@ -646,7 +646,7 @@ test("the bar may still be fading in the first picture after Allow", async () =>
   await assert.rejects(desk.guard.before(type, fine), changed);
 });
 
-test("Deskling's own bar can still be in the first pictures after it hid", async () => {
+test("Jarvis's own bar can still be in the first pictures after it hid", async () => {
   const barWas = [600 / 1440, 40 / 900, 240 / 1440, 42 / 900];
   const under = { action: "click", x: 500, y: 100 };
   const desk = (fields) =>
@@ -692,7 +692,7 @@ test("Deskling's own bar can still be in the first pictures after it hid", async
   await assert.rejects(one.guard.before(type, fine), changed);
 });
 
-test("clicks before Deskling's latest picture don't count", async () => {
+test("clicks before Jarvis's latest picture don't count", async () => {
   const desk = desktop();
   desk.clicks = 7;
   await desk.look();
@@ -714,7 +714,7 @@ test("text that shows late in its box counts only if the person did nothing", as
     assert.equal(desk.guard.unverified, !!theirs);
   }
 });
-test("suggestions open after Deskling's own typing, and Enter follows", async () => {
+test("suggestions open after Jarvis's own typing, and Enter follows", async () => {
   const desk = desktop();
   await desk.look();
   await desk.guard.before(type, fine);
@@ -1393,7 +1393,7 @@ test("a window that came forward can show more around an ordinary click", async 
   ]) {
     const { desk, error } = await run(step, uncover);
     assert.match(error.message, changed);
-    // Deskling changed windows itself, so the AI can look at this one again.
+    // Jarvis changed windows itself, so the AI can look at this one again.
     assert.match(await desk.guard.lookAgain(error), /was not sent.*Inspect/);
   }
 });
@@ -1446,7 +1446,7 @@ test("an app that doesn't name its window in time doesn't end the request", asyn
     await desk.look();
     assert.match(await skip(desk, type), /Click the box where the text/);
   }
-  // The same after Deskling's own click, which counts as well.
+  // The same after Jarvis's own click, which counts as well.
   const desk = desktop({ focus: null });
   await desk.look();
   await desk.guard.before(click, fine);
@@ -1460,7 +1460,7 @@ test("an app that doesn't name its window in time doesn't end the request", asyn
   await button.look();
   button.draw("button", 60);
   assert.match(await skip(button, click), /was not sent.*Inspect/);
-  // Not if they did something, even while Deskling waits for calm. A gesture can
+  // Not if they did something, even while Jarvis waits for calm. A gesture can
   // bring another app forward without a click or a key.
   const acts = [
     (desk) => desk.clicks++,
@@ -1627,7 +1627,7 @@ test("another window, the person's own click and an answered question still end 
   await assert.rejects(stopped.guard.lookAgain(error), /abort/i);
   assert.equal(await stopped.guard.lookAgain(Error("Cancelled")), null);
 });
-test("what the person does while Deskling waits for calm counts too", async () => {
+test("what the person does while Jarvis waits for calm counts too", async () => {
   const chat = { window: "chat", frame: places.browser, field: search };
   for (const [step, act, ends] of [
     [type, (desk) => desk.clicks++, true],
@@ -1937,7 +1937,7 @@ test("the AI looks again if something else is there on a lively page", async () 
 });
 
 test("something that only passes over the button doesn't stop the click", async () => {
-  // Such as a snowflake, right when Deskling compares the button.
+  // Such as a snowflake, right when Jarvis compares the button.
   const passing = async (over, options) => {
     const desk = await lively({ known: false, ...options });
     const from = desk.reads;
@@ -1996,7 +1996,7 @@ test("what stands still beside such a button counts if a mistake costs something
   }
 });
 
-test("stopping or taking over still ends it while Deskling watches a lively page", async () => {
+test("stopping or taking over still ends it while Jarvis watches a lively page", async () => {
   const stopped = await lively();
   stopped.onWait = (waits) => waits === 2 && stopped.guard.reset();
   await assert.rejects(stopped.guard.before(button, fine), /abort/i);
@@ -2080,11 +2080,11 @@ async function clickInto(desk, step = into, more = type) {
   });
 }
 
-test("on X11, text follows Deskling's click on a page that never stands still", async () => {
+test("on X11, text follows Jarvis's click on a page that never stands still", async () => {
   const desk = await onX11();
   await clickInto(desk);
   await desk.guard.before(type, fine);
-  // So does Enter after the text. X11 can't tell Deskling's keys from others, so
+  // So does Enter after the text. X11 can't tell Jarvis's keys from others, so
   // what counts is the time after the last one.
   desk.touched = performance.now();
   desk.draw("hint", 60);
@@ -2103,7 +2103,7 @@ const slowly = (desk, act) => {
     return quiet(since);
   };
 };
-test("on X11, what changes while Deskling waits for an answer counts too", async () => {
+test("on X11, what changes while Jarvis waits for an answer counts too", async () => {
   // A page that never stands still, and one where something changed once.
   const lively = async () => {
     const desk = await onX11();
@@ -2133,7 +2133,7 @@ test("on X11, what changes while Deskling waits for an answer counts too", async
     else await assert.rejects(result, changed);
   }
 });
-test("on X11, a key pressed after Deskling's click counts even if nothing looks different", async () => {
+test("on X11, a key pressed after Jarvis's click counts even if nothing looks different", async () => {
   // Tab can go on to a box that shows no ring.
   for (const pressed of [true, false]) {
     const desk = await onX11({ moves: [] });
@@ -2165,7 +2165,7 @@ test("on X11, a key pressed after Deskling's click counts even if nothing looks 
     act(gone);
     assert.equal(await gone.guard.lookAgain(error), null);
   }
-  // Nothing of Deskling's own came before that.
+  // Nothing of Jarvis's own came before that.
   const desk = await onX11({ moves: [] });
   desk.pressed = () => true;
   await desk.guard.before(type, fine);
@@ -2215,7 +2215,7 @@ test("what a stopped request still finds out isn't kept", async () => {
 test("on X11, the text stays back if anything about that click is unclear", async () => {
   for (const [name, act] of Object.entries({
     "the person did something": (d) => (d.touched = performance.now() + 1e6),
-    "they do it while Deskling watches the page": (d) => {
+    "they do it while Jarvis watches the page": (d) => {
       const from = d.reads;
       d.drawn = (reads) =>
         reads === from + 4 && (d.touched = performance.now() + 1e6);
@@ -2288,7 +2288,7 @@ test("a question about one app is never answered in another", async () => {
   await assert.rejects(desk.guard.before(enter, fine), changed);
 });
 
-test("a link that lights up under Deskling's own pointer can be clicked", async () => {
+test("a link that lights up under Jarvis's own pointer can be clicked", async () => {
   places.link = box(680, 430, 80, 40);
   const move = { action: "move", x: 500, y: 500 };
   const far = { action: "click", x: 200, y: 700 };

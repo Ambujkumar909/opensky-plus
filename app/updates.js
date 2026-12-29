@@ -48,7 +48,7 @@ function findUpdate(releases, current, platform, arch) {
       release.assets.some(
         (a) =>
           a?.state === "uploaded" &&
-          a.name === "Deskling-" + version + "-" + file,
+          a.name === "Jarvis-" + version + "-" + file,
       )
     )
       best = { version };
@@ -113,7 +113,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Deskling-update-check",
+        "User-Agent": "Jarvis-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),
@@ -153,7 +153,7 @@ class Updates {
       this.offer = null;
       if (!update)
         await this.confirm(
-          this.tr("Deskling is up to date"),
+          this.tr("Jarvis is up to date"),
           this.tr(
             "You’re running {version}. No newer compatible download is available.",
             { version: this.current },
@@ -161,7 +161,7 @@ class Updates {
         );
       else if (
         await this.confirm(
-          this.tr("Deskling {version} is available", {
+          this.tr("Jarvis {version} is available", {
             version: update.version,
           }),
           this.tr(

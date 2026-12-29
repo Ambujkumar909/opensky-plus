@@ -217,7 +217,7 @@ async function launch(name, list = apps) {
 // so it would take the keys, end up in the next picture and pause the request
 // when the mouse passes over it. It also draws a box around every window and
 // blurs what's behind it, over the whole screen for the one with the marks.
-// These rules cover Deskling's own windows only.
+// These rules cover Jarvis's own windows only.
 // They live in the running compositor, never in a file, and a reload drops them.
 const barRules = `
 if not opensky_quiet then
@@ -226,18 +226,18 @@ if not opensky_quiet then
     effects.match = { title = title, xwayland = true }
     return hl.window_rule(effects)
   end
-  rule("opensky-look", "^Deskling( Overlay)?$", {
+  rule("opensky-look", "^Jarvis( Overlay)?$", {
     border_size = 0,
     no_shadow = true,
     no_blur = true,
   })
-  rule("opensky-steady", "^Deskling$", {
+  rule("opensky-steady", "^Jarvis$", {
     no_anim = true,
     no_follow_mouse = true,
     focus_on_activate = true,
     no_initial_focus = false,
   })
-  opensky_quiet = rule("opensky-quiet", "^Deskling$", { enabled = false, no_initial_focus = true })
+  opensky_quiet = rule("opensky-quiet", "^Jarvis$", { enabled = false, no_initial_focus = true })
 end`;
 // The bar still gets the keyboard when somebody opens it, so this ends by itself.
 const quietBar = `${barRules}
@@ -438,7 +438,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       const window = await hyprWindow(signal);
       return window && { pid: window.pid, address: window.address };
     },
-    // Without a window, the one before Deskling's gets the keyboard. A window
+    // Without a window, the one before Jarvis's gets the keyboard. A window
     // comes from activeWindow, which checks its address.
     async release(signal, window) {
       if (hypr)

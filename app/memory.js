@@ -37,7 +37,7 @@ function memoryCommand(input) {
   )
     return { action: "show" };
   const said =
-    /^(?:(?:please|deskling)[, ]+)*remember(?:(?: that)? (?:for|in|about) (this app)[:,]?(?: that)?| that|:| (?=(?:i|i’m|i'm|my|we|our)\b)) ?(.+)$/i.exec(
+    /^(?:(?:please|jarvis)[, ]+)*remember(?:(?: that)? (?:for|in|about) (this app)[:,]?(?: that)?| that|:| (?=(?:i|i’m|i'm|my|we|our)\b)) ?(.+)$/i.exec(
       text,
     );
   return said && { action: "add", app: !!said[1], text: said[2] };

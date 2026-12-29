@@ -1070,8 +1070,8 @@ test("late playback cannot use or close a replacement screen", async () => {
 
 test("a Windows capture failure suggests a setting without retrying or showing driver details", async () => {
   const guidance =
-    "Deskling couldn’t see the screen. Check screen capture in Windows Settings.";
-  const generic = "Deskling couldn’t see the screen.";
+    "Jarvis couldn’t see the screen. Check screen capture in Windows Settings.";
+  const generic = "Jarvis couldn’t see the screen.";
   for (const [platform, name, message] of [
     ["win32", "NotReadableError", guidance],
     ["win32", "NotAllowedError", generic],
@@ -1112,7 +1112,7 @@ test("failed opens and playback release their own tracks before a retry", async 
   assert.equal(failed.track.stops, 1);
   await ui("media", { id: 3, kind: "frame" });
   assert.deepEqual(sent, [
-    ["result", 1, null, "Deskling couldn’t see the screen."],
+    ["result", 1, null, "Jarvis couldn’t see the screen."],
     ["result", 2, null, "Playback failed"],
     ["result", 3, "next"],
   ]);
@@ -1317,7 +1317,7 @@ test("the bar takes a new request after someone took over", async () => {
   assert.equal(typed.get("prompt").value, "h");
   assert.deepEqual(typed.sent, []);
   // With the microphone still on, typing turns it off, as it does while
-  // Deskling listens.
+  // Jarvis listens.
   const heard = loadBar();
   await heard.submit();
   await heard.ui("end", { kind: "paused", text: "Paused. You took over." });

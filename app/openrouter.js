@@ -32,7 +32,7 @@ class OpenRouter extends ChatCompletions {
   static stream = true;
   static label = "OpenRouter";
   static endpoint = "https://openrouter.ai/api/v1/chat/completions";
-  static headers = { "X-Title": "Deskling" };
+  static headers = { "X-Title": "Jarvis" };
   static rate = 24000;
   options() {
     return quick(this.model);

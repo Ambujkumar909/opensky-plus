@@ -6,7 +6,7 @@ const page = "https://github.com/Ambujkumar909/opensky-plus/releases";
 const release = (version, ...names) => ({
   tag_name: "v" + version,
   assets: names.map((name) => ({
-    name: "Deskling-" + version + "-" + name,
+    name: "Jarvis-" + version + "-" + name,
     state: "uploaded",
   })),
 });
@@ -83,7 +83,7 @@ test("Chinese prompts keep the version numbers", async () => {
     tr: (text, values) => translate("zh-Hans", text, values),
   });
   await client.check();
-  assert.match(asked[0].title, /Deskling 0\.10\.1/);
+  assert.match(asked[0].title, /Jarvis 0\.10\.1/);
   assert.match(asked[0].text, /0\.6\.2/);
 });
 

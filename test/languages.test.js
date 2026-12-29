@@ -110,15 +110,15 @@ test("a spoken stop works in every language of the phrasebook, and only alone", 
   }
 });
 
-test("a spoken stop can be polite, addressed to Deskling or said twice", () => {
+test("a spoken stop can be polite, addressed to Jarvis or said twice", () => {
   for (const text of [
     // As Whisper writes them.
     "Stop! Please",
     "Stop, please.",
     "Please stop",
     "Please, stop listening.",
-    "Hey desk ling, stop",
-    "Hey Deskling. Stop!",
+    "Hey jar vis, stop",
+    "Hey Jarvis. Stop!",
     "Could you stop listening",
     "Can you please stop?",
     "Stop, stop, stop!",
@@ -134,10 +134,10 @@ test("a spoken stop can be polite, addressed to Deskling or said twice", () => {
     "Please stop the video",
     "Could you stop the music?",
     "Don’t stop, please",
-    "Hey Deskling, don't stop",
+    "Hey Jarvis, don't stop",
     "Stop, then stop the video",
     "Stop stopping",
-    "Deskling, please",
+    "Jarvis, please",
     "please",
     "",
     // Never slow, whatever a long recording turns into.

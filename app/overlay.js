@@ -1,4 +1,4 @@
-// Corner shapes follow the system, as in Deskling's other windows.
+// Corner shapes follow the system, as in Jarvis's other windows.
 if (!/Mac/.test(navigator.platform))
   document.documentElement.classList.add("win");
 if (navigator.platform.startsWith("Win"))
@@ -62,7 +62,7 @@ function drawArrow(el, x, y, x2, y2) {
   svg.append(path);
   el.append(svg);
 }
-// Deskling's own pointer, an arrow. The tip is the exact place. It
+// Jarvis's own pointer, an arrow. The tip is the exact place. It
 // glides there from where it last was, and dips as it presses.
 let peak;
 function movePointer(step, pixel) {
