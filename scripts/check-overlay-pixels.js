@@ -47,11 +47,10 @@ async function checkOverlayPixels(page) {
         });
         const arrow = document.querySelector(".pointer path");
         const label = document.querySelector(".label path");
-        // The curved peak of M18 87 65 29q4-5 7 1 is at t = 5/11.
-        const t = 5 / 11;
+        // The top corner of the path in label.js, with its round stroke.
         function tip(path) {
           const radius = parseFloat(getComputedStyle(path).strokeWidth) / 2;
-          const point = new DOMPoint(65 + 8*t - t*t, 29 - 10*t + 11*t*t - radius);
+          const point = new DOMPoint(68.4, 26.7 - radius);
           const at = point.matrixTransform(path.getScreenCTM());
           return [at.x * devicePixelRatio, at.y * devicePixelRatio];
         }

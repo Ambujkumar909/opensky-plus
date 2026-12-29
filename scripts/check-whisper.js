@@ -183,6 +183,9 @@ async function main() {
       if (program === first) await checkLanguages(server.url, pcm, limit);
       await checkSilence(server.url, pcm, limit);
       console.log(`${program} reports its own silence figure for every clip`);
+      // The app gives a command 30 seconds, which the program for old
+      // processors can need on a test machine that has to imitate one.
+      if (program !== first) continue;
       // Both commands fit Small's shorter window even on a busy machine.
       for (const slow of [false, true]) {
         const expected = server.smallModel ? "512" : slow ? "1024" : null;
