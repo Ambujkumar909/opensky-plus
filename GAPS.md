@@ -1,6 +1,6 @@
 # Freefall's features, and where each stands here
 
-Compared from code: Freefall 0.4.0 (its Mac app and its engine, commit `e2644207`) against Opensky 0.9.19, the base of this app. **Seen** means read in Freefall's source. **Inferred** means the source points to it, but nobody here ran it on a Mac. The aim is a full match, screens and settings included, on Windows and Mac. Its MIT licence allows that with its notice kept. Two things stay different: this app has its own name, icon and logo, and where it is already safer than Freefall, it stays safer.
+Compared from code: Freefall 0.4.0 (its Mac app and its engine, commit `e2644207`) against Opensky 0.9.19, the base of this app. **Seen** means read in Freefall's source. **Inferred** means the source points to it, but nobody here ran it on a Mac. The aim is a full match, screens and settings included, on Windows and Mac. Its MIT licence allows that with its notice kept. Three things stay different: this app has its own name, icon and logo, its own look, and where it is already safer than Freefall, it stays safer.
 
 State: **there** (Opensky already had it), **built** (added here, with tests), **partial**, **missing**, **left out** (with the reason).
 
@@ -26,24 +26,28 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 
 ## Doing things
 
-| Freefall                                          | Evidence | State   | Notes                                                                      |
-| ------------------------------------------------- | -------- | ------- | -------------------------------------------------------------------------- |
-| Click, type, press, scroll, open apps, copy, wait | seen     | there   |                                                                            |
-| Drag                                              | seen     | built   | Windows, Mac and Linux with X11. Not yet tried on a real Windows PC or Mac |
-| Open a website or a mail draft                    | seen     | built   | Public https sites only. A draft is never sent                             |
-| Box, line, label on screen                        | seen     | there   |                                                                            |
-| Arrow, circle, numbered step                      | seen     | built   | Practice mode numbers its steps                                            |
-| Free pen, marker, text cards, erase               | seen     | missing | Next                                                                       |
+| Freefall                                          | Evidence | State | Notes                                                                                                       |
+| ------------------------------------------------- | -------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| Click, type, press, scroll, open apps, copy, wait | seen     | there |                                                                                                             |
+| Drag                                              | seen     | built | Windows, Mac and Linux with X11. Not yet tried on a real Windows PC or Mac                                  |
+| Open a website or a mail draft                    | seen     | built | Public https sites only. A draft is never sent                                                              |
+| Box, line, label on screen                        | seen     | there |                                                                                                             |
+| Arrow, circle, numbered step                      | seen     | built | Practice mode numbers its steps                                                                             |
+| Free pen, marker, text cards, erase               | seen     | built | Two pages share the screen: the bar and a clear sheet to draw on                                            |
+| Instant phrases without an AI                     | seen     | built | Pages, “again”, “switch to Chrome”, “click Search”, undo, and browser keys only while a browser is in front |
+| A list of tasks in one request                    | seen     | built | Headings, checklists and “keep going if one fails” too. Shift+Enter starts the next line                    |
 
 ## Talking
 
-| Freefall                                  | Evidence | State | Notes                                                                           |
-| ----------------------------------------- | -------- | ----- | ------------------------------------------------------------------------------- |
-| Speak a request, on-device speech to text | seen     | there |                                                                                 |
-| Live spoken conversation                  | seen     | there | Needs a paid live model                                                         |
-| Spoken replies                            | seen     | built | With the system's own offline voices. The optional paid OpenAI voice is missing |
-| Pick a microphone                         | seen     | built | The system’s own takes over if it’s unplugged                                   |
-| Many languages                            | seen     | there |                                                                                 |
+| Freefall                                  | Evidence | State | Notes                                                                                                 |
+| ----------------------------------------- | -------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| Speak a request, on-device speech to text | seen     | there |                                                                                                       |
+| Live spoken conversation                  | seen     | there | Needs a paid live model                                                                               |
+| Spoken replies                            | seen     | built | With the system’s own offline voices, or OpenAI’s if you turn it on. Not tried with a real OpenAI key |
+| Hold a key to talk                        | seen     | built | Not yet tried on a real Windows PC or Mac                                                             |
+| Four on-device speech models              | seen     | built | Parakeet, Canary, Whisper Small and Turbo. Parakeet and Canary were run on real speech                |
+| Pick a microphone                         | seen     | built | The system’s own takes over if it’s unplugged                                                         |
+| Many languages                            | seen     | there |                                                                                                       |
 
 ## Remembering
 
@@ -56,14 +60,27 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 
 ## Models and other programs
 
-| Freefall                                                    | Evidence | State   | Notes                                            |
-| ----------------------------------------------------------- | -------- | ------- | ------------------------------------------------ |
-| ChatGPT plan, OpenAI key, local models                      | seen     | there   |                                                  |
-| Anthropic key, directly                                     | seen     | built   | Not tried with a real key yet                    |
-| Other programs can use it (MCP server)                      | seen     | missing |                                                  |
-| Buddy beside the pointer                                    | seen     | partial | The pointer and the bar show the state           |
-| Second model that judges risk                               | seen     | missing | It will only add questions. The local rules stay |
-| Extra speech models, engine and server settings, benchmarks | seen     | missing |                                                  |
+| Freefall                               | Evidence | State    | Notes                                                                                                                                                                                     |
+| -------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ChatGPT plan, OpenAI key, local models | seen     | there    |                                                                                                                                                                                           |
+| Anthropic key, directly                | seen     | built    | Not tried with a real key yet                                                                                                                                                             |
+| Other programs can use it (MCP server) | seen     | built    | Off at first. They can’t loosen the mode, and risky steps still ask                                                                                                                       |
+| Command line tools                     | seen     | partial  | `doctor`, `replay`, `bench`, `speech-model` and `mcp`. Not `notes`, `models`, `serve` and `update`: Settings has the first two, and Jarvis is one program, so there is no server to start |
+| Buddy beside the pointer               | seen     | built    | It shows the state and has no buttons of its own                                                                                                                                          |
+| Second model that judges risk          | seen     | built    | It can only add questions. Not tried with a real key                                                                                                                                      |
+| First run: what is sent, and to whom   | seen     | built    | Nothing goes to an AI before “I understand”. Drive asks once too                                                                                                                          |
+| Benchmarks                             | seen     | partial  | Pictures and saved runs. Not the paid live-model comparison                                                                                                                               |
+| Engine address and start settings      | seen     | left out | Jarvis is one program. A server of your own can be set as the AI                                                                                                                          |
+
+## Where it differs on purpose
+
+- One press of Esc stops everything. Freefall needs two.
+- The countdown on a question starts at 10 seconds, not 3.
+- Every Accept, Agree and Allow button asks, whatever the settings.
+- The history shows four times for each step (look, think, act, wait), not six.
+- Private mode is “One window”: pick the window itself, not an app from a list.
+- There is no Demo model. Instant phrases work without an AI.
+- Updates never replace this app by themselves.
 
 ## What can't be promised
 
