@@ -663,3 +663,11 @@ h1 {
   min-height: 42px;
   padding: 8px 22px;
 }
+.sent {
+  margin: 0;
+  padding: 10px 14px;
+}
+.sent.small {
+  font-size: var(--size-label);
+  color: var(--color-text-2);
+}

@@ -552,13 +552,74 @@ test("Back walks through first-run setup to the welcome page", () => {
     for (let step; (step = setup.back());) steps.push(step);
     assert.deepEqual(steps, [
       "shortcut",
+      "mic",
       ...(platform === "win32" ? [] : ["access"]),
       "ai",
-      "mic",
       "welcome",
     ]);
     assert.equal(backFrom(platform, false, "voice").back(), "mic");
   }
+});
+
+test("nobody passes the page about what is sent without agreeing", async () => {
+  const calls = [];
+  const prefs = {
+    platform: "win32",
+    provider: "anthropic",
+    leaves: true,
+    agreed: false,
+    permissions: {},
+    languages: [],
+    shortcutKeys: [],
+  };
+  const page = renderSetup(prefs, async (...args) => {
+    if (args[1] !== "agree") return new Promise(() => {});
+    calls.push(args);
+    return { ...prefs, agreed: true };
+  });
+  Object.assign(page, require("../app/ai"));
+  page.emit("go", "share");
+  assert.equal(page.link, undefined, "no way to skip it");
+  assert.equal(page.button.textContent, "I understand");
+  await page.button.onclick();
+  assert.deepEqual(calls.at(-1), ["setup", "agree"]);
+  assert.equal(page.sent.at(-1)[1], "mic");
+  // A new service from Settings shows it before the window closes.
+  for (const [more, last] of [
+    [{}, ["step", "share"]],
+    [{ agreed: true }, ["close"]],
+    [{ leaves: false }, ["close"]],
+  ]) {
+    const later = renderSetup(
+      { ...prefs, onboarded: true, ...more },
+      () => new Promise(() => {}),
+    );
+    Object.assign(later, require("../app/ai"));
+    later.emit("go", "access");
+    later.after();
+    assert.deepEqual([...later.sent.at(-1)], last);
+  }
+});
+test("Drive is asked for once, and only their own press turns it on", async () => {
+  const calls = [];
+  const prefs = {
+    platform: "win32",
+    canDrive: true,
+    permissions: {},
+    languages: [],
+    shortcutKeys: [],
+  };
+  const page = renderSetup(prefs, (...args) => {
+    calls.push(args);
+    return args[0] === "set" ? Promise.resolve(prefs) : new Promise(() => {});
+  });
+  Object.assign(page, require("../app/ai"));
+  page.emit("go", "drive");
+  assert.equal(page.button.textContent, "Use Drive");
+  assert.equal(page.link.textContent, "Use Background instead");
+  assert.ok(calls.every(([name]) => name !== "set"));
+  await page.link.onclick();
+  assert.deepEqual(calls.at(-1), ["set", "mode", "act"]);
 });
 
 test("an older key check cannot clear the new key or advance setup", async () => {

@@ -95,7 +95,7 @@ function session(initial = {}, env = {}, file) {
   const boot = compileFunction(
     readFileSync(filename, "utf8") +
       `\nconfigPath = file;
-      config = { provider: "chatgpt", ...initial };
+      config = { provider: "chatgpt", agreed: ${JSON.stringify(require("./fixtures/agreed"))}, ...initial };
       setup = { owns: () => true, send() {}, ended() {}, stopTrial() {} };
       settings = () => ({
         provider: provider(),

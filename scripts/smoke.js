@@ -717,6 +717,9 @@ app
     await setup(
       `{const f=view.querySelector(".field");f.value="AIza"+"x".repeat(35);f.oninput();$("next").click()}`,
     );
+    // A new service first says what it gets.
+    await until(() => setup('step === "share" && single'), "what is sent");
+    await setup('setTimeout(() => $("next").click()); 0');
     await until(() => !setupWindow(), "setup to close after connecting");
     await check('prefs.provider === "gemini"');
     const google = await prefs();
@@ -1606,6 +1609,22 @@ app
     await run(
       'sky.invoke("connect", { connection: "custom", model: "@org/vision+local", address: "https://gateway.example.com/team/v1" })',
     );
+    // Asking a service they haven't agreed to shows what it would get first.
+    await send("Is this page finished?");
+    const terms = () =>
+      BrowserWindow.getAllWindows().find((w) =>
+        w.webContents.getURL().endsWith("setup.html"),
+      );
+    const inTerms = (code) =>
+      terms()
+        .webContents.executeJavaScript(code, true)
+        .catch(() => {});
+    await until(() => terms()?.isVisible(), "what the new AI gets", 30);
+    await until(() => inTerms('step === "share" && single'), "the page");
+    assert.equal(thinking.turn, null);
+    await inTerms('setTimeout(() => $("next").click()); 0');
+    await until(() => !terms(), "the page to close");
+    await until(() => bar.isVisible(), "the bar after it");
     try {
       for (const takeover of [false, true]) {
         const turn = (thinking.turn = {

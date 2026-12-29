@@ -1,5 +1,6 @@
 // First-run setup. Every screen says one thing and offers one main button.
-// Every “no” and every failure has a way back.
+// Every “no” and every failure has a way back. The order is Freefall's (MIT, see
+// NOTICE.md): the AI, what is sent to it, access, voice, then practice.
 const $ = (id) => document.getElementById(id);
 const view = $("view");
 const scene = new Sky($("sky"));
@@ -30,25 +31,29 @@ const here = () =>
   );
 const heights = {
   welcome: 0,
-  mic: 0.12,
-  voice: 0.12,
-  ai: 0.24,
-  chatgpt: 0.24,
-  local: 0.24,
-  key: 0.24,
-  server: 0.24,
-  access: 0.36,
+  mic: 0.37,
+  voice: 0.37,
+  ai: 0.12,
+  chatgpt: 0.12,
+  local: 0.12,
+  key: 0.12,
+  server: 0.12,
+  share: 0.2,
+  access: 0.28,
   shortcut: 0.47,
   practice: 0.56,
+  drive: 0.7,
   ready: 1,
 };
 const path = () => [
   "welcome",
-  "mic",
   "ai",
+  ...(prefs.leaves ? ["share"] : []),
   ...(prefs.platform === "win32" ? [] : ["access"]),
+  "mic",
   "shortcut",
   "practice",
+  ...(prefs.canDrive && !prefs.modeChosen ? ["drive"] : []),
   "ready",
 ];
 const place = {
@@ -141,7 +146,11 @@ function go(next, problem = "") {
   (view.querySelector("input") || view.querySelector("h1"))?.focus();
 }
 function after() {
-  if (single) return sky.send("close");
+  // Nothing goes to a new service before they have seen what would.
+  if (single)
+    return prefs.leaves && !prefs.agreed && step !== "share"
+      ? go("share")
+      : sky.send("close");
   const list = path();
   go(list[at(step) + 1]);
 }
@@ -1057,6 +1066,76 @@ const screens = {
     if (prefs.customBaseUrl) address.value = prefs.customBaseUrl;
     read();
   },
+  // Nobody gets past this page without agreeing.
+  share() {
+    const service = tr(serviceName(prefs.provider));
+    const where = { computer: here(), service };
+    show(
+      copy(
+        tr("What is sent, and to whom"),
+        tr("Nothing leaves {computer} until you agree.", where),
+        true,
+      ),
+      h(
+        ".card.large.in.d2",
+        null,
+        h(
+          "p.sent",
+          null,
+          prefs.hears === "ai"
+            ? tr(
+                "While it works on a request, Jarvis sends your screen, your words and your voice to {service}.",
+                where,
+              )
+            : tr(
+                "While it works on a request, Jarvis sends your screen and your words to {service}. Your voice stays on {computer}.",
+                where,
+              ),
+        ),
+        h(
+          "p.sent.small",
+          null,
+          tr(
+            "Between requests nothing is sent. You can share just one window, or change your AI, in Settings.",
+          ),
+        ),
+      ),
+      foot(
+        primary(tr("I understand"), async () => {
+          prefs = await sky.invoke("setup", "agree");
+          after();
+        }),
+      ),
+    );
+  },
+  // Freefall's one-time question. Its own Drive answer is never assumed.
+  drive() {
+    const choose = (mode) => async () => {
+      prefs = await sky.invoke("set", "mode", mode);
+      go("ready");
+    };
+    show(
+      copy(
+        tr("Let Jarvis use your mouse?"),
+        tr("Drive is faster. Background leaves your pointer alone."),
+        true,
+      ),
+      h(
+        ".card.large.in.d2",
+        null,
+        ...[
+          "Drive uses your real mouse and keyboard while it acts.",
+          "Press Esc to stop it. Touch the mouse or keyboard to pause it.",
+          "Background works behind your windows and never moves your pointer.",
+          "Switch any time in Settings.",
+        ].map((text) => h("p.sent.small", null, tr(text))),
+      ),
+      foot(
+        link(tr("Use Background instead"), choose("act")),
+        primary(tr("Use Drive"), choose("drive")),
+      ),
+    );
+  },
   access() {
     const { input, screen } = prefs.permissions;
     const fine = (state) =>
@@ -1172,7 +1251,7 @@ const screens = {
   practice() {
     show(
       copy(tr("Try it for real"), tr("Follow the panel on your desktop.")),
-      foot(primary(tr("Continue"), () => go("ready"))),
+      foot(primary(tr("Continue"), after)),
     );
     task = 0;
     coach(false);
@@ -1303,7 +1382,7 @@ async function withoutVoice() {
   const saved = await sky.invoke("set", "voice", false);
   if (visit !== token) return;
   prefs = saved;
-  go("ai");
+  after();
 }
 async function askMicrophone() {
   const visit = ++token;
@@ -1462,7 +1541,7 @@ function coachButton(action) {
     task--;
     return coach(false);
   }
-  if (++task >= tasks.length) return go("ready");
+  if (++task >= tasks.length) return after();
   coach(false);
 }
 

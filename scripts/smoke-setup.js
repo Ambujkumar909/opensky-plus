@@ -52,41 +52,8 @@ module.exports = async function checkSetup({
   assert(win.isVisible() && !find("coach"));
   assert.equal(await run("step"), "welcome");
 
-  // Voice. A “no” keeps typing available and never traps anyone.
-  if (process.platform === "linux") {
-    const originalFetch = global.fetch;
-    const health = [];
-    try {
-      global.fetch = async (url) => {
-        health.push(url);
-        return Response.json({ status: "loading" });
-      };
-      await next();
-      await title("Voice needs one more step");
-      await sees(
-        '!$("next").disabled && $("next").textContent === "Type for now"',
-      );
-      assert.deepEqual(health, [
-        require("../app/local-services").endpoint("whisper") + "/health",
-      ]);
-      await next();
-    } finally {
-      global.fetch = originalFetch;
-    }
-  } else {
-    await next();
-    await title("Let Jarvis hear you");
-    // A Mac asks and hears “no”. On Windows the switch was off all along.
-    if (mac) access.refuse = true;
-    else access.microphone = "denied";
-    await next();
-    await title("The microphone is off");
-    access.refuse = false;
-    await run('view.querySelector(".foot .link").click()');
-  }
+  await next();
   await title("Choose your AI");
-  if (process.platform === "win32") access.microphone = "granted";
-  assert.equal(await run("prefs.voice"), false);
 
   // Every way in has its own screen, and each one leads back.
   for (const [step, text] of [
@@ -157,6 +124,12 @@ module.exports = async function checkSetup({
   );
   console.log("Setup recognizes a key, checks it and keeps it private");
 
+  // What is sent comes next, and nothing passes it but the answer.
+  await title("What is sent, and to whom");
+  assert(await run('view.textContent.includes("OpenRouter")'));
+  assert.equal(await run("prefs.agreed"), false);
+  assert(await run('!view.querySelector(".foot .link")'));
+  await next();
   if (process.platform !== "win32") {
     await sees('step === "access"');
     // “Not now” explains what won't work and still offers the switch.
@@ -170,9 +143,43 @@ module.exports = async function checkSetup({
     if (mac) {
       await title("You’re in control");
       await next();
-    } else await run('go("shortcut")');
+    }
+  }
+  // Voice. A “no” keeps typing available and never traps anyone.
+  if (process.platform === "linux") {
+    const originalFetch = global.fetch;
+    const health = [];
+    try {
+      global.fetch = async (url) => {
+        health.push(url);
+        return Response.json({ status: "loading" });
+      };
+      await run('go("mic")');
+      await title("Voice needs one more step");
+      await sees(
+        '!$("next").disabled && $("next").textContent === "Type for now"',
+      );
+      assert.deepEqual(health, [
+        require("../app/local-services").endpoint("whisper") + "/health",
+      ]);
+      await next();
+    } finally {
+      global.fetch = originalFetch;
+    }
+  } else {
+    await title("Let Jarvis hear you");
+    // A Mac asks and hears “no”. On Windows the switch was off all along.
+    if (mac) access.refuse = true;
+    else access.microphone = "denied";
+    await next();
+    await title("The microphone is off");
+    access.refuse = false;
+    await run('view.querySelector(".foot .link").click()');
   }
   await sees('step === "shortcut"');
+  if (process.platform === "win32") access.microphone = "granted";
+  assert.equal(await run("prefs.voice"), false);
+
   // Tell a page that failed to load from one that loaded but never showed.
   let failed = "";
   let reached = "nothing was opened";

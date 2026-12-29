@@ -79,6 +79,32 @@ function holdHint() {
   }).split("\n");
   return [before, h("kbd", null, box.talk.join(" ")), after];
 }
+// Right after setup, until the first request. It needs no AI and no key.
+function firstCard() {
+  const sample = "open Calculator";
+  return h(
+    ".card",
+    { role: "region", "aria-label": tr("First task") },
+    h(
+      "p.said",
+      null,
+      prefs.boxKeys.length
+        ? tr(
+            "Start a task: type it above and press Enter, or press {keys} in any app to open this box.",
+            { keys: prefs.boxKeys.join(" ") },
+          )
+        : tr("Start a task: type it above and press Enter."),
+    ),
+    /^(?:auto|en)/.test(prefs.language) &&
+      h(
+        ".keys",
+        null,
+        btn("sec", tr("Try {phrase}", { phrase: "“" + sample + "”" }), () =>
+          sky.send("command", sample),
+        ),
+      ),
+  );
+}
 function answerCard({ text, title, problem }) {
   return h(
     ".card",
@@ -177,7 +203,11 @@ function drawBox() {
               h("small", null, ago(at)),
             ),
           )
-        : [h("p.note", null, tr("Nothing yet. Ask for something above."))]),
+        : [
+            box.first
+              ? firstCard()
+              : h("p.note", null, tr("Nothing yet. Ask for something above.")),
+          ]),
       h(
         "footer",
         null,

@@ -139,7 +139,9 @@ function refresh() {
             ? tr("Guide mode · Ask Jarvis…")
             : prefs?.oneWindow
               ? tr("One window only")
-              : tr("Ask Jarvis…"));
+              : globalThis.wantsBox?.()
+                ? tr("Ask Jarvis to do something")
+                : tr("Ask Jarvis…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);

@@ -21,9 +21,11 @@ const steps = [
   "local",
   "key",
   "server",
+  "share",
   "access",
   "shortcut",
   "practice",
+  "drive",
   "ready",
 ];
 

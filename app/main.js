@@ -425,6 +425,11 @@ const staysHere = () => {
     ? isLoopback(new URL(root).hostname)
     : localServices.includes(provider());
 };
+// Who gets the screen and the words. Nothing goes there before the person has
+// seen the page that names them. A live version of a service also hears them.
+const recipient = () =>
+  provider() === "custom" ? "custom " + config.customBaseUrl : provider();
+const agreed = () => staysHere() || !!config.agreed?.includes(recipient());
 function boxState() {
   const service = serviceName(provider());
   const active = busy || voice;
@@ -448,6 +453,7 @@ function boxState() {
                 service,
               }),
     talk: labels(shortcut),
+    first: config.history !== false && !history?.list.length,
     recent: (history?.list ?? [])
       .slice(0, 3)
       .map(({ text, how, ms, at }) => ({ text, how, ms, at })),
@@ -889,7 +895,9 @@ const guard = new Guard({
 // Asks the service that sees the screen anyway, if it can answer one question
 // by itself. A live conversation and ChatGPT's own program can't.
 const judges = () =>
-  configured() && clientOf(provider())?.prototype instanceof ChatCompletions;
+  configured() &&
+  agreed() &&
+  clientOf(provider())?.prototype instanceof ChatCompletions;
 const judge = new Judge({
   client() {
     const mode = provider();
@@ -1103,6 +1111,10 @@ function settings() {
     updateProgress,
     provider: connection,
     configured: configured(),
+    leaves: configured() && !staysHere(),
+    agreed: agreed(),
+    canDrive: !linux,
+    modeChosen: !!config.mode,
     model: modelSettings(config, providerEnv)[connection] || chosen,
     models: modelSettings(config, providerEnv),
     locale,
@@ -1449,7 +1461,7 @@ const onboard = (next) => ({
 });
 function remember(step) {
   const next = setOption(config, "setupStep", step);
-  write(["practice", "ready"].includes(step) ? onboard(next) : next);
+  write(["practice", "drive", "ready"].includes(step) ? onboard(next) : next);
   presence?.refresh();
 }
 handle("setup", async (action, value) => {
@@ -1470,6 +1482,14 @@ handle("setup", async (action, value) => {
     );
   }
   if (action === "quiet") return setup.stopTrial();
+  if (action === "agree") {
+    write({
+      ...config,
+      agreed: [...new Set([...(config.agreed ?? []), recipient()])],
+    });
+    refreshSettings();
+    return settings();
+  }
   if (action === "showBar") return show();
   if (action === "finish") {
     const next = onboard(config);
@@ -4276,6 +4296,10 @@ async function startListening(requested, automatic) {
     setup.open("ai");
     return;
   }
+  if (!agreed()) {
+    setup.open("share");
+    return;
+  }
   if (!hearsDirectly() && !whisperLanguage(config.language))
     throw Error(
       "Jarvis can’t turn this language into text on this computer yet. Type instead, or choose another language.",
@@ -4357,7 +4381,14 @@ ipcMain.on("warm", () => {
   if (lesson || waylandOnly) return;
   // Stop ended the reader that tells where keys go. Starting it reads nothing.
   guard.access.warm?.();
-  if (!configured() || provider() !== "chatgpt" || live || busy || voice)
+  if (
+    !configured() ||
+    !agreed() ||
+    provider() !== "chatgpt" ||
+    live ||
+    busy ||
+    voice
+  )
     return;
   try {
     const candidate = connect();
@@ -4789,9 +4820,9 @@ async function run(input, command, given, Other) {
   const saved = isWorkflow(input);
   // File operations stay local on GNOME. Replay still requests sharing.
   const localWorkflow = driver.gnome && saved && managesWorkflows(input);
-  if (!saved && !step && !configured() && !target && !Other) {
+  if (!saved && !step && !target && !Other && !(configured() && agreed())) {
     ui("draft", input);
-    setup.open("ai");
+    setup.open(configured() ? "share" : "ai");
     return;
   }
   // This ends what ran before. The request itself has only just begun.
@@ -4883,6 +4914,11 @@ async function run(input, command, given, Other) {
       }
       if (token !== epoch) return;
       if (!configured()) {
+        finish(tr("Couldn’t find that on your screen."), "reply");
+        return;
+      }
+      if (!Other && !agreed()) {
+        setup.open("share");
         finish(tr("Couldn’t find that on your screen."), "reply");
         return;
       }

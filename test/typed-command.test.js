@@ -185,6 +185,12 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
         fakeBar.settings = settings;
         fakeBar.stepped = () => (acted = true);
       }
+      config = { ...config, agreed: ${JSON.stringify(require("./fixtures/agreed"))} };
+      if (fakeBar.options.setup) {
+        setup = { ...fakeBar.options.setup, send() {}, ended() {} };
+        config = { ...config, ...fakeBar.options.saved };
+        fakeBar.settings = settings;
+      }
       fakeBar.listening = () => (voice = true);
       fakeBar.busy = () => busy;
       fakeBar.uncertain = () => {
@@ -320,6 +326,37 @@ for (const unsupported of [true, false])
       }
     },
   );
+
+test("nothing goes to an AI before the person agreed to it", async (t) => {
+  const asked = [];
+  const opened = [];
+  class Client {
+    interrupt() {}
+    close() {}
+    async ask(text) {
+      asked.push(text);
+    }
+    fail() {}
+  }
+  const start = (saved) =>
+    loadCommand(t, Client, {}, undefined, {
+      setup: { open: (step) => opened.push(step) },
+      saved,
+    });
+  // Not to this one, whoever else they agreed to.
+  for (const agreed of [undefined, [], ["openai", "api"]]) {
+    await start({ provider: "gemini", agreed })({}, "Describe this picture");
+    assert.deepEqual([asked, opened.splice(0)], [[], ["share"]]);
+  }
+  await start({ provider: "gemini", agreed: ["gemini"] })(
+    {},
+    "Describe this picture",
+  );
+  assert.deepEqual([asked.splice(0), opened], [["Describe this picture"], []]);
+  // One that runs here has nobody to agree to.
+  await start({ provider: "minicpm", agreed: [] })({}, "Describe this picture");
+  assert.deepEqual([asked.length, opened], [1, []]);
+});
 
 test("a screen that doesn’t answer isn’t blamed on the AI or the internet", async (t) => {
   const { trouble } = require("../app/trouble");

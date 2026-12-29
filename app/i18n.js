@@ -1340,6 +1340,35 @@ const korean = {
     "각 답변의 텍스트가 내 키로 OpenAI에 전송되며 약간의 비용이 듭니다. 연결되지 않으면 {computer}의 음성으로 말합니다.",
   "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
     "OpenAI 음성을 사용하려면 OpenAI 키가 필요하며 모델에서 추가할 수 있습니다. 그때까지는 {computer}의 음성으로 말합니다.",
+  "What is sent, and to whom": "전송되는 정보와 받는 곳",
+  "Nothing leaves {computer} until you agree.":
+    "동의하기 전에는 {computer}에서 아무것도 전송되지 않습니다.",
+  "While it works on a request, Jarvis sends your screen, your words and your voice to {service}.":
+    "요청을 처리하는 동안 Jarvis가 화면, 말한 내용, 음성을 {service}에 보냅니다.",
+  "While it works on a request, Jarvis sends your screen and your words to {service}. Your voice stays on {computer}.":
+    "요청을 처리하는 동안 Jarvis가 화면과 요청 내용을 {service}에 보냅니다. 음성은 {computer}에만 남습니다.",
+  "Between requests nothing is sent. You can share just one window, or change your AI, in Settings.":
+    "요청이 없을 때는 아무것도 전송되지 않습니다. 설정에서 창 하나만 공유하거나 AI를 바꿀 수 있습니다.",
+  "I understand": "이해했습니다",
+  "Let Jarvis use your mouse?": "Jarvis가 마우스를 사용하도록 할까요?",
+  "Drive is faster. Background leaves your pointer alone.":
+    "직접 조작이 더 빠릅니다. 백그라운드는 포인터를 건드리지 않습니다.",
+  "Drive uses your real mouse and keyboard while it acts.":
+    "직접 조작은 작업하는 동안 실제 마우스와 키보드를 사용합니다.",
+  "Press Esc to stop it. Touch the mouse or keyboard to pause it.":
+    "Esc를 누르면 멈춥니다. 마우스나 키보드를 건드리면 일시 정지합니다.",
+  "Background works behind your windows and never moves your pointer.":
+    "백그라운드는 창 뒤에서 작업하며 포인터를 움직이지 않습니다.",
+  "Switch any time in Settings.": "설정에서 언제든지 바꿀 수 있습니다.",
+  "Use Background instead": "대신 백그라운드 사용",
+  "Use Drive": "직접 조작 사용",
+  "First task": "첫 작업",
+  "Start a task: type it above and press Enter, or press {keys} in any app to open this box.":
+    "작업 시작: 위에 입력하고 Enter를 누르거나, 어느 앱에서든 {keys}를 눌러 이 상자를 여세요.",
+  "Start a task: type it above and press Enter.":
+    "작업 시작: 위에 입력하고 Enter를 누르세요.",
+  "Try {phrase}": "{phrase} 해 보기",
+  "Ask Jarvis to do something": "Jarvis에게 할 일을 말하세요",
 };
 
 const simplifiedChinese = {
@@ -2625,6 +2654,35 @@ const simplifiedChinese = {
     "每个回答的文字都会用你的密钥发送给 OpenAI，会产生少量费用。没有连接时，由{computer}上的语音朗读。",
   "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
     "OpenAI 的语音需要 OpenAI 密钥，可在“模型”中添加。在此之前，由{computer}上的语音朗读。",
+  "What is sent, and to whom": "发送什么，发给谁",
+  "Nothing leaves {computer} until you agree.":
+    "在你同意之前，不会有任何内容离开{computer}。",
+  "While it works on a request, Jarvis sends your screen, your words and your voice to {service}.":
+    "处理请求时，Jarvis 会将你的屏幕、文字和声音发送给 {service}。",
+  "While it works on a request, Jarvis sends your screen and your words to {service}. Your voice stays on {computer}.":
+    "处理请求时，Jarvis 会将你的屏幕和文字发送给 {service}。你的声音留在{computer}上。",
+  "Between requests nothing is sent. You can share just one window, or change your AI, in Settings.":
+    "没有请求时不会发送任何内容。你可以在设置中只共享一个窗口，或更换 AI。",
+  "I understand": "我明白了",
+  "Let Jarvis use your mouse?": "让 Jarvis 使用你的鼠标吗？",
+  "Drive is faster. Background leaves your pointer alone.":
+    "操控模式更快。后台模式不会动你的指针。",
+  "Drive uses your real mouse and keyboard while it acts.":
+    "操控模式在操作时使用你真实的鼠标和键盘。",
+  "Press Esc to stop it. Touch the mouse or keyboard to pause it.":
+    "按 Esc 停止。动一下鼠标或键盘即可暂停。",
+  "Background works behind your windows and never moves your pointer.":
+    "后台模式在窗口后面工作，不会移动你的指针。",
+  "Switch any time in Settings.": "可随时在设置中切换。",
+  "Use Background instead": "改用后台模式",
+  "Use Drive": "使用操控模式",
+  "First task": "第一个任务",
+  "Start a task: type it above and press Enter, or press {keys} in any app to open this box.":
+    "开始任务：在上方输入并按 Enter，或在任意应用中按 {keys} 打开此框。",
+  "Start a task: type it above and press Enter.":
+    "开始任务：在上方输入并按 Enter。",
+  "Try {phrase}": "试试 {phrase}",
+  "Ask Jarvis to do something": "让 Jarvis 做点什么",
 };
 
 const traditionalChinese = {
@@ -3911,6 +3969,35 @@ const traditionalChinese = {
     "每個回答的文字都會用你的金鑰傳送給 OpenAI，會產生少量費用。沒有連線時，由{computer}上的語音朗讀。",
   "OpenAI’s voices need an OpenAI key, which you can add under Models. Until then a voice on {computer} speaks.":
     "OpenAI 的語音需要 OpenAI 金鑰，可在「模型」中加入。在此之前，由{computer}上的語音朗讀。",
+  "What is sent, and to whom": "傳送什麼，傳給誰",
+  "Nothing leaves {computer} until you agree.":
+    "在你同意之前，不會有任何內容離開{computer}。",
+  "While it works on a request, Jarvis sends your screen, your words and your voice to {service}.":
+    "處理要求時，Jarvis 會將你的螢幕、文字和聲音傳送給 {service}。",
+  "While it works on a request, Jarvis sends your screen and your words to {service}. Your voice stays on {computer}.":
+    "處理要求時，Jarvis 會將你的螢幕和文字傳送給 {service}。你的聲音留在{computer}上。",
+  "Between requests nothing is sent. You can share just one window, or change your AI, in Settings.":
+    "沒有要求時不會傳送任何內容。你可以在設定中只分享一個視窗，或更換 AI。",
+  "I understand": "我明白了",
+  "Let Jarvis use your mouse?": "讓 Jarvis 使用你的滑鼠嗎？",
+  "Drive is faster. Background leaves your pointer alone.":
+    "操控模式較快。背景模式不會動你的指標。",
+  "Drive uses your real mouse and keyboard while it acts.":
+    "操控模式在操作時使用你真實的滑鼠和鍵盤。",
+  "Press Esc to stop it. Touch the mouse or keyboard to pause it.":
+    "按 Esc 停止。動一下滑鼠或鍵盤即可暫停。",
+  "Background works behind your windows and never moves your pointer.":
+    "背景模式在視窗後面運作，不會移動你的指標。",
+  "Switch any time in Settings.": "可隨時在設定中切換。",
+  "Use Background instead": "改用背景模式",
+  "Use Drive": "使用操控模式",
+  "First task": "第一個任務",
+  "Start a task: type it above and press Enter, or press {keys} in any app to open this box.":
+    "開始工作：在上方輸入並按 Enter，或在任何 App 中按 {keys} 開啟此方塊。",
+  "Start a task: type it above and press Enter.":
+    "開始工作：在上方輸入並按 Enter。",
+  "Try {phrase}": "試試 {phrase}",
+  "Ask Jarvis to do something": "讓 Jarvis 做點什麼",
 };
 
 const translations = {
