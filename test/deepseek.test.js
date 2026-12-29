@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { DeepSeek, deepseekModels } = require("../app/deepseek");
-const { longPause } = require("../app/commands");
+const { longPause, maxRounds } = require("../app/commands");
 const {
   availableKey,
   saveConfig,
@@ -326,7 +326,7 @@ test("DeepSeek discards a correction after Stop or a change of target", async ()
   }
 });
 
-test("DeepSeek counts the correction toward the 20-round limit", async () => {
+test("DeepSeek counts the correction toward the round limit", async () => {
   let calls = 0,
     actions = 0;
   const errors = [];
@@ -341,8 +341,8 @@ test("DeepSeek counts the correction toward the 20-round limit", async () => {
     },
   ).ask("Wait for the page");
   assert.deepEqual(errors, [longPause]);
-  assert.equal(calls, 20);
-  assert.equal(actions, 19);
+  assert.equal(calls, maxRounds);
+  assert.equal(actions, maxRounds - 1);
 });
 
 test("DeepSeek failures name DeepSeek", async () => {

@@ -31,6 +31,7 @@ if (process.platform === "win32")
     if (!appNames.includes(name)) appNames.push(name);
 // Names models often use for the same programs.
 const aliases = {
+  calc: "calculator",
   safari: "browser",
   "web browser": "browser",
   "default browser": "browser",
@@ -174,9 +175,12 @@ function local(input, language, platform = process.platform) {
     if (arrow) return { action: "press", text: arrows[arrow[1]] };
   }
   const text = spoken(input);
-  // "Open up Safari", "open the calculator app" and "open my pictures folder".
+  // "Open up Safari", "launch the calculator app for me" and "open my pictures
+  // folder". Only the names below count, and everything else goes to the AI.
   const open =
-    /^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$/.exec(text);
+    /^(?:(?:i (?:want|need) you to|just|now) )*(?:open|launch|start) (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?(?: (?:for me|now))*$/.exec(
+      text,
+    );
   if (open) {
     const kind = open[2];
     // Whisper sometimes drops the final s in “my Downloads folder”.
@@ -336,7 +340,7 @@ const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 // An AI that never finishes would click and cost money forever. Each request
 // gets this many rounds. Then the person decides if it should go on.
-const maxRounds = 20;
+const maxRounds = 10;
 const longPause =
   "Paused · This is taking a while. Check the screen, then carry on if it’s going well.";
 const tool = {

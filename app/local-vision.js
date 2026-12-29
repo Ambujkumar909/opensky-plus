@@ -311,6 +311,7 @@ class LocalVision {
         text = await this.speech.transcript(audio, signal, pending);
         if (signal.aborted) return;
         if (!text) return noTranscript(this, pending);
+        this.heard?.();
         this.partial?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
@@ -501,6 +502,8 @@ class LocalVision {
           );
         const result = await view.act(checked);
         if (signal.aborted) return;
+        const shown = this.shown?.();
+        if (shown) return this.answer(text, shown);
         if (!view.unsent) past.push(comparison);
         acted = true;
         if (result) messages.push({ role: "user", content: result });

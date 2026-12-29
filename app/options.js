@@ -10,6 +10,8 @@ const flag = (value) => typeof value === "boolean";
 const options = {
   voice: flag,
   autoListen: flag,
+  // Goes on listening after a request. Off, each request needs a new press.
+  keepListening: flag,
   localVoice: flag,
   // A speech model from app/ears.js, or "" for the one that Jarvis brings.
   speechModel: (value) => value === "" || Object.hasOwn(speechModels, value),

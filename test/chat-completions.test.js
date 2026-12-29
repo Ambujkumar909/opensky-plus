@@ -4,7 +4,7 @@ const { CustomGateway, Vercel } = require("../app/vercel");
 const { OpenRouter, OpenRouterText } = require("../app/openrouter");
 const { kind, trouble } = require("../app/trouble");
 const { translate } = require("../app/i18n");
-const { longPause } = require("../app/commands");
+const { longPause, maxRounds } = require("../app/commands");
 
 function makeClient(request, errors, Client = CustomGateway) {
   return new Client(
@@ -587,22 +587,22 @@ test("an AI that does the same thing over and over is stopped", async () => {
   const loop = (plans) => (round) => plans[round % plans.length];
   for (const [plan, runs] of [
     // One more bottle of milk every time, in nearly the same place.
-    [(round) => [click(57 + (round % 3))], 12],
+    [(round) => [click(57 + (round % 3))], maxRounds],
     // Something else came in between.
     [(round) => [round === 2 ? type : click(57)], 6],
     // Typing the same again and again is never what somebody wants.
     [loop([[type]]), 5],
-    // The same two in turns: ten rounds, then the first one a sixth time.
-    [loop([[type], [click(970)]]), 10],
+    // The same two in turns.
+    [loop([[type], [click(970)]]), maxRounds],
     [loop([[click(57), click(480)]]), 5],
     // The same value in one cell after another.
-    [loop([[type, press("tab")]]), 12],
-    [loop([[type, press("down")]]), 12],
+    [loop([[type, press("tab")]]), maxRounds],
+    [loop([[type, press("down")]]), maxRounds],
     // Enter can send it, so that isn't the next cell.
     [loop([[type, press("enter")]]), 5],
     // Reading a long page is no loop, and neither is a list of different things.
-    [loop([[down]]), 20],
-    [(round) => [click(40 * round)], 20],
+    [loop([[down]]), maxRounds],
+    [(round) => [click(40 * round)], maxRounds],
   ]) {
     const errors = [],
       acted = [],
@@ -618,7 +618,7 @@ test("an AI that does the same thing over and over is stopped", async () => {
     client.done = (text) => done.push(text);
     await client.ask("Add milk and bananas to my cart");
     assert.equal(acted.length, runs);
-    if (runs === 20) assert.deepEqual(errors, [longPause]);
+    if (runs === maxRounds) assert.deepEqual(errors, [longPause]);
     else {
       assert.deepEqual(errors, []);
       assert.match(done[0], unsure);
@@ -841,11 +841,179 @@ for (const streamed of [false, true]) {
   });
 }
 
-test("corrections count toward the 20 rounds, however many there are", async () => {
-  const replies = Array.from({ length: 21 }, (_, i) =>
+test("corrections count toward the round limit, however many there are", async () => {
+  const replies = Array.from({ length: maxRounds + 1 }, (_, i) =>
     planned("call-" + i, clickAt(i % 2 ? i * 40 : 1920)),
   );
   const log = await answered(replies, { text: "Play the game" });
-  assert.deepEqual([log.sent.length, log.acts.length], [20, 10]);
+  assert.deepEqual(
+    [log.sent.length, log.acts.length],
+    [maxRounds, maxRounds / 2],
+  );
   assert.deepEqual(log.errors, [longPause]);
+});
+
+// One reply that does the whole job, then one that only says so.
+const sum = [
+  { action: "open", text: "calculator", effect: "none" },
+  { action: "type", text: "12*8", effect: "none" },
+  { action: "press", text: "enter", effect: "none" },
+];
+async function requests(steps, more, over = {}) {
+  let sent = 0;
+  const done = [],
+    errors = [];
+  const client = makeClient(async (_, { body }) => {
+    const { finish } = JSON.parse(body).tools[0].function.parameters.properties;
+    assert.equal(!!finish, !!client.settled);
+    if (sent++)
+      return Response.json({
+        choices: [{ message: { content: "Looked again." } }],
+      });
+    return toolResponse(JSON.stringify({ steps, ...more }));
+  }, errors);
+  Object.assign(client, { act: async () => {}, settled: () => true }, over);
+  client.done = (text) => done.push(text);
+  await client.ask("Work out 12 times 8");
+  assert.deepEqual(errors, []);
+  return [sent, done[0]];
+}
+
+test("steps that finish a request need no second one to say so", async () => {
+  const finish = "12 times 8 is 96.";
+  assert.deepEqual(await requests(sum, { finish }), [1, finish]);
+  assert.deepEqual((await requests(sum, {}))[0], 2);
+  // Not if anything is in doubt.
+  for (const [steps, more, over] of [
+    [sum, { finish }, { settled: () => false }],
+    [sum, { finish }, { settled: undefined }],
+    [sum, { finish: " " }],
+    [sum, { finish: true }],
+    [[{ ...sum[2], effect: "send" }], { finish }],
+    // The second click waits for a new picture, so it hasn't run yet.
+    [
+      [
+        { action: "click", x: 5, y: 5, effect: "none" },
+        { action: "click", x: 9, y: 9, effect: "none" },
+      ],
+      { finish },
+    ],
+  ])
+    assert.deepEqual(await requests(steps, more, over), [2, "Looked again."]);
+});
+
+test("a dry run asks the AI once, then shows its steps", async () => {
+  const shown = "Open calculator\nPractice mode";
+  assert.deepEqual(await requests(sum, {}, { shown: () => shown }), [1, shown]);
+});
+
+test("OpenRouter says which limit it is, and waits only for a short one", async () => {
+  const limited = (message, { metadata, headers } = {}) =>
+    Response.json(
+      { error: { code: 429, message, metadata } },
+      { status: 429, headers },
+    );
+  const answer = () =>
+    Response.json({ choices: [{ message: { content: "Done." } }] });
+  const day = "Rate limit exceeded: free-models-per-day. Add 10 credits";
+  const soon = { "Retry-After": "0.01" };
+  const upstream = { metadata: { provider_name: "Example" } };
+  for (const [replies, sent, said, kindOf] of [
+    // Nothing to wait for, whatever the header says.
+    [[limited(day, { headers: soon })], 1, /today’s free OpenRouter/, "free"],
+    [
+      [limited("Rate limit exceeded: free-models-per-min.")],
+      1,
+      /one minute/,
+      "free",
+    ],
+    [
+      [limited("Provider returned error", upstream)],
+      1,
+      /busy on OpenRouter/,
+      "busy",
+    ],
+    [[limited("Rate limit exceeded")], 1, /rate limit reached/, "limit"],
+    // Too long to keep somebody waiting.
+    [
+      [limited("Rate limit exceeded", { headers: { "Retry-After": "60" } })],
+      1,
+      /rate limit/,
+      "limit",
+    ],
+    [
+      [
+        limited("Provider returned error", { ...upstream, headers: soon }),
+        answer(),
+      ],
+      2,
+    ],
+    [
+      [
+        limited("Rate limit exceeded: free-models-per-min.", {
+          metadata: { headers: { "X-RateLimit-Reset": Date.now() + 1500 } },
+        }),
+        answer(),
+      ],
+      2,
+    ],
+    // A refused request counts too, so there is no third one.
+    [
+      [
+        limited("Provider returned error", { ...upstream, headers: soon }),
+        limited("Provider returned error", { ...upstream, headers: soon }),
+      ],
+      2,
+      /busy on OpenRouter/,
+      "busy",
+    ],
+  ]) {
+    const errors = [],
+      done = [],
+      status = [];
+    let calls = 0;
+    const client = makeClient(
+      async () => replies[calls++],
+      errors,
+      OpenRouterText,
+    );
+    client.done = (text) => done.push(text);
+    client.status = (text) => status.push(text);
+    await client.ask("What is on screen?");
+    assert.equal(calls, sent);
+    if (said) {
+      assert.match(errors[0], said);
+      const page = trouble(errors[0], {
+        connection: "openrouter",
+        platform: "win32",
+        tr: (text, values) => translate("en", text, values),
+      });
+      assert.equal(page.id ?? kindOf, kindOf);
+      if (kindOf !== "limit") assert.equal(page.text, errors[0]);
+    } else assert.deepEqual([errors, done], [[], ["Done."]]);
+    assert.equal(status.includes("Waiting for the AI service…"), sent === 2);
+  }
+});
+
+test("Stop ends a wait for OpenRouter at once", async () => {
+  let calls = 0;
+  const errors = [];
+  const client = makeClient(
+    async () => {
+      calls++;
+      return Response.json(
+        {
+          error: { code: 429, message: "x", metadata: { provider_name: "y" } },
+        },
+        { status: 429, headers: { "Retry-After": "15" } },
+      );
+    },
+    errors,
+    OpenRouterText,
+  );
+  client.status = (text) =>
+    text.startsWith("Waiting") && setImmediate(() => client.interrupt());
+  await client.ask("What is on screen?");
+  assert.equal(calls, 1);
+  assert.deepEqual(errors, []);
 });

@@ -500,6 +500,7 @@ class Subscription {
       if (this.closed || g !== this.generation) return;
       this.voiceTurn = null;
       if (!text) return noTranscript(this, pending);
+      this.heard?.();
       this.partial?.(text);
       const workflow = this.workflow?.(text);
       if (workflow) {
@@ -529,6 +530,7 @@ class Subscription {
       if (this.closed || g !== this.generation) return;
       audio = null;
     }
+    if (audio) this.heard?.();
     this.status("Looking…");
     const view = new View(this);
     const shot = await view.read(() => !this.closed && g === this.generation);

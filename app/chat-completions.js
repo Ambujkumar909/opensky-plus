@@ -1,3 +1,4 @@
+const { setTimeout: delay } = require("node:timers/promises");
 const { conversation } = require("./conversation");
 const { untrusted } = require("./certificates");
 const { Speech, noTranscript } = require("./speech");
@@ -19,6 +20,7 @@ const {
   repeats,
   maxRounds,
   longPause,
+  nextLook,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 
@@ -68,8 +70,7 @@ function requestFailure(error) {
 // Skipping a few songs takes the same click too, so allow some. One button
 // after another, with nothing in between, can be a year in a calendar. So can
 // the same value in one cell after another.
-const mostRepeats = 5,
-  mostInARow = 12;
+const mostRepeats = 5;
 const movesOn = ([step, key, ...more]) =>
   step?.action === "type" &&
   key?.action === "press" &&
@@ -104,6 +105,8 @@ function callsIn(message, seen, label) {
   return calls;
 }
 class ChatCompletions {
+  // The desktop tool offers “finish” only where this loop reads it.
+  finishes = true;
   constructor(key, callbacks, request = fetch) {
     Object.assign(this, callbacks);
     this.shortcuts ??= new LocalCommands();
@@ -139,6 +142,7 @@ class ChatCompletions {
         text = await this.speech.transcript(audio, turn.signal, pending);
         if (turn.signal.aborted) return;
         if (!text) return noTranscript(this, pending);
+        this.heard?.();
         this.partial?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
@@ -167,6 +171,7 @@ class ChatCompletions {
         if (turn.signal.aborted) return;
         audio = null;
       }
+      if (audio) this.heard?.();
       // “I meant green” about unfinished work asks for that work, not an answer.
       const dialogue =
         !audio &&
@@ -215,16 +220,24 @@ class ChatCompletions {
           messages.push({ role: "user", content });
         }
         this.status("Thinking…");
-        const requestSignal = AbortSignal.any([
-          turn.signal,
-          AbortSignal.timeout(90000),
-        ]);
-        const res = await this.post(messages, dialogue, requestSignal).catch(
-          (e) => {
-            throw Error(this.failure(e));
-          },
-        );
-        if (!res.ok) throw await this.refused(res, requestSignal, label);
+        let requestSignal, res;
+        for (let waited = false; ; waited = true) {
+          requestSignal = AbortSignal.any([
+            turn.signal,
+            AbortSignal.timeout(90000),
+          ]);
+          res = await this.post(messages, dialogue, requestSignal).catch(
+            (e) => {
+              throw Error(this.failure(e));
+            },
+          );
+          if (res.ok) break;
+          const error = await this.refused(res, requestSignal, label);
+          if (!error.wait || waited) throw error;
+          this.status("Waiting for the AI service…");
+          await delay(error.wait * 1000, undefined, { signal: turn.signal });
+          this.status("Thinking…");
+        }
         let message, calls, answer, next;
         try {
           message = await this.read(
@@ -289,6 +302,7 @@ class ChatCompletions {
           return;
         }
         box = next.box;
+        const { finish } = readArguments(calls[0]);
         const steps = view.forComparison(next.steps ?? []);
         const same = (before) => repeats(before, steps);
         const known = past.filter(same).length;
@@ -296,12 +310,30 @@ class ChatCompletions {
           (movesOn(steps) ||
             (steps.length === 1 && steps[0].action === "click")) &&
           past.slice(-known).every(same);
-        if (known >= (inARow ? mostInARow : mostRepeats)) return cannotTell();
+        if (known >= mostRepeats && !inARow) return cannotTell();
         const result = box
           ? "Read only. No input sent."
           : await view.act(next.steps);
         if (turn.signal.aborted) return;
         if (!box && !view.unsent) acted = true;
+        // Nothing more to see: the steps were only shown, or they were the last
+        // ones and all of them worked. Another picture would only cost more.
+        const last =
+          !box &&
+          (this.shown?.() ||
+            (typeof finish === "string" &&
+              finish.trim() &&
+              !view.unsent &&
+              nextLook(next.steps) === next.steps.length &&
+              next.steps.every(({ effect }) => effect === "none") &&
+              this.settled?.() &&
+              finish.trim()));
+        if (last) {
+          this.unfinished = null;
+          this.remember(text, last);
+          this.done(last);
+          return;
+        }
         // Scrolling on is no sign of trouble. One more item in the cart is.
         if (!view.unsent && steps.some(leavesTraces)) past.push(steps);
         messages.at(-1).content.splice(1);

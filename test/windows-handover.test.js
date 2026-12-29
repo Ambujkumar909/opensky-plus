@@ -358,6 +358,10 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         barTyped: (input) => barTyped(input),
         set busy(value) { busy = value; },
         set asks(value) { config.reviewMode = value; },
+        closeEars: () => closeEars(),
+        set mode(value) { config.mode = value; },
+        hear: (bytes) => ipcMain.listeners("audio")[0]({}, bytes),
+        set keepListening(value) { config.keepListening = value; },
         set previous(value) { previous = value; },
         get voice() { return voice; },
         get connected() { return !!live; },
@@ -378,7 +382,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     { platform: "win32", env: {}, argv: [] },
     Object.assign(state, { bar, locale }),
     (run, ms) => {
-      if (ms !== 600) return;
+      if (![600, 2000, 12000].includes(ms)) return;
       const timer = {};
       state.later(ms, () => !timer.over && run());
       return timer;
@@ -1097,24 +1101,27 @@ function twoScreens(t) {
   return desk;
 }
 
-test("voice can press a verified button while I type on the other screen", async (t) => {
-  const desk = twoScreens(t);
-  await desk.api.listen();
-  await desk.api.look();
-  desk.down.add(A);
-  desk.api.arm();
-  await desk.tick();
-  assert.deepEqual(ends(desk), []);
-  await desk.api.act([click]);
-  assert.deepEqual(desk.anchor, { x: -500, y: 500 });
-  assert.equal(desk.proposal.item.name, "Play");
-  assert.ok(!desk.proposal.app, "the app I am typing in is not the editor");
-  assert.equal(desk.pressed.length, 1);
-  assert.equal(desk.pressed[0].window, "video");
-  assert.deepEqual(desk.pressed[0].at, desk.anchor);
-  assert.equal(desk.front, "notes");
-  assert.deepEqual(desk.sent, []);
-});
+for (const closed of [false, true])
+  test(`voice can press a verified button while I type on the other screen, microphone ${closed ? "closed" : "open"}`, async (t) => {
+    const desk = twoScreens(t);
+    await desk.api.listen();
+    if (closed) desk.api.closeEars();
+    assert.equal(desk.api.voice, !closed);
+    await desk.api.look();
+    desk.down.add(A);
+    desk.api.arm();
+    await desk.tick();
+    assert.deepEqual(ends(desk), []);
+    await desk.api.act([click]);
+    assert.deepEqual(desk.anchor, { x: -500, y: 500 });
+    assert.equal(desk.proposal.item.name, "Play");
+    assert.ok(!desk.proposal.app, "the app I am typing in is not the editor");
+    assert.equal(desk.pressed.length, 1);
+    assert.equal(desk.pressed[0].window, "video");
+    assert.deepEqual(desk.pressed[0].at, desk.anchor);
+    assert.equal(desk.front, "notes");
+    assert.deepEqual(desk.sent, []);
+  });
 
 test("voice can answer and press a button in another visible app on a single screen", async (t) => {
   const desk = twoScreens(t);
@@ -1975,7 +1982,7 @@ test("a spoken local launch stays local and cannot claim an unverified result", 
   await new Promise(setImmediate);
   assert.deepEqual(desk.opened, ["https://www.google.com"]);
   assert.deepEqual(desk.ended, [{ kind: "note", text: "Did that work?" }]);
-  assert.equal(desk.api.voice, true);
+  assert.equal(desk.api.voice, false);
   desk.api.stop();
 });
 
@@ -2265,8 +2272,39 @@ test("only a final standalone spoken Stop closes the session before any picture 
   }
 });
 
+test("one press of the microphone is for one request", async (t) => {
+  for (const keep of [false, true]) {
+    const { desk, client } = await spokenRequest(t);
+    desk.api.keepListening = keep;
+    const heard = [];
+    client.point = async (text) => !!heard.push(text);
+    client.speech.recognize = async () => "circle the menu";
+    // The renderer can still have some sound on its way.
+    const room = (blocks, loud) => {
+      const pcm = Buffer.alloc(640, loud ? 20 : 0);
+      for (let i = 0; i < blocks; i++) desk.api.hear(pcm);
+    };
+    for (let i = 0; i < 3; i++) {
+      room(10, true);
+      room(60);
+      room(10, true);
+      await new Promise(setImmediate);
+      room(60);
+      await new Promise(setImmediate);
+    }
+    assert.equal(desk.api.voice, keep);
+    // Nothing is left that a later step would wait for.
+    if (!keep)
+      assert.equal(client.speech.unclear || client.speech.active, false);
+    // What the room says next is another request only for people who want that.
+    assert.ok(keep ? heard.length > 1 : heard.length === 1);
+    desk.api.stop();
+  }
+});
+
 test("a preview or pause after Stop still allows a longer spoken request", async (t) => {
   const { desk, client, push } = await spokenRequest(t);
+  desk.api.keepListening = true;
   const heard = [];
   client.point = async (text) => {
     heard.push(text);
@@ -2762,4 +2800,46 @@ test("a pause reads the same in every language", async (t) => {
     assert.equal(notice.right.act, "carry");
     assert.doesNotMatch(notice.text, /target|Ask again/);
   }
+});
+
+test("the microphone closes when nobody says anything", async (t) => {
+  for (const keep of [false, true]) {
+    const desk = desktop(t);
+    desk.api.keepListening = keep;
+    desk.api.localVoice().voiceReady = async () => {};
+    await desk.startVoice();
+    assert.equal(desk.api.voice, true);
+    await desk.pass(13000);
+    assert.equal(desk.api.voice, keep);
+    desk.api.stop();
+  }
+});
+
+test("a dry run hands its steps back once, and only its own", async (t) => {
+  const desk = desktop(t);
+  const client = desk.api.localVoice();
+  desk.front = "editor";
+  desk.barFocused = false;
+  const steps = [{ action: "press", text: "enter" }];
+  desk.api.mode = "rehearse";
+  await desk.api.look();
+  await client.act(steps);
+  assert.deepEqual(desk.sent, []);
+  // Whoever doesn't collect it leaves nothing behind for the next request.
+  desk.api.mode = "act";
+  await desk.api.look();
+  await client.act(steps);
+  assert.equal(desk.sent.length, 1);
+  assert.equal(client.shown(), "");
+  assert.equal(typeof client.settled(), "boolean");
+  desk.api.mode = "rehearse";
+  await desk.api.look();
+  await client.act(steps);
+  assert.match(
+    client.shown(),
+    /Press Enter.*\nPractice mode: nothing was really done\.$/s,
+  );
+  assert.equal(client.shown(), "");
+  assert.equal(desk.sent.length, 1);
+  desk.api.stop();
 });

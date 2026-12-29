@@ -209,7 +209,7 @@ During the voice trial in setup, leaving the step, closing setup or pressing **S
 
 ### When Jarvis starts
 
-On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar, opening Settings or opening setup turns it off. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Jarvis opens**. If you set up an earlier version and it was off there, it stays off.
+The microphone is on only after you press it or hold the talk keys. It turns off once Jarvis has your request, or after 12 seconds without words. Hiding the bar, opening Settings or opening setup turns it off too. Your computer shows its own microphone sign while it’s on. Under **Settings → Voice** you can turn on **Start listening when Jarvis opens** and **Keep listening after a request**. With the second one on, everything it hears becomes a request, and that includes other people and a video.
 
 **A live conversation doesn’t start by itself,** because it sends your voice and your selected screen to that company. Neither does ChatGPT when it hears you directly. You can turn it on in the same place. Switching to another AI turns it off again.
 

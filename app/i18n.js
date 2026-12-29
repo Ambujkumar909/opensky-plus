@@ -1373,6 +1373,17 @@ const korean = {
     "그 목록에 있는 작업은 이미 모두 끝났습니다.",
   "Ask Jarvis for something, and each step shows up here.":
     "Jarvis에게 무언가를 요청하면 각 단계가 여기에 표시됩니다.",
+  "Keep listening after a request": "요청 후에도 계속 듣기",
+  "Off: the microphone closes once Jarvis has your request. On: everything it hears becomes a request.":
+    "끔: Jarvis가 요청을 들으면 마이크가 꺼집니다. 켬: 들리는 모든 말이 요청이 됩니다.",
+  "You’ve used today’s free OpenRouter requests. They come back tomorrow, or choose a paid model.":
+    "오늘의 무료 OpenRouter 요청을 모두 사용했습니다. 내일 다시 생기며, 유료 모델을 선택할 수도 있습니다.",
+  "That was too many free OpenRouter requests in one minute. Wait a minute, then try again.":
+    "1분 동안 무료 OpenRouter 요청이 너무 많았습니다. 1분 기다린 후 다시 시도하세요.",
+  "This model is busy on OpenRouter right now. It isn’t your limit. Try again soon, or choose another model.":
+    "지금 OpenRouter에서 이 모델의 사용량이 많습니다. 사용자의 한도 문제가 아닙니다. 잠시 후 다시 시도하거나 다른 모델을 선택하세요.",
+  "This model is busy": "이 모델은 지금 바쁩니다",
+  "Waiting for the AI service…": "AI 서비스를 기다리는 중…",
 };
 
 const simplifiedChinese = {
@@ -2690,6 +2701,17 @@ const simplifiedChinese = {
   "Everything on that list is already done.": "该列表中的任务已全部完成。",
   "Ask Jarvis for something, and each step shows up here.":
     "让 Jarvis 做点什么，每一步都会显示在这里。",
+  "Keep listening after a request": "收到请求后继续聆听",
+  "Off: the microphone closes once Jarvis has your request. On: everything it hears becomes a request.":
+    "关闭：Jarvis 收到请求后就会关闭麦克风。开启：它听到的每句话都会成为请求。",
+  "You’ve used today’s free OpenRouter requests. They come back tomorrow, or choose a paid model.":
+    "今天的 OpenRouter 免费请求已用完。明天会恢复，或者选择付费模型。",
+  "That was too many free OpenRouter requests in one minute. Wait a minute, then try again.":
+    "一分钟内的 OpenRouter 免费请求过多。请等一分钟后重试。",
+  "This model is busy on OpenRouter right now. It isn’t your limit. Try again soon, or choose another model.":
+    "此模型目前在 OpenRouter 上很繁忙。这不是你的限额问题。请稍后重试，或选择其他模型。",
+  "This model is busy": "此模型正忙",
+  "Waiting for the AI service…": "正在等待 AI 服务…",
 };
 
 const traditionalChinese = {
@@ -4008,6 +4030,17 @@ const traditionalChinese = {
   "Everything on that list is already done.": "該清單中的任務已全部完成。",
   "Ask Jarvis for something, and each step shows up here.":
     "請 Jarvis 做點什麼，每一步都會顯示在這裡。",
+  "Keep listening after a request": "收到請求後繼續聆聽",
+  "Off: the microphone closes once Jarvis has your request. On: everything it hears becomes a request.":
+    "關閉：Jarvis 收到請求後就會關閉麥克風。開啟：它聽到的每句話都會成為請求。",
+  "You’ve used today’s free OpenRouter requests. They come back tomorrow, or choose a paid model.":
+    "今天的 OpenRouter 免費請求已用完。明天會恢復，或者選擇付費模型。",
+  "That was too many free OpenRouter requests in one minute. Wait a minute, then try again.":
+    "一分鐘內的 OpenRouter 免費請求過多。請等一分鐘後重試。",
+  "This model is busy on OpenRouter right now. It isn’t your limit. Try again soon, or choose another model.":
+    "此模型目前在 OpenRouter 上很繁忙。這不是你的限額問題。請稍後重試，或選擇其他模型。",
+  "This model is busy": "此模型正忙",
+  "Waiting for the AI service…": "正在等待 AI 服務…",
 };
 
 const translations = {

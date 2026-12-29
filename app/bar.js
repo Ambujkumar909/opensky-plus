@@ -462,16 +462,20 @@ function hold(down) {
       if (mode === "listening") show("idle");
     }, 8000);
 }
-// The microphone goes off, and the answer stays.
-function endHold() {
-  if (!released) return;
+// The microphone goes off, and the work or the answer stays.
+function closeEars() {
   released = false;
   clearTimeout(releaseTimer);
-  if (!voice) return;
   version++;
   closeMicrophone();
   voice = audioReady = waiting = false;
-  sky.send("stop", "said");
+  refresh();
+}
+function endHold() {
+  if (!released) return;
+  const open = voice;
+  closeEars();
+  if (open) sky.send("stop", "said");
 }
 let silent = false;
 async function startVoice(automatic, trialId) {
@@ -967,6 +971,9 @@ sky.on("ui", async (name, data) => {
       break;
     case "held":
       hold(data);
+      break;
+    case "ears":
+      closeEars();
       break;
     case "boxed":
       if (mode !== "listening" && mode !== "working") show("idle");

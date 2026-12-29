@@ -1788,6 +1788,15 @@ app
       '$("words").offsetWidth > 0 && innerWidth > 241 && $("stop").getBoundingClientRect().right <= innerWidth',
     );
     const idle = "!voice && !stream && !context";
+    // Once it has the request, the microphone closes and the work stays.
+    bar.webContents.send("ui", "busy", true);
+    bar.webContents.send("ui", "status", "Looking…");
+    await check('mode === "working"');
+    bar.webContents.send("ui", "ears");
+    await check(`${idle} && mode === "working" && !$("stop").hidden`);
+    bar.webContents.send("ui", "busy", false);
+    bar.webContents.send("ui", "opened");
+    await check('voice && audioReady && mode === "listening"');
     await run('$("stop").click()');
     await check(idle);
     console.log("Automatic listening with synthetic audio and Stop passed");

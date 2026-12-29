@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const LocalVision = require("../app/local-vision");
 const { trouble } = require("../app/trouble");
-const { longPause } = require("../app/commands");
+const { longPause, maxRounds } = require("../app/commands");
 const { translate } = require("../app/i18n");
 
 const ok = (data) => ({ ok: true, json: async () => data });
@@ -822,7 +822,7 @@ test("the on-device schema allows references only with sharing, and compares fre
   }
 });
 
-test("a model in Studio pauses after 20 rounds instead of calling it a failure", async () => {
+test("a model in Studio pauses after ten rounds instead of calling it a failure", async () => {
   let calls = 0;
   const acted = [];
   const { client, errors } = setup(
@@ -838,6 +838,6 @@ test("a model in Studio pauses after 20 rounds instead of calling it a failure",
     },
   );
   await client.ask("Play the game");
-  assert.equal(acted.length, 20);
+  assert.equal(acted.length, maxRounds);
   assert.deepEqual(errors, [longPause]);
 });

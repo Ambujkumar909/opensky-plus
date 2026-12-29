@@ -14,10 +14,10 @@ const askLess = (config) =>
   config.reviewMode === "all" && config.asksLess === undefined
     ? { ...config, reviewMode: "matters", asksLess: false }
     : config;
-// Opening the bar starts listening, unless someone turned that off. A live
-// conversation sends sound and the screen away, so there it waits for a yes.
-const listensOnOpen = (config, { voiceHere, direct }) =>
-  config.voice !== false && (config.autoListen ?? (voiceHere && !direct));
+// The microphone is only on while somebody asks for something. Opening the bar
+// starts it for people who turned that on.
+const listensOnOpen = (config) =>
+  config.voice !== false && config.autoListen === true;
 const names = {
   anthropic: "Anthropic",
   openai: "OpenAI",

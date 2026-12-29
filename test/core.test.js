@@ -6,6 +6,7 @@ const {
   validateModel,
   local,
   longPause,
+  maxRounds,
   nextLook,
 } = require("../app/commands");
 const Live = require("../app/realtime");
@@ -351,17 +352,38 @@ test("Realtime checks for replays from earlier rounds before running the rest of
   }
 });
 
-test("Realtime pauses after 20 rounds instead of calling it a failure", async () => {
+test("Realtime pauses after ten rounds instead of calling it a failure", async () => {
   const { client, ws, events } = setup();
   ws.open();
   await client.ask("play the game");
-  for (let i = 0; i <= 20; i++) {
+  for (let i = 0; i <= maxRounds; i++) {
     const next = done(1, [{ action: "click", effect: "none", x: i, y: 5 }]);
     next.response.id = "r" + i;
     next.response.output[0].call_id = "call" + i;
     const work = client.receive(next);
-    if (i < 20) await work;
+    if (i < maxRounds) await work;
     else await assert.rejects(work, { message: longPause });
   }
-  assert.equal(events.filter(Array.isArray).length, 20);
+  assert.equal(events.filter(Array.isArray).length, maxRounds);
+});
+
+test("opening an app needs no AI, however it is said", () => {
+  for (const text of [
+    "open calculator",
+    "Launch calculator.",
+    "start the calculator",
+    "just open calc",
+    "Open the calculator app for me",
+    "I want you to open calculator",
+    "Hey Jarvis, please open calculator now",
+  ])
+    assert.deepEqual(local(text), { action: "open", text: "calculator" }, text);
+  for (const text of [
+    "don't open calculator",
+    "open calculator and work out 12 times 8",
+    "start the video",
+    "launch the rocket for me",
+    "just calculator",
+  ])
+    assert.equal(local(text), undefined, text);
 });

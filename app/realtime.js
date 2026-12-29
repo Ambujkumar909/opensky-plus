@@ -426,7 +426,7 @@ module.exports = Live;
 module.exports.instructions = instructions;
 // Every look costs seconds. Models that plan well can fill in a field, or
 // several, without one. Jarvis still checks the target before each step.
-const pace = `The result of a call shows the screen after its last step, already settled, so don’t wait or move just to look again. Put steps that need no new look in one call: click a field, primary+a, type, tab, type. A click needs a picture from after the last change, so a call ends before its second click, and before a click that follows typing, a key, a scroll or an app launch. Use tab to reach the next field in the same call. Once the picture shows the result, answer without checking again.`;
+const pace = `The result of a call shows the screen after its last step, already settled, so don’t wait or move just to look again. Put steps that need no new look in one call: click a field, primary+a, type, tab, type. A click needs a picture from after the last change, so a call ends before its second click, and before a click that follows typing, a key, a scroll or an app launch. Use tab to reach the next field in the same call. To work something out, open the calculator, type the whole sum and press enter in one call. Every call costs the user a request, so use as few as you can. Once the picture shows the result, answer without checking again.`;
 // How to understand people. The words often come from a speech recognizer.
 const manner = `
 Requests are often spoken, and the recognizer mishears words. When a word doesn’t fit, find the similar-sounding one that fits the request and the screen, such as “undo” for “undue”, and act on that. A new request can correct or continue the one before it. Keep the parts it leaves alone.

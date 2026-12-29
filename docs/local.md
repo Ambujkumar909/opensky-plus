@@ -87,7 +87,7 @@ Whisper can mishear you. A spoken command can click or type as soon as it’s re
 
 **If voice seems stuck**, press **Stop** and type `label Hello`. If the label appears, try speaking again. The bar shows **Starting voice…** until it can hear you. Check for a microphone prompt if it stays there.
 
-If the microphone disconnects or stops delivering audio for five seconds, Jarvis ends the session and releases screen sharing. A quiet room is fine. If Whisper receives audio but can’t recognize a command, Jarvis keeps listening and lets you try again or type it.
+If the microphone disconnects or stops delivering audio for five seconds, Jarvis ends the session and releases screen sharing. A quiet room is fine. If Whisper receives audio but can’t recognize a command, it lets you try again or type it. After 12 seconds without words, the microphone turns off.
 
 If voice can’t start, the bar says why and offers **Try again** or **Type instead**. An address like `127.0.0.1` is on your computer, not a download link.
 

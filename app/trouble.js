@@ -64,6 +64,8 @@ function kind(message, connection) {
     // Some services fold a lost connection into their advice about the key.
     if (!/network/i.test(message)) return "key";
   }
+  if (/free OpenRouter requests/.test(message)) return "free";
+  if (/^This model is busy/.test(message)) return "busy";
   if (/rate limit|quota|more credits|usage limit/i.test(message))
     return "limit";
   // Speech has a program of its own, whichever AI answers. Its messages say
@@ -170,6 +172,19 @@ function trouble(message, { connection, platform, tr, original = message }) {
             : "Check your credit with {service}, or try again soon. Quick commands still work.",
       left: dismiss("OK"),
       right: another,
+    },
+    // Not the usual advice about credit, because more of it isn't the answer.
+    free: {
+      title: "You’ve reached your {service} limit",
+      text: original,
+      left: dismiss("OK"),
+      right: another,
+    },
+    busy: {
+      title: "This model is busy",
+      text: original,
+      left: another,
+      right: retry,
     },
     key: {
       title: "{service} didn’t accept your key",

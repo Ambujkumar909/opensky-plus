@@ -21,8 +21,24 @@ const wrongCloseup = {
     "This already is a close-up. Act at one point in it, or wait to return to the full screen.",
   used: "There are no close-ups left for this request. Decide from the full screen.",
 };
-const desktopTool = (client) =>
-  modelTool(client, typeof client.zoom === "function" ? zoomInstructions : "");
+function desktopTool(client) {
+  const tool = modelTool(
+    client,
+    typeof client.zoom === "function" ? zoomInstructions : "",
+  );
+  if (!client.finishes || !client.settled) return tool;
+  const { properties } = tool.parameters;
+  // Without it, every request ends with one more picture that only says “done”.
+  const finish = {
+    type: "string",
+    description:
+      "Only if these steps complete the whole request and nothing has to be read or checked on the screen afterwards: a short answer for the user. Jarvis then checks the steps itself and ends the request. Leave it out if the answer is still to come on the screen.",
+  };
+  return {
+    ...tool,
+    parameters: { ...tool.parameters, properties: { ...properties, finish } },
+  };
+}
 
 function validRegion(region) {
   const { x, y, w, h } = region ?? {};

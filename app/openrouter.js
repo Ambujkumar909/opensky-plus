@@ -24,8 +24,39 @@ function quick(model, known) {
   return effort ? { reasoning: { effort } } : {};
 }
 
+// One status for three limits. The free one of the day is over until tomorrow,
+// the one of the minute soon passes, and a busy model isn’t the person's limit.
+// Even a refused request counts for the day, so ask again only once, and only
+// when it says that the wait is short.
+const limits = {
+  day: "You’ve used today’s free OpenRouter requests. They come back tomorrow, or choose a paid model.",
+  minute:
+    "That was too many free OpenRouter requests in one minute. Wait a minute, then try again.",
+  busy: "This model is busy on OpenRouter right now. It isn’t your limit. Try again soon, or choose another model.",
+};
+const longestWait = 20;
+async function overLimit(res, signal, label) {
+  const { reason = "", metadata } = await refusal(res, signal);
+  const header = (name) =>
+    Number(res.headers.get(name) ?? metadata?.headers?.[name] ?? NaN);
+  const which = /free-models-per-day/i.test(reason)
+    ? "day"
+    : /per-min/i.test(reason)
+      ? "minute"
+      : metadata?.provider_name || metadata?.provider_code
+        ? "busy"
+        : null;
+  const error = which ? Error(limits[which]) : serviceError(label, 429);
+  if (which === "day") return error;
+  const reset = (header("X-RateLimit-Reset") - Date.now()) / 1000;
+  const wait = header("Retry-After") || (which === "minute" ? reset : NaN);
+  if (wait > 0 && wait <= longestWait) error.wait = wait;
+  return error;
+}
+
 // A used-up budget gets the same status as a request that it blocked.
 async function refused(res, signal, label) {
+  if (res.status === 429) return overLimit(res, signal, label);
   if (res.status !== 403) return serviceError(label, res.status);
   const { reason, limited } = await refusal(res, signal);
   const usedUp = limited || /^(?:Key|Budget) limit exceeded\b/.test(reason);

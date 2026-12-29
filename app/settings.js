@@ -540,6 +540,16 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
+      prefs.voice &&
+        !isLive(prefs.provider) &&
+        toggles(
+          tr("Keep listening after a request"),
+          tr(
+            "Off: the microphone closes once Jarvis has your request. On: everything it hears becomes a request.",
+          ),
+          prefs.keepListening,
+          attempt((on) => set("keepListening", on)),
+        ),
       ...[hearing()].flat(),
     ];
   },

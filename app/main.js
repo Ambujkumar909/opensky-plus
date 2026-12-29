@@ -1171,10 +1171,8 @@ function settings() {
     startAtLoginError: loginStatus.error,
     startedAtLogin,
     voice: config.voice !== false,
-    autoListen: listensOnOpen(config, {
-      voiceHere: !!(whisper || ears?.active),
-      direct: hearsDirectly(),
-    }),
+    autoListen: listensOnOpen(config),
+    keepListening: config.keepListening === true,
     packagedVoice: !!whisper,
     speechModel: config.speechModel || "",
     ears: ears?.state() || [],
@@ -2410,6 +2408,7 @@ async function followedStep(action, { hand, atApp }) {
 }
 function cancel({ keepWarm = true } = {}) {
   driven = null;
+  spoken = false;
   clearThinkingBar();
   browser.cancel();
   // Words can interrupt before we know the whole command.
@@ -2464,6 +2463,7 @@ const ranHere = (request) =>
   !!request && (request.number !== undefined || isWorkflow(request.text));
 function finish(message, kind = "done") {
   driven = null;
+  spoken = false;
   history?.end(["reply", "note"].includes(kind) ? "done" : kind);
   desk?.send("history");
   clearThinkingBar();
@@ -2526,6 +2526,34 @@ async function looking(picture) {
   const frame = await picture;
   history?.looking(performance.now() - began);
   return frame;
+}
+// One press of the microphone is for one request. Without this, everything that
+// is said in the room afterwards would be another one, and cut the first short.
+// A live conversation goes on until Stop, and so does it for people who want that.
+const staysOn = () => config.keepListening === true || isLive(provider());
+// The request under way was spoken, so people can go on typing elsewhere.
+let spoken = false;
+function closeEars() {
+  if (!voice || staysOn()) return;
+  voice = false;
+  spoken = true;
+  clearTimeout(silence);
+  // The next step would wait for the end of a sound that never comes now.
+  live?.speech?.reset();
+  presence?.setToolTip(tr("Jarvis · Working"));
+  ui("ears");
+}
+// Nobody said anything after all.
+const patience = 12000;
+let silence;
+function awaitWords(wait = patience) {
+  clearTimeout(silence);
+  if (staysOn() || !live?.speech) return;
+  silence = setTimeout(() => {
+    if (!voice || busy) return;
+    if (live?.speech?.active) return awaitWords(2000);
+    stop();
+  }, wait);
 }
 // They let go of the talk keys and have their answer, so the microphone is off.
 function hush() {
@@ -2612,7 +2640,7 @@ function disarm() {
 function arm() {
   handBack();
   disarm();
-  if (voice && ownPointer) {
+  if ((voice || spoken) && ownPointer) {
     countInput();
     voiceStrokes = driver.strokes?.();
   }
@@ -2642,7 +2670,7 @@ function arm() {
           // person until the turn ends, including gaps between keystrokes.
           const separate =
             guard.concurrent ||
-            (voice
+            (voice || spoken
               ? (await guard.focused())?.frame
               : multiple() && (await guard.otherScreen()) === true);
           if (separate) {
@@ -2962,17 +2990,30 @@ function programInFront(expected) {
     ? app?.file === expected
     : app?.id.toLowerCase() === expected.toLowerCase();
 }
+// calc.exe hands over to one of these, or to the frame around a Store app.
+// A window that was there before says nothing.
+const calculators =
+  /^(?:calculator(?:app)?|win32calc|applicationframehost)\.exe$/i;
+const calculator = (before) => {
+  const now = frontApp()?.id;
+  return (
+    calculators.test(now) &&
+    (now !== before.app || frontNow() !== before.window)
+  );
+};
 // A browser link, folder or Store app can be handed off without identifying
 // the receiving app. Don't take a screenshot to confirm a local command.
 async function openLocal(name, signal) {
+  const before = { app: frontApp()?.id, window: frontNow() };
+  const store = windows && name === "calculator";
   const expected = await openProgram(name);
   signal.throwIfAborted();
   // Give a cold start a moment. Only re-read the app in front, never launch
   // again or send input to find out whether the handoff worked.
-  for (let i = 0; expected && i < 6; i++) {
+  for (let i = 0; (expected || store) && i < 6; i++) {
     await delay(200);
     signal.throwIfAborted();
-    if (programInFront(expected)) return;
+    if (expected ? programInFront(expected) : calculator(before)) return;
   }
   guard.unverifiedLaunch = true;
 }
@@ -3175,7 +3216,8 @@ async function screenForInput(signal) {
   )
     throw Error("Paused · You took control");
   if (now.strokes !== before.strokes || driver.typing()) {
-    if (!voice || pointer.drives()) throw Error("Paused · You took control");
+    if (!(voice || spoken) || pointer.drives())
+      throw Error("Paused · You took control");
     guard.concurrent = true;
   }
   return away;
@@ -3188,7 +3230,11 @@ async function soundsClear(signal) {
     signal.throwIfAborted();
   }
 }
+// The steps that a dry run or a guide has shown. They end the request, because
+// the AI has nothing new to see and could only ask for them again.
+let showed = "";
 async function rehearsal(steps, mode, signal, token) {
+  const lines = [];
   const still = () => {
     signal.throwIfAborted();
     if (token !== epoch) throw Error("Cancelled");
@@ -3197,7 +3243,7 @@ async function rehearsal(steps, mode, signal, token) {
   const items = await guard.map().catch(() => []);
   const field = (await guard.focused().catch(() => null))?.field;
   still();
-  return rehearse(steps, mode, {
+  const told = await rehearse(steps, mode, {
     tr,
     front: () => guard.front(),
     field: () => field,
@@ -3207,6 +3253,7 @@ async function rehearsal(steps, mode, signal, token) {
       still();
       if (alone && overlay && !overlay.isDestroyed())
         overlay.webContents.send("clear");
+      if (alone) lines.push(step.text);
       mark(step);
     },
     pause: async () => {
@@ -3214,6 +3261,8 @@ async function rehearsal(steps, mode, signal, token) {
       still();
     },
   });
+  showed = lines.join("\n");
+  return told;
 }
 async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   checkCapture?.();
@@ -3224,6 +3273,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   }
   disarm();
   if (!localOnly) shortcuts.reset();
+  showed = "";
   const token = epoch;
   const { signal } = guard;
   if (voiceHandoff) {
@@ -3360,7 +3410,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const pointerInput = a.includes("click") || a === "scroll";
     physical =
       pointerInput || ["press", "type", "move", "open", "drag"].includes(a);
-    if (voice && ownPointer && !pointer.drives() && driver.typing())
+    if ((voice || spoken) && ownPointer && !pointer.drives() && driver.typing())
       guard.concurrent = true;
     // Without a place, it means where the person is pointing.
     if (!ownPointer && pointerInput && s.x == null) {
@@ -4006,6 +4056,17 @@ function connect(Other) {
     shortcuts,
     // Only current, final local transcripts reach this hook. Consume Stop
     // before remembering a request, running a workflow or taking a picture.
+    heard: closeEars,
+    shown() {
+      const text = showed;
+      showed = "";
+      return text && text + "\n" + tr(notes[workMode(config.mode)]);
+    },
+    // Every step worked, as far as anybody can tell without another picture.
+    settled: () =>
+      !["uncertain", "doubtful", "unfinished", "skipped", "lost"].some(
+        (doubt) => guard[doubt],
+      ) && !guard.unverifiedLaunch,
     workflow: (text) => {
       if (spokenStop(text)) {
         stop();
@@ -4384,6 +4445,7 @@ async function startListening(requested, automatic) {
     return;
   }
   voice = true;
+  awaitWords();
   ui("busy", false);
   presence?.setToolTip(listeningTip());
   watchEscape();

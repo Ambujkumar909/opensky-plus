@@ -337,6 +337,7 @@ async function refusal({ body }, signal) {
         return {
           reason: typeof message === "string" ? message : "",
           limited: !!metadata?.limit_source,
+          metadata,
           param,
           type,
         };

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { Subscription } = require("../app/codex");
-const { longPause } = require("../app/commands");
+const { longPause, maxRounds } = require("../app/commands");
 const { Speech } = require("../app/speech");
 const { endpoint } = require("../app/local-services");
 const { setImmediate: tick } = require("node:timers/promises");
@@ -1454,18 +1454,18 @@ test("ChatGPT routes numbered Whisper commands locally", async () => {
   assert(!bot.server.messages.some((m) => m.method === "turn/start"));
 });
 
-test("ChatGPT pauses after 20 rounds instead of calling it a failure", async () => {
+test("ChatGPT pauses after ten rounds instead of calling it a failure", async () => {
   const { bot, events } = client();
   await bot.ask("play the game");
-  for (let id = 1; id <= 21; id++) {
+  for (let id = 1; id <= maxRounds + 1; id++) {
     const steps = [{ action: "click", effect: "none", x: id, y: 5 }];
     const work = bot.receive({
       ...tool,
       id,
       params: { ...tool.params, arguments: { steps } },
     });
-    if (id <= 20) await work;
+    if (id <= maxRounds) await work;
     else await assert.rejects(work, { message: longPause });
   }
-  assert.equal(events.filter(Array.isArray).length, 20);
+  assert.equal(events.filter(Array.isArray).length, maxRounds);
 });
