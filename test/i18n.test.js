@@ -236,6 +236,13 @@ test("an error somebody can read as written is translated", () => {
     "Unknown window.",
     "Unknown windows",
     "Unsupported character in the login path.",
+    // Said to another program that asked, not to the person.
+    "Unknown mode.",
+    "Only the person can switch to this mode, in Jarvis.",
+    "Jarvis is busy. Ask again when it’s done.",
+    "Look at the screen first.",
+    "Say what to do.",
+    "Say what to point at.",
   ]);
   const seen = new Set();
   const missing = [];

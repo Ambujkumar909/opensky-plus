@@ -13,6 +13,7 @@ const { supported } = require("./runner");
 const { bindTarget, keyboard } = require("./target");
 const { safeToType } = require("./remote");
 const { terminalApprover, printable } = require("./approve");
+const { tools } = require("./tools");
 
 // Detected in this order. `env` both selects a provider and must be set to use
 // it. Providers without `env` run only when chosen with --provider.
@@ -48,6 +49,13 @@ Progress goes to stderr and answers to stdout.
   --json           Print NDJSON events on stdout.
   --slow           Move the pointer slowly.
   -h, --help       Show this help.
+
+Instead of a request:
+  doctor           Check the screen, the keys and the app.
+  replay [file]    The last task in the history, with where its time went.
+  bench [-n 10]    How fast this computer hands over a picture.
+  mcp [--http 127.0.0.1:8766]
+                   Let another program use the app that is open.
 
 Ctrl+C cancels the current request. Press it again to exit.
 `;
@@ -420,6 +428,23 @@ async function main({
   providers: table = providers,
   ...deps
 } = {}) {
+  const word = tools[argv[0]];
+  if (word && Object.hasOwn(tools, argv[0]))
+    try {
+      return await word(argv.slice(1), {
+        env,
+        stdin,
+        stdout,
+        signals,
+        table,
+        print: (text) => stdout.write(printable(String(text)) + "\n"),
+        screen: deps.createScreen ?? require("./capture").createScreen,
+        reach: deps.reach,
+      });
+    } catch (e) {
+      stderr.write(e.message + "\n");
+      return e.exit ?? (e.code?.startsWith?.("ERR_PARSE_ARGS") ? 2 : 1);
+    }
   // Read provider settings once, as the app does. Input helpers and launched
   // apps inherit what is left, and none of them needs a key.
   const settings = takeProviderEnvironment(env);

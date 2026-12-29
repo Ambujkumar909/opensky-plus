@@ -1316,6 +1316,7 @@ app
     await check(`${small} && document.activeElement === input`);
     console.log("Compact bar, long reply and settings round trip passed");
     await require("./smoke-windows")({ app, BrowserWindow, run, until });
+    await require("./smoke-outside")({ dir, run, until, prefs });
     await send("label مرحبًا");
     await check('said === "Done"');
     await waitForLabel("مرحبًا");

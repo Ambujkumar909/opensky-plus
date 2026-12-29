@@ -25,6 +25,34 @@ Text requests only. For the built-in `type` command, spaces and tabs after the f
 
 The videos folder is Movies on a Mac. On Windows the CLI asks the system where each folder is, so it opens your Desktop, Documents or Pictures in OneDrive if they were moved there. On Linux the CLI looks up Desktop, Downloads, Documents, Pictures and Videos in `$XDG_CONFIG_HOME/user-dirs.dirs`, normally `~/.config/user-dirs.dirs`. If your desktop puts pictures in `~/Bilder`, “open the pictures folder” opens that folder. A missing entry uses the English name. If the configured folder no longer exists, the command stops.
 
+## Check, measure and look back
+
+| Command                   | What it does                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `opensky-cli doctor`      | Takes one picture of the screen, lists the keys it found by name and says whether the app can be reached.       |
+| `opensky-cli replay`      | Prints the last task in the app’s history, step by step, with where its time went. Pass a file for another one. |
+| `opensky-cli bench -n 20` | Takes that many pictures and prints the median, the 95th percentile and the slowest.                            |
+
+Nothing leaves your computer with these three.
+
+## Let another program use Jarvis
+
+Claude Code, Codex, Cursor and other programs that speak MCP can use the Jarvis that is open. It’s off until you turn on **Settings → Privacy → Let other programs use Jarvis**. **Copy the setup** then puts the entry for your computer on the clipboard. From source it is `node bin/opensky-cli.js mcp`.
+
+| Tool                                 | What it does                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `jarvis_observe`                     | The latest picture of the screen, the mode, the state and the last tasks. |
+| `jarvis_run_task`                    | Starts a task in plain words. One line for each task makes a list.        |
+| `jarvis_task_status`, `jarvis_tasks` | How a task went.                                                          |
+| `jarvis_act`                         | Up to 12 steps for the picture it saw last.                               |
+| `jarvis_point`                       | Points at something for you. Nothing is clicked.                          |
+| `jarvis_stop`                        | Stops everything.                                                         |
+| `jarvis_set_mode`                    | Changes the mode, but never to one that does more than the one you chose. |
+
+The program gets no more than you would by asking yourself. The same questions come up before a risky step, Esc and your hand on the mouse stop it, and password managers stay black in its pictures. It does see your screen, so turn this on only for programs you trust.
+
+Only your account on this computer can connect. The app makes a new key each time it starts and keeps it in a file that only you can read. For a program that needs HTTP, set `JARVIS_MCP_TOKEN` to a random secret of 32 or more characters and run `opensky-cli mcp --http 127.0.0.1:8766`. It listens on this computer only and wants `Authorization: Bearer <token>` with every request.
+
 ## Choose a provider
 
 The CLI reads keys from the environment only. It never reads the keys saved in the app, which stay in the system key store.

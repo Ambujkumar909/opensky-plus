@@ -13,11 +13,14 @@ const words = {
   done: "Done",
 };
 class Tracker {
-  constructor({ tr, changed, now = Date.now, later = setTimeout }) {
-    Object.assign(this, { tr, changed, now, later });
+  constructor({ tr, changed, ended, now = Date.now, later = setTimeout }) {
+    Object.assign(this, { tr, changed, ended, now, later });
     this.state = "idle";
     this.voice = false;
     this.task = this.answer = null;
+    // For other programs that asked. An id from before a restart is unknown.
+    this.tasks = [];
+    this.nextId = now();
   }
   set(state) {
     clearTimeout(this.timer);
@@ -35,7 +38,13 @@ class Tracker {
     this.set(this.voice ? "listening" : "idle");
   }
   begin(text) {
-    this.task = { text, began: this.now(), steps: [] };
+    this.close("stopped");
+    const id = this.nextId++;
+    this.task = { id, text, began: this.now(), steps: [] };
+    this.tasks = [
+      { id, text, state: "active", outcome: null },
+      ...this.tasks,
+    ].slice(0, 50);
     this.answer = null;
     this.set("thinking");
   }
@@ -71,14 +80,23 @@ class Tracker {
         last.status = data ? "waiting" : "active";
       return this.set(data ? "waiting" : "working");
     }
+    if (name === "cancel" && this.starting) return;
     if (name === "cancel" || name === "reset") {
       if (name === "reset") this.voice = false;
-      this.close(false);
+      this.close("stopped");
       return this.rest();
     }
     if (name !== "end") return;
     const { kind, text, notice } = data;
-    this.close(["done", "reply", "note"].includes(kind));
+    const said = kind === "notice" ? notice.text : text;
+    this.close(
+      !["done", "reply", "note"].includes(kind)
+        ? "stopped"
+        : /[?？]\s*$/.test(said || "")
+          ? "needs_input"
+          : "completed",
+      said,
+    );
     if (kind === "reply") this.answer = { text };
     if (kind === "notice")
       this.answer = { text: notice.text, title: notice.title, problem: true };
@@ -87,11 +105,20 @@ class Tracker {
     if (kind === "missed" || kind === "note") return this.rest();
     this.set("done");
   }
-  close(worked) {
+  close(outcome, answer) {
+    const worked = outcome !== "stopped";
     for (const step of this.task?.steps ?? [])
       if (["active", "waiting"].includes(step.status))
         step.status = worked ? "done" : "failed";
+    const kept = this.tasks.find(({ id }) => id === this.task?.id);
+    if (kept)
+      Object.assign(kept, {
+        state: worked ? "done" : "stopped",
+        outcome,
+        ...(answer && { answer }),
+      });
     this.task = null;
+    if (kept) this.ended?.(kept);
   }
   dismiss() {
     this.answer = null;

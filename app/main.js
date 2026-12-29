@@ -123,6 +123,8 @@ const { Hotkey, labels } = require("./hotkey");
 const { Hold } = require("./held");
 const { Tracker } = require("./tracker");
 const { Desk } = require("./desk");
+const { Control, tasksIn } = require("./control");
+const { Outside } = require("./outside");
 const { Buddy } = require("./buddy");
 const { useConnectorFolder, installConnector } = require("./connector");
 const codex = require("./codex");
@@ -304,6 +306,7 @@ let bar,
   hold,
   desk,
   buddy,
+  controls,
   boxShortcut,
   stopShortcut,
   onDevice,
@@ -350,6 +353,7 @@ let toBar = (...message) => bar.webContents.send(...message);
 let drawing;
 const tracker = new Tracker({
   tr: (text, values) => tr(text, values),
+  ended: (task) => taskEnded(task),
   changed: () => {
     drawing ??= setImmediate(() => {
       drawing = undefined;
@@ -984,6 +988,7 @@ function change(name, value) {
   if (name === "oneWindow" || name === "shareControls") request = undefined;
   if (name === "automaticUpdates") updates.schedule(value);
   if (name === "show") applyPresence();
+  if (name === "outside") applyControl();
   // These shape a session, so the next request starts a new one.
   if (
     [
@@ -1033,6 +1038,7 @@ function settings() {
     preferences: config.preferences || "",
     memory: config.memory !== false,
     history: config.history !== false,
+    outside: config.outside === true,
     buddy: config.buddy !== false,
     buddyFollows: config.buddyFollows !== false,
     canBuddy: !linux,
@@ -1158,6 +1164,124 @@ handle("history", (action, value) => {
     steps: task.steps.map((step) => ({ ...step, words: outline(step, tr) })),
   }));
 });
+// What other programs can ask for. They get no more than the person's own
+// words would: the same questions come up, and Esc stops them too.
+const control = {
+  // Never a mode that does more than the person chose.
+  mode(mode) {
+    const bold = ["guide", "rehearse", "act", "drive"];
+    const now = workMode(config.mode);
+    if (!bold.includes(mode)) throw Error("Unknown mode.");
+    if (bold.indexOf(mode) > Math.max(1, bold.indexOf(now)))
+      throw Error("Only the person can switch to this mode, in Jarvis.");
+    if (mode !== now) change("mode", mode);
+  },
+  free() {
+    if (reviewing() || (busy && !(live instanceof Outside)))
+      throw Error("Jarvis is busy. Ask again when it’s done.");
+  },
+  async look() {
+    control.free();
+    if (!(live instanceof Outside) || live.over !== undefined) {
+      rememberRequest(tr("Another program is using the screen"));
+      // Nobody can carry on with this one.
+      request = null;
+      run("", undefined, undefined, Outside);
+      for (let i = 0; i < 100 && !(live instanceof Outside); i++)
+        await delay(50);
+    }
+    const seen = live instanceof Outside && (await live.look());
+    if (!seen) throw Error("Jarvis couldn’t see the screen.");
+    return seen;
+  },
+};
+let queue = [];
+const ops = {
+  async observe() {
+    const own = busy && !(live instanceof Outside);
+    const { image, note } = own ? { image: pictures[0] } : await control.look();
+    const { state, word } = tracker.view();
+    return {
+      image: image ?? null,
+      note: note || "",
+      mode: workMode(config.mode),
+      state,
+      label: word,
+      tasks: ops.tasks().slice(0, 5),
+    };
+  },
+  async act({ steps }) {
+    if (!(live instanceof Outside)) throw Error("Look at the screen first.");
+    return live.give(steps);
+  },
+  run_task({ text, mode }) {
+    if (typeof text !== "string" || !text.trim() || text.length > 4000)
+      throw Error("Say what to do.");
+    control.free();
+    if (mode) control.mode(mode);
+    if (live instanceof Outside) stop();
+    const { tasks, keep } = tasksIn(text);
+    queue = tasks.map((one) => ({ text: one, keep }));
+    const first = nextTask();
+    return { task_id: first, waiting: queue.length };
+  },
+  task_status: ({ id }) =>
+    tracker.tasks.find((task) => task.id === id) ?? {
+      id,
+      state: "unknown",
+      outcome: null,
+    },
+  tasks: () => [
+    ...queue.map(({ text }) => ({ text, state: "queued", outcome: null })),
+    ...tracker.tasks,
+  ],
+  stop() {
+    stop();
+    return { stopped: true };
+  },
+  set_mode({ mode }) {
+    control.free();
+    control.mode(mode);
+    return { mode: workMode(config.mode) };
+  },
+  async point({ instruction }) {
+    if (typeof instruction !== "string" || !instruction.trim())
+      throw Error("Say what to point at.");
+    control.free();
+    if (live instanceof Outside) stop();
+    request = { text: instruction };
+    await run("point to " + instruction.replace(/^point (?:to|at) /i, ""));
+    return tracker.view().word;
+  },
+};
+// The next one on a list. The rest waits for this one to end.
+function nextTask() {
+  const task = queue.shift();
+  if (!task) return;
+  rememberRequest(task.text);
+  const { id } = tracker.tasks[0];
+  queue.now = { ...task, id };
+  run(task.text, request.number);
+  return id;
+}
+function taskEnded({ id, outcome }) {
+  const { now } = queue;
+  if (now?.id !== id) return;
+  // One that failed, or that asks something, leaves the others undone.
+  if (outcome !== "completed" && !now.keep) queue = [];
+  else setImmediate(() => queue.now === now && !busy && nextTask());
+}
+// Changes with the setting, so nothing listens while it's off.
+function applyControl() {
+  if (config.outside !== true || waylandOnly) {
+    controls?.stop();
+    controls = null;
+  } else if (!controls) {
+    const file = path.join(app.getPath("userData"), "control.json");
+    controls = new Control({ file, ops });
+    controls.start().catch(() => (controls = null));
+  }
+}
 // What the box around the field asks for.
 handle("box", (action, plain) => {
   const { answer } = tracker;
@@ -1165,6 +1289,23 @@ handle("box", (action, plain) => {
   if (action === "history") return desk.open("history");
   if (action === "about")
     return clipboard.writeText(problemReport({ text: "none" }));
+  // What Claude Code, Codex, Cursor and others need to start the go-between.
+  if (action === "connect")
+    return clipboard.writeText(
+      JSON.stringify(
+        {
+          mcpServers: {
+            jarvis: {
+              command: process.execPath,
+              args: [path.join(__dirname, "headless", "index.js"), "mcp"],
+              env: { ELECTRON_RUN_AS_NODE: "1" },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    );
   if (action === "dismiss") return tracker.dismiss();
   if (action === "copy" && answer) return clipboard.writeText(answer.text);
   if (action === "report" && answer)
@@ -2147,6 +2288,7 @@ function cancel({ keepWarm = true } = {}) {
 }
 function stop(message = "") {
   history?.end("stopped");
+  queue = [];
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
   candidate = undefined;
@@ -3584,9 +3726,9 @@ function configured() {
 // Whether the private AI needs long for a picture on this computer. It stays
 // true when the connection closes and opens again.
 const privatePace = { slow: false };
-function connect() {
+function connect(Other) {
   if (waylandOnly) throw Error(tr(localOnlyMessage));
-  if (!configured())
+  if (!Other && !configured())
     throw Error(
       tr(
         "Choose a connection in Settings and save before sharing your screen.",
@@ -3596,26 +3738,28 @@ function connect() {
   if (live) return live;
   const mode = provider();
   const key = apiKey();
-  if (slots[mode] && mode !== "custom" && !key)
+  if (!Other && slots[mode] && mode !== "custom" && !key)
     throw Error("Check your " + serviceName(mode) + " API key.");
-  const Client = {
-    chatgpt: Subscription,
-    openai: OpenAI,
-    google: Google,
-    api: Live,
-    gemini: Gemini,
-    routerlive: Gemini,
-    here: LocalVision,
-    ollama: LocalVision,
-    studio: LocalVision,
-    minicpm: MiniCPM,
-    openrouter: config.routerAudio ? OpenRouter : OpenRouterText,
-    trustedrouter: TrustedRouter,
-    vercel: Vercel,
-    anthropic: Anthropic,
-    deepseek: DeepSeek,
-    custom: CustomGateway,
-  }[mode];
+  const Client =
+    Other ||
+    {
+      chatgpt: Subscription,
+      openai: OpenAI,
+      google: Google,
+      api: Live,
+      gemini: Gemini,
+      routerlive: Gemini,
+      here: LocalVision,
+      ollama: LocalVision,
+      studio: LocalVision,
+      minicpm: MiniCPM,
+      openrouter: config.routerAudio ? OpenRouter : OpenRouterText,
+      trustedrouter: TrustedRouter,
+      vercel: Vercel,
+      anthropic: Anthropic,
+      deepseek: DeepSeek,
+      custom: CustomGateway,
+    }[mode];
   let settled;
   // Only when a request is on its way. While somebody is still talking, the
   // bar stays, with Stop in reach.
@@ -4480,7 +4624,8 @@ ipcMain.on("next", (event, act, updateRequest) => {
   );
 });
 // `given` is a step that Jarvis's own box asked for, not words to understand.
-async function run(input, command, given) {
+// `Other` stands in for the AI, for a program that asked for the screen.
+async function run(input, command, given, Other) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
   if (windowOnly.active && !windowOnly.pin) {
@@ -4491,22 +4636,31 @@ async function run(input, command, given) {
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
   if (command === undefined) numbers.clear();
-  const step = given
-    ? given
-    : command === undefined
-      ? shortcuts.match(input, config.language)
-      : { action: "numbers", command };
+  const step =
+    given || Other
+      ? given
+      : command === undefined
+        ? shortcuts.match(input, config.language)
+        : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
   // File operations stay local on GNOME. Replay still requests sharing.
   const localWorkflow = driver.gnome && saved && managesWorkflows(input);
-  if (!saved && !step && !configured() && !target) {
+  if (!saved && !step && !configured() && !target && !Other) {
     ui("draft", input);
     setup.open("ai");
     return;
   }
+  // This ends what ran before. The request itself has only just begun.
+  tracker.starting = true;
   if (live) live.interrupt();
   else cancel();
+  tracker.starting = false;
+  // Another program's turn is over once anybody asks for something.
+  if (Other || live instanceof Outside) {
+    live?.close();
+    live = null;
+  }
   watchEscape();
   clearTimeout(idleTimer);
   const token = epoch;
@@ -4589,7 +4743,7 @@ async function run(input, command, given) {
         finish(tr("Couldn’t find that on your screen."), "reply");
         return;
       }
-      const client = connect();
+      const client = connect(Other);
       waiting = true;
       const request = client.ask(input);
       // Realtime starts its own epoch synchronously inside ask().
@@ -4654,6 +4808,7 @@ function cleanup() {
   hold?.close();
   desk?.close();
   buddy?.close();
+  controls?.stop();
 }
 if (
   !app.requestSingleInstanceLock({ waylandOnly }) ||
@@ -4806,6 +4961,7 @@ else
       }
     };
     if (!waylandOnly) desk = new Desk({ tr });
+    applyControl();
     if (!linux)
       buddy = new Buddy({
         cursor: () => screen.getCursorScreenPoint(),

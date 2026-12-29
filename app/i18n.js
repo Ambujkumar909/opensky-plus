@@ -1297,6 +1297,15 @@ const korean = {
   "Type {count} characters": "글자 {count}개 입력",
   "Drawing on the screen is off in Settings.":
     "화면에 그리기가 설정에서 꺼져 있습니다.",
+  "Another program is using the screen":
+    "다른 프로그램이 화면을 사용하고 있습니다",
+  "Other programs": "다른 프로그램",
+  "Let other programs use Jarvis": "다른 프로그램이 Jarvis를 사용하도록 허용",
+  "Claude Code, Codex, Cursor and others can ask for tasks and see your screen. Jarvis still asks you first.":
+    "Claude Code, Codex, Cursor 등이 작업을 요청하고 화면을 볼 수 있습니다. Jarvis는 여전히 먼저 물어봅니다.",
+  "Copy the setup": "설정 복사",
+  "Paste it into the other program’s MCP settings.":
+    "다른 프로그램의 MCP 설정에 붙여 넣으세요.",
 };
 
 const simplifiedChinese = {
@@ -2541,6 +2550,14 @@ const simplifiedChinese = {
   "Replay as a dry run": "以试运行方式重放",
   "Type {count} characters": "输入 {count} 个字符",
   "Drawing on the screen is off in Settings.": "已在设置中关闭屏幕绘制。",
+  "Another program is using the screen": "另一个程序正在使用屏幕",
+  "Other programs": "其他程序",
+  "Let other programs use Jarvis": "允许其他程序使用 Jarvis",
+  "Claude Code, Codex, Cursor and others can ask for tasks and see your screen. Jarvis still asks you first.":
+    "Claude Code、Codex、Cursor 等可以请求任务并查看你的屏幕。Jarvis 仍会先询问你。",
+  "Copy the setup": "复制配置",
+  "Paste it into the other program’s MCP settings.":
+    "将其粘贴到另一个程序的 MCP 设置中。",
 };
 
 const traditionalChinese = {
@@ -3786,6 +3803,14 @@ const traditionalChinese = {
   "Replay as a dry run": "以試運行方式重播",
   "Type {count} characters": "輸入 {count} 個字元",
   "Drawing on the screen is off in Settings.": "已在設定中關閉螢幕繪製。",
+  "Another program is using the screen": "另一個程式正在使用螢幕",
+  "Other programs": "其他程式",
+  "Let other programs use Jarvis": "允許其他程式使用 Jarvis",
+  "Claude Code, Codex, Cursor and others can ask for tasks and see your screen. Jarvis still asks you first.":
+    "Claude Code、Codex、Cursor 等可以要求任務並查看你的螢幕。Jarvis 仍會先詢問你。",
+  "Copy the setup": "複製設定",
+  "Paste it into the other program’s MCP settings.":
+    "將其貼到另一個程式的 MCP 設定中。",
 };
 
 const translations = {

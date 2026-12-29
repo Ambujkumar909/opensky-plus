@@ -141,6 +141,18 @@ Object.assign(pages, {
     return [
       lab("What the AI sees"),
       ...sharingRows(),
+      lab("Other programs"),
+      switches(
+        "outside",
+        "Let other programs use Jarvis",
+        "Claude Code, Codex, Cursor and others can ask for tasks and see your screen. Jarvis still asks you first.",
+      ),
+      prefs.outside &&
+        opens(
+          tr("Copy the setup"),
+          tr("Paste it into the other program’s MCP settings."),
+          () => sky.invoke("box", "connect").catch(fail),
+        ),
       lab("Memory"),
       ...barPages.memory(),
       lab("History"),

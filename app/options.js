@@ -25,6 +25,8 @@ const options = {
   history: flag,
   // The helper beside the pointer, also while nothing runs.
   buddy: flag,
+  // Other programs on this computer can ask for things. Off until turned on.
+  outside: flag,
   buddyFollows: flag,
   // Marks on the screen, and whether the AI's pictures have them.
   draws: flag,

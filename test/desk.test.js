@@ -152,6 +152,22 @@ test("Stop, pauses and problems leave the box in the right state", () => {
   tracker.event("cancel");
   late();
   assert.equal(tracker.view().state, "idle");
+  // What a new request cancels is the one before it.
+  tracker.begin("one");
+  tracker.begin("two");
+  tracker.starting = true;
+  tracker.event("cancel");
+  tracker.starting = false;
+  assert.equal(tracker.view().task.text, "two");
+  assert.deepEqual(
+    tracker.tasks.slice(0, 2).map(({ text, outcome }) => [text, outcome]),
+    [
+      ["two", null],
+      ["one", "stopped"],
+    ],
+  );
+  tracker.event("end", { kind: "reply", text: "Which one?" });
+  assert.equal(tracker.tasks[0].outcome, "needs_input");
   // Only so many are kept, however long it works.
   tracker.begin("long");
   for (let i = 0; i < 500; i++) tracker.step({ action: "scroll", dy: 1 })();
