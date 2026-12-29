@@ -87,16 +87,29 @@ jobs:
           npx electron-builder --win nsis --x64 --publish never \
             --prepackaged "$(cygpath -w "$RUNNER_TEMP/empty")" \
             -c.directories.output="$(cygpath -w "$RUNNER_TEMP/out")"
-      - name: Build the speech and model servers and the installer
-        run: npm run dist -- --win nsis --x64 --publish never
-      - name: Recognise real speech with the packaged server
-        run: npm run test:whisper -- dist/win-unpacked/resources/whisper
+      # Built once, and again only when their recipe changes.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: servers
+        with:
+          path: vendor
+          key: &servers servers-${{ hashFiles('scripts/whisper.js', 'scripts/llama.js', 'scripts/native-build.js', 'packaging/servers/**') }}
+      - name: Build the speech and model servers
+        run: npm run servers
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.servers.outputs.cache-hit != 'true'
+        with:
+          path: vendor
+          key: *servers
+      - name: Build the installer
+        run: npx electron-builder --win nsis --x64 --publish never
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Jarvis-Windows
           path: dist/*Setup.exe
           if-no-files-found: error
           retention-days: 14
+      - name: Recognise real speech with the packaged server
+        run: npm run test:whisper -- dist/win-unpacked/resources/whisper
       - name: Add speech models and recognise real speech with them
         shell: bash
         env:

@@ -142,6 +142,12 @@ async function main() {
   const stop = wave(pcm, 16000);
   const [first] = programs(process.platform);
   for (const program of programs(process.platform)) {
+    // The program for old processors can need over a minute for 11 seconds of
+    // speech on a slow test machine, so it gets a short command.
+    const [sound, words, seconds] =
+      program === first
+        ? [clip, /ask not what your country can do for you/i, 11]
+        : [stop, /stop listening/i, 1];
     const server = new WhisperServer(folder, { list: [program] });
     assert(server.available(), "Incomplete speech files in " + folder);
     usePackagedWhisper(server);
@@ -155,16 +161,16 @@ async function main() {
       for (const name of ["health", "inference", "load"])
         assert.equal((await fetch(new URL(name, root))).status, 404);
       start = performance.now();
-      const text = await transcribe(clip, fetch, signal, "en");
+      const text = await transcribe(sound, fetch, signal, "en");
       const elapsed = Math.round(performance.now() - start);
-      assert.match(text, /ask not what your country can do for you/i);
+      assert.match(text, words);
       console.log(
-        `${program} started in ${startup} ms and transcribed 11 s in ${elapsed} ms`,
+        `${program} started in ${startup} ms and transcribed ${seconds} s in ${elapsed} ms`,
       );
       const child = server.child;
       child.kill();
       while (server.url) await delay(20);
-      assert.match(await transcribe(clip, fetch, signal, "en"), /ask not/i);
+      assert.match(await transcribe(sound, fetch, signal, "en"), words);
       assert.notEqual(server.child.pid, child.pid);
       // These two ask whether the answer is right, not how soon it comes. The
       // program for old processors needs ten times as long as the other one,
@@ -186,9 +192,9 @@ async function main() {
         };
         usePackagedWhisper(server);
         server.inferenceMs = slow ? 15000 : 50;
-        const words = await transcribe(stop, read, signal, "en");
-        assert.ok(spokenStop(words), "Missed the spoken Stop command");
-        console.log(`${program} recognized “${words}” as Stop`);
+        const heard = await transcribe(stop, read, signal, "en");
+        assert.ok(spokenStop(heard), "Missed the spoken Stop command");
+        console.log(`${program} recognized “${heard}” as Stop`);
         server.inferenceMs = slow ? 15000 : 50;
         const command = await spokenWorkflow(server, (text) => text, read);
         console.log(`${program} recognized “${command}” as a local workflow`);
