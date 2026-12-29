@@ -607,3 +607,88 @@ test("open rejects anything unlisted and any address that isn't public", () => {
       text,
     );
 });
+test("Freefall’s instant phrases work, and browser keys only in a browser", () => {
+  const { pressedName, findLabel } = require("../app/controls/map");
+  let app = "Google Chrome";
+  let now = 0;
+  const commands = new LocalCommands(
+    () => now,
+    () => app,
+  );
+  const match = (text) => commands.match(text, "en", "win32");
+  const press = (text) => ({ action: "press", text });
+  const scroll = (dy) => ({ action: "scroll", dy });
+  for (const [text, step] of [
+    ["Scroll down a page.", press("pagedown")],
+    ["go up one screen", press("pageup")],
+    ["scroll down 2 pages", scroll(1400)],
+    ["scroll up half a page", scroll(-350)],
+    ["scroll down 99 pages", scroll(3000)],
+    ["scroll down 5", scroll(600)],
+    ["scroll down 400", scroll(400)],
+    ["switch to Google Chrome", { action: "open", text: "google chrome" }],
+    ["please switch to the Spotify app", { action: "open", text: "spotify" }],
+    ["undo that", press("primary+z")],
+    ["one more page", press("pagedown")],
+  ])
+    assert.deepEqual(match(text), step, text);
+  for (const text of [
+    "switch to dark mode",
+    "switch to the next window",
+    "switch to Slack and message Priya",
+    "scroll down a page and click next",
+    "scroll down 0 pages",
+    "undo the last three commits",
+    "find Jev on this page",
+    "go back to the inbox",
+    "again",
+  ])
+    assert.equal(match(text), undefined, text);
+  const web = {
+    reload: "primary+r",
+    "refresh the page": "primary+r",
+    "open the find bar": "primary+f",
+    back: "alt+left",
+    atrás: "alt+left",
+    "nueva pestaña": "primary+t",
+  };
+  for (const [text, keys] of Object.entries(web)) {
+    for (app of ["Google Chrome", "msedge", "Firefox Developer Edition.exe"])
+      assert.deepEqual(match(text), press(keys), app);
+    // Ctrl+R in Word aligns text, and nobody knows what an unknown app does.
+    for (app of ["WINWORD", "Xcode", "Operator", "", undefined, null])
+      assert.equal(match(text), undefined, text + " in " + app);
+  }
+  // Follow-ups count for 15 seconds after a scroll.
+  commands.completed(scroll(-1400));
+  assert.deepEqual(commands.peek("again"), scroll(-1400));
+  assert.deepEqual(commands.peek("another page"), scroll(-1400));
+  assert.deepEqual(commands.peek("a little more"), scroll(-200));
+  now = 15001;
+  assert.equal(commands.peek("again"), undefined);
+
+  for (const [text, name] of [
+    ["click Search", "search"],
+    ["Press the Save as button.", "save as"],
+    ["tap on “Next”", "next"],
+  ])
+    assert.equal(pressedName(text), name, text);
+  for (const text of [
+    "click",
+    "press enter",
+    "press ctrl+s",
+    "click search and type cats",
+    "click search, then stop",
+    "press the space key",
+    "press down twice",
+    "clicking is fun",
+  ])
+    assert.equal(pressedName(text), undefined, text);
+  const items = [
+    { name: "Search", role: "button" },
+    { name: "Send", role: "button" },
+    { name: "Send", role: "button" },
+  ];
+  assert.equal(findLabel(items, { label: "search" }), items[0]);
+  assert.equal(findLabel(items, { label: "send" }) ?? null, null);
+});

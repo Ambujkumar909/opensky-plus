@@ -312,6 +312,11 @@ function windows() {
   }
   return {
     active,
+    pidOf(window) {
+      const id = Buffer.alloc(4);
+      if (window) owner(window, id);
+      return id.readUInt32LE();
+    },
     focus,
     // The taskbar has the keyboard for a moment while it moves between apps.
     // The icons that don't fit on it open in a window of their own.

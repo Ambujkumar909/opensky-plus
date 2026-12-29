@@ -190,6 +190,19 @@ function pointTarget(text, language = "auto", limit = 96) {
     return;
   return { label: button + match[2], button };
 }
+// The name in “click Search” or “press the Save button”. Keys, numbers and
+// anything with a second part are something else.
+function pressedName(text) {
+  const { local, spoken } = require("../commands");
+  const label =
+    /^(?:click|press|tap)(?: on)? (?:the )?["“]?(.{2,60}?)["”]?(?: button)?$/.exec(
+      spoken(text),
+    )?.[1];
+  if (!label || another.test(text) || local(text)) return;
+  return /[,;]|\b(?:and|then|twice|times|key)\b/.test(label)
+    ? undefined
+    : label;
+}
 function findLabel(items, { label, button }) {
   const query = label.toLowerCase().trim();
   const shortName = button?.toLowerCase();
@@ -212,6 +225,7 @@ module.exports = {
   hit,
   pressable,
   pointTarget,
+  pressedName,
   findLabel,
   cleanName,
 };

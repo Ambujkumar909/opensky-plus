@@ -217,7 +217,9 @@ class LastApp {
   }
   look() {
     const app = this.read();
-    if (app?.pid && app.pid !== this.own) this.pid = app.pid;
+    if (!app?.pid || app.pid === this.own) return;
+    this.pid = app.pid;
+    this.name = app.name;
   }
   // Resolves to whether another app has been in front for a while. macOS can
   // bring Jarvis forward a moment after the click, so look `quiet` times.

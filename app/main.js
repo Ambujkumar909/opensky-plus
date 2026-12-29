@@ -193,7 +193,7 @@ const { isVault, paint, takeCovered, vaultAreas } = require("./vaults");
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
-const { clickPatch, hit, pointTarget } = require("./controls/map");
+const { clickPatch, hit, pointTarget, pressedName } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
@@ -289,7 +289,7 @@ const localOnlyMessage = "Try scroll, screenshot, open or label.";
 function setupHandler(name, fn) {
   if (!waylandOnly) ipcMain.handle(name, fn);
 }
-const shortcuts = new LocalCommands();
+const shortcuts = new LocalCommands(undefined, () => appBehind());
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
@@ -1984,6 +1984,12 @@ async function show({ listen = true } = {}) {
     if (windows) refreshSettings();
     ui("opened");
   }
+}
+// The name of the app that keys go to once the bar is out of the way.
+function appBehind() {
+  if (!bar?.isFocused()) return frontApp()?.name;
+  if (mac) return lastApp.name;
+  return windows ? programOf(driver.pidOf(previous)) : undefined;
 }
 // The app that gets the keyboard back on a Mac.
 const lastApp =
@@ -4907,6 +4913,18 @@ async function run(input, command, given, Other) {
       if (target) {
         arm();
         status(tr("Looking at your screen"));
+      }
+      // “Click Search” presses the one button with that name, and it still asks
+      // where a click on it would.
+      const named = !Other && pressedName(input);
+      const item = named && (await guard.named(named));
+      if (token !== epoch) return;
+      if (item) {
+        await guard.select(item);
+        if (token !== epoch) return;
+        await act([{ action: "click", x: item.x, y: item.y }], true);
+        if (token === epoch) finish(tr("Done"));
+        return;
       }
       if (await guard.point(input, config.language)) {
         if (token === epoch) finish(tr("Marked"));

@@ -601,6 +601,12 @@ class Guard {
     );
     return true;
   }
+  // The one control that somebody named, if it can be pressed.
+  async named(label) {
+    const { signal } = this;
+    const item = findLabel(await this.map({ named: true }), { label });
+    return !signal.aborted && item && pressable(item) ? item : null;
+  }
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
   async observe(frame, share = false, { named = false } = {}) {

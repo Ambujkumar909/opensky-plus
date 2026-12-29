@@ -44,10 +44,80 @@ const navigation = {
   "select next word": ["alt+shift+right", "ctrl+shift+right"],
 };
 const press = (text) => ({ action: "press", text });
+// What follows is Freefall's list of instant commands (instant.py, MIT, see
+// NOTICE.md), for the phrases that weren't here yet.
+//
+// These keys mean something else outside a browser: Ctrl+R aligns text in Word.
+// So the caller has to know which app is in front.
+const web = [
+  [
+    /^(?:find|find (?:on|in) (?:this |the )?page|(?:open|show) (?:the )?find(?: bar)?|search (?:on )?(?:this|the) page|abr[ea] (?:la )?barra de b[uú]squeda|buscar en (?:la|esta) p[aá]gina)$/,
+    "primary+f",
+  ],
+  [
+    /^(?:back|go back a page|(?:ir )?atr[aá]s|vuelve atr[aá]s|volver(?: atr[aá]s)?|regresar)$/,
+    "go back",
+  ],
+  // “Forward” alone could mean a mail.
+  [/^(?:(?:ir )?adelante|avanzar)$/, "go forward"],
+  [
+    /^(?:(?:reload|refresh)(?: (?:the|this) page)?|(?:recarga|recargar|actualiza|actualizar)(?: (?:la|esta) p[aá]gina)?)$/,
+    "primary+r",
+  ],
+  [/^(?:abr[ea] )?(?:una )?nueva pesta[nñ]a$/, "primary+t"],
+];
+const browsers =
+  /^(?:chrome|msedge|edge|arc|orion|zen(?: browser)?|duckduckgo|librewolf|tor browser|mullvad browser|waterfox|floorp|vivaldi|sigmaos|dia|comet|thorium|yandex|(?:naver )?whale|epiphany|gnome web|konqueror|(?:google chrome|chromium|microsoft edge|mozilla firefox|firefox|safari|brave(?: browser)?|opera)(?: .*)?)$/i;
+const isBrowser = (app) =>
+  typeof app === "string" && browsers.test(app.trim().replace(/\.exe$/i, ""));
+function webCommand(text, platform) {
+  const keys = web.find(([phrase]) => phrase.test(text))?.[1];
+  return keys && (shortcut(keys, platform) ?? press(keys));
+}
+const counts = { half: 0.5, a: 1, one: 1, two: 2, three: 3, four: 4, five: 5 };
+// About what a page moves on a screen of usual height.
+const pageHeight = 700;
+function pages(text) {
+  const [, before, amount, after] =
+    /^(?:scroll|go|move) (up|down) (?:by )?(half|a|one|two|three|four|five|\d{1,2}) (?:(?:of )?a )?(?:full |whole |entire )?(?:page|screen)s?$/.exec(
+      text,
+    ) ??
+    /^()(half) (?:of )?a page (up|down)$/.exec(text) ??
+    [];
+  const count = counts[amount] ?? Number(amount);
+  if (!count) return;
+  const up = (before || after) === "up";
+  if (count === 1) return press(up ? "pageup" : "pagedown");
+  const dy = Math.min(3000, Math.round(count * pageHeight));
+  return { action: "scroll", dy: up ? -dy : dy };
+}
+// A name that isn't an app stays with the AI.
+const notApps =
+  /^(?:tabs?|windows?|mode|theme|view|account|profile|desktop|space|screen|page|list|grid|columns?|one|other|next|previous|last|first|incognito|fullscreen|full|split|dark|light|english|language|keyboard|layout|drive|background|guide|private|dry-run|it|this|that|them|him|her)\b/;
+function switchTo(text) {
+  const name = /^switch to (?:the |my )?(.+?)(?: app(?:lication)?)?$/.exec(
+    text,
+  )?.[1];
+  if (
+    name &&
+    name.length <= 60 &&
+    name.split(" ").length <= 4 &&
+    /^[\w .'&+~/-]+$/.test(name) &&
+    !notApps.test(name) &&
+    !/\b(?:and|then|in|into|on|onto|to|with|for|from|at|about|after|before|until|so|that|which|if|tab|window|mode)\b/.test(
+      name,
+    )
+  )
+    return { action: "open", text: name };
+}
 function shortcut(text, platform) {
   if (Object.hasOwn(navigation, text))
     return press(navigation[text][platform === "darwin" ? 0 : 1]);
   if (Object.hasOwn(keys, text)) return press(keys[text]);
+  if (/^undo(?: (?:that|it|this))?$|^deshac(?:er|e)(?: eso)?$/.test(text))
+    return press("primary+z");
+  const page = pages(text) ?? switchTo(text);
+  if (page) return page;
   const relative =
     /^(?:go|switch) to (?:the )?((?:next|previous|last) tab)$/.exec(text);
   if (relative) return press(keys[relative[1]]);
@@ -67,7 +137,8 @@ function shortcut(text, platform) {
       ? 200
       : !amount || amount === "more" || amount === "again"
         ? 600
-        : Number(amount);
+        : // Up to 30 is turns of the wheel. A larger number is a distance.
+          amount * (amount <= 30 ? 120 : 1);
     return { action: "scroll", dy: direction === "up" ? -dy : dy };
   }
   if (/^(?:right|double)[ -]click$/.test(text))
@@ -77,4 +148,4 @@ function shortcut(text, platform) {
   if (/^(?:take a |copy a )?screenshot$/.test(text))
     return { action: "copy_region", x: 0, y: 0, w: 1000, h: 1000 };
 }
-module.exports = { shortcut };
+module.exports = { isBrowser, shortcut, webCommand };

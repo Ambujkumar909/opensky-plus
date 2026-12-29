@@ -4,7 +4,7 @@ const {
   withoutCommandPrefix,
   withoutTrailingPunctuation,
 } = require("./languages");
-const { shortcut } = require("./shortcuts");
+const { isBrowser, shortcut, webCommand } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
 const { address, addressHint, isAddress, typedAddress } = require("./address");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
@@ -252,8 +252,9 @@ function navigation(step) {
 // Resolve a short follow-up only after a successful local scroll. Never infer
 // clicks, target coordinates, or a direction from a model's previous actions.
 class LocalCommands {
-  constructor(now = () => performance.now()) {
-    this.now = now;
+  // `front` names the app that the keys would go to.
+  constructor(now = () => performance.now(), front = () => null) {
+    Object.assign(this, { now, front });
   }
   reset() {
     this.previous = null;
@@ -278,14 +279,31 @@ class LocalCommands {
           )))
     )
       return { action: "scroll", dy: previous.direction * 200 };
+    const text = spoken(input);
+    if (previous && this.now() - previous.at < 15000) {
+      if (
+        /^(?:again|once more|one more time|keep going|keep scrolling|scroll more|more|(?:another|one more|next) (?:full )?(?:page|screen)|another(?: one)?)$/.test(
+          text,
+        )
+      )
+        return { action: "scroll", dy: previous.dy };
+    } else if (/^(?:another|one more) (?:full )?(?:page|screen)$/.test(text))
+      return { action: "press", text: "pagedown" };
     // A person who says "Press Next" means a button. These names for Page Down
     // and Page Up are only for a model's shortcuts and saved workflow steps.
-    if (/^press (?:next|prior)$/.test(spoken(input))) return;
-    return local(input, language, platform);
+    if (/^press (?:next|prior)$/.test(text)) return;
+    const step = local(input, language, platform);
+    if (step) return step;
+    const web = webCommand(text, platform);
+    return web && isBrowser(this.front()) ? web : undefined;
   }
   completed(step) {
     if (step.action === "scroll" && step.dy)
-      this.previous = { at: this.now(), direction: Math.sign(step.dy) };
+      this.previous = {
+        at: this.now(),
+        dy: step.dy,
+        direction: Math.sign(step.dy),
+      };
   }
 }
 // Free drawing, for AIs that handle a longer list of actions.
