@@ -9,6 +9,8 @@ It is based on [Opensky](https://github.com/saadkamal/opensky) 0.9.19 by Saad Ka
 ## What it adds to Opensky
 
 - **Safer clicks.** Accept, Agree, sign-ins, passwords and closing things always ask first, in 16 languages.
+- **Password managers stay hidden.** Their windows are black in every picture.
+- **No dangerous commands.** It refuses to wipe a disk or run a script straight from the internet.
 - **Practice mode.** Shows each step on screen and does nothing. **Guide mode** only points.
 - **Spoken replies.** Read aloud by a voice on your own computer. Off until you turn it on.
 - **Speed.** Careful, Normal or Fast.

@@ -773,6 +773,13 @@ const pages = {
           prefs.oneWindow,
           attempt((on) => set("oneWindow", on)),
         ),
+      prefs.canHideVaults &&
+        toggles(
+          tr("Hide password managers"),
+          tr("They’re painted black in every picture."),
+          prefs.hideVaults,
+          attempt((on) => set("hideVaults", on)),
+        ),
       prefs.controlNames &&
         toggles(
           tr("Share button names"),

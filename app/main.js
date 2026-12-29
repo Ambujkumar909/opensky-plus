@@ -161,8 +161,10 @@ const {
   frontWindow,
   keepFront,
   LastApp,
+  programOf,
   settledWindow,
 } = require("./controls/front");
+const { isVault, paint, takeCovered, vaultAreas } = require("./vaults");
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
@@ -720,6 +722,7 @@ const guard = new Guard({
   leftText,
   smallChange,
   movement,
+  clipboard: () => clipboard.readText(),
 });
 function reviewMode() {
   return reviewLevel(config);
@@ -923,6 +926,8 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    hideVaults: config.hideVaults !== false,
+    canHideVaults: !linux,
     speakReplies: config.speakReplies === true,
     speakVoice: config.speakVoice || "",
     speakRate: config.speakRate || 1,
@@ -2235,7 +2240,55 @@ async function still() {
   if (!img || img.isEmpty()) throw Error(refused);
   return img;
 }
-async function captureMedia(kind, arg) {
+// Where password managers are on the shared screen. Linux can't say.
+const vaultNames = new Map();
+function vaultsNow() {
+  if (config.hideVaults === false || windowOnly.active || linux) return [];
+  let list;
+  try {
+    list = mac
+      ? require("./controls/window-mac").inView(process.pid)
+      : driver.windowsInView().map((window) => {
+          const { pid } = window;
+          if (!vaultNames.has(pid)) {
+            if (vaultNames.size > 500) vaultNames.clear();
+            vaultNames.set(pid, programOf(pid));
+          }
+          return { ...window, name: vaultNames.get(pid) };
+        });
+  } catch {
+    // Without the list, at least never show the one that is in use.
+    const app = frontApp();
+    if (app && isVault({ name: app.id, bundle: app.id }))
+      throw Error("Close your password manager first.");
+    return [];
+  }
+  return vaultAreas(list ?? [], screenArea());
+}
+// The names of its buttons and entries stay here too.
+function vaultInUse() {
+  const app = config.hideVaults === false ? null : frontApp();
+  return !!app && isVault({ name: app.id, bundle: app.id });
+}
+const screenArea = () => (windows ? monitorPixels(shared()) : shared().bounds);
+function cover(picture, areas, region) {
+  const img = nativeImage.createFromDataURL(picture);
+  const { width, height } = img.getSize();
+  const painted = nativeImage.createFromBitmap(
+    paint(img.toBitmap(), width, height, areas, region),
+    { width, height },
+  );
+  return picture.startsWith("data:image/png")
+    ? painted.toDataURL()
+    : jpeg(painted, 85, Infinity);
+}
+const captureMedia = (kind, arg) =>
+  takeCovered(kind, arg, {
+    find: vaultsNow,
+    take: () => rawMedia(kind, arg),
+    cover,
+  });
+async function rawMedia(kind, arg) {
   if (driver.gnome && kind === "record") shared();
   if (kind === "record") return fromStream(kind, arg);
   if (compositor) return part(await capture(), kind, arg);
@@ -3397,7 +3450,7 @@ function connect() {
     },
     controlRefs: namesShared(),
     observe: (frame, share = true) =>
-      guard.observe(frame, share && namesShared()),
+      guard.observe(frame, share && namesShared() && !vaultInUse()),
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),
@@ -4031,6 +4084,7 @@ async function computerCommand(task) {
     await release();
     await rested();
     if (token !== epoch) return;
+    if (vaultInUse()) throw Error(lostWindow);
     await windowOnly.select(intended);
     if (token === epoch) finish(tr("Using this window only."), "note");
   } catch {

@@ -1,6 +1,7 @@
 // Decides whether a mistake would cost something. Local facts come first: the
 // control's own name, the app in front and the key. A model can say that a step
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
+const { dangerous } = require("./danger");
 const declared = ["pay", "delete", "run", "send", "move", "agree"];
 // The first match wins, so the most expensive reading is the one we ask about.
 const order = [
@@ -355,24 +356,29 @@ function named(written) {
 
 // Matched against a Mac bundle ID or a Windows program name. An editor with a
 // terminal counts too, because nothing says which of its parts has the keys.
-const terminals = new RegExp(
-  [
-    /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b/,
-    /termius|securecrt|waveterm|^wave\.exe$|cmuxterm|conemu|mobaxterm|xshell/,
-    /^(?:cmd|powershell|powershell_ise|pwsh|conhost|wsl|bash|putty|mintty|openconsole|ttermpro)(?:\.exe)?$/,
-    /vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|todesktop|windsurf|vscodium/,
-    /zed|\bkiro\b|antigravity|\btrae\b|jetbrains|idea64|pycharm|webstorm/,
-    /^(?:rider|goland|clion|phpstorm|rubymine|rustrover|datagrip|dataspell|studio)(?:64)?\.exe$/,
-    /^com\.google\.android\.studio/,
-  ]
-    .map((part) => part.source)
-    .join("|"),
-  "i",
+const either = (...parts) =>
+  new RegExp(parts.map((part) => part.source).join("|"), "i");
+const consoles = either(
+  /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b/,
+  /termius|securecrt|waveterm|^wave\.exe$|cmuxterm|conemu|mobaxterm|xshell/,
+  /^(?:cmd|powershell|powershell_ise|pwsh|conhost|wsl|bash|putty|mintty|openconsole|ttermpro)(?:\.exe)?$/,
+);
+const terminals = either(
+  consoles,
+  /vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|todesktop|windsurf|vscodium/,
+  /zed|\bkiro\b|antigravity|\btrae\b|jetbrains|idea64|pycharm|webstorm/,
+  /^(?:rider|goland|clion|phpstorm|rubymine|rustrover|datagrip|dataspell|studio)(?:64)?\.exe$/,
+  /^com\.google\.android\.studio/,
 );
 const messengers =
   /mobilesms|whatsapp|telegram|signal|slack|discord|teams|messenger|wechat|xinwechat|line\b|kakao|viber|skype|zoom|lark|feishu|dingtalk/i;
 const mail = /apple\.mail|outlook|thunderbird|spark|airmail|olk(?:\.exe)?$/i;
 const files = /apple\.finder|^explorer(?:\.exe)?$/i;
+
+// Where typed text can run at once: a terminal, the Run box, which belongs to
+// File Explorer, or an app nobody can name.
+const runs = (app) =>
+  !app?.id || consoles.test(app.id) || /^explorer(?:\.exe)?$/i.test(app.id);
 
 const editing =
   /^(?:shift\+)?(?:tab|escape|left|right|up|down|home|end|pageup|pagedown|backspace|[a-z0-9,./=[\]-])$/i;
@@ -469,6 +475,8 @@ function cost(
     // Return and Space do what the button under them says.
     if (/^(?:enter|space)$/i.test(step.text)) found.push(named(item?.name));
   }
+  // It could still be a line in a letter, but a person should see it first.
+  if (action === "type" && dangerous(step.text)) found.push("run");
   // Text for a password box, whatever the AI calls it.
   if (action === "type" && secret) found.push("secret");
   if (action === "type" && /[\r\n]/.test(step.text))
@@ -488,4 +496,12 @@ function needsHand(step, kind) {
     (kind === "unknown" && !step.action.includes("click"))
   );
 }
-module.exports = { always, cost, effects, named, needsHand, terminals };
+module.exports = {
+  always,
+  cost,
+  effects,
+  named,
+  needsHand,
+  runs,
+  terminals,
+};

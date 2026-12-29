@@ -1142,6 +1142,11 @@ const korean = {
   "This is how I sound.": "제 목소리는 이렇습니다.",
   "Only voices on {computer} are used. The microphone waits while it speaks.":
     "{computer}에 있는 음성만 씁니다. 말하는 동안 마이크는 기다립니다.",
+  "Hide password managers": "암호 관리자 숨기기",
+  "They’re painted black in every picture.": "모든 그림에서 검게 칠합니다.",
+  "Close your password manager first.": "먼저 암호 관리자를 닫아 주세요.",
+  "Paused · Deskling won’t run a command like this one.":
+    "일시 정지 · Deskling은 이런 명령을 실행하지 않습니다.",
 };
 
 const simplifiedChinese = {
@@ -2235,6 +2240,11 @@ const simplifiedChinese = {
   "This is how I sound.": "我的声音是这样的。",
   "Only voices on {computer} are used. The microphone waits while it speaks.":
     "只使用{computer}上的语音。朗读时麦克风会暂停聆听。",
+  "Hide password managers": "隐藏密码管理器",
+  "They’re painted black in every picture.": "在每张截图中都会涂黑。",
+  "Close your password manager first.": "请先关闭密码管理器。",
+  "Paused · Deskling won’t run a command like this one.":
+    "已暂停 · Deskling 不会运行这样的命令。",
 };
 
 const traditionalChinese = {
@@ -3329,6 +3339,11 @@ const traditionalChinese = {
   "This is how I sound.": "我的聲音是這樣的。",
   "Only voices on {computer} are used. The microphone waits while it speaks.":
     "只使用{computer}上的語音。朗讀時麥克風會暫停聆聽。",
+  "Hide password managers": "隱藏密碼管理器",
+  "They’re painted black in every picture.": "在每張截圖中都會塗黑。",
+  "Close your password manager first.": "請先關閉密碼管理器。",
+  "Paused · Deskling won’t run a command like this one.":
+    "已暫停 · Deskling 不會執行這樣的指令。",
 };
 
 const translations = {

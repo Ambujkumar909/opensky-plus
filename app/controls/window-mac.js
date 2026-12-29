@@ -23,7 +23,19 @@ function createReader() {
   const owner = key("OwnerPID"),
     layer = key("Layer"),
     bounds = key("Bounds"),
-    id = key("Number");
+    id = key("Number"),
+    alpha = key("Alpha"),
+    ownerName = key("OwnerName");
+  const letters = lib.func(
+    "bool CFStringGetCString(void *, void *, long, uint32_t)",
+  );
+  const written = Buffer.alloc(512);
+  function string(info, k) {
+    const value = get(info, k);
+    if (!value || !letters(value, written, written.length, 0x08000100))
+      return "";
+    return written.toString("utf8", 0, written.indexOf(0));
+  }
   const buffer = Buffer.alloc(32);
   function integer(info, k) {
     const value = get(info, k);
@@ -42,7 +54,14 @@ function createReader() {
         const pid = integer(info, owner),
           level = integer(info, layer);
         if (!wanted(pid) || (level !== 0 && !everyLayer)) continue;
+        const seen = get(info, alpha);
         const box = get(info, bounds);
+        // Less than 1 lets through what is behind it.
+        const solid =
+          level === 0 &&
+          !!seen &&
+          !!number(seen, 13, buffer) &&
+          buffer.readDoubleLE(0) >= 1;
         if (!box || !rect(box, buffer)) return null;
         const [x, y, width, height] = [0, 8, 16, 24].map((offset) =>
           buffer.readDoubleLE(offset),
@@ -52,6 +71,8 @@ function createReader() {
           layer: level,
           frame: { x, y, width, height },
           id: integer(info, id),
+          name: string(info, ownerName),
+          solid,
         });
       }
       return candidates;
@@ -68,6 +89,8 @@ module.exports = (pid, frame) => {
 };
 // The windows of an app that are in view, front to back.
 module.exports.windows = windows;
+// Every window in view on every layer, front to back, except our own.
+module.exports.inView = (own) => find((owner) => owner !== own, true);
 // The app with the window on top, other than this one.
 module.exports.topApp = (own) => {
   try {

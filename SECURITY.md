@@ -137,6 +137,10 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), Deskling
 
 Each list gets a new random prefix. The system’s window and control identifiers stay on your computer. Your AI can use one reference for a single click, subject to the usual approvals. Stop, a new view or using that view invalidates the list. Close-ups include no references. Deskling checks the exact control again before sending input. If it can’t confirm the target or activate a referenced button directly, it pauses without trying a coordinate click.
 
+### Password managers
+
+Windows of common password managers and the system’s password prompts are painted black in every picture before it is compared, shown or sent. Deskling recognises them by the program’s file name or bundle ID. It reads the list of windows on this computer and keeps nothing. If that list can’t be read, it refuses a picture while a password manager is in front. See [the tests](test/vaults.test.js). A password manager that runs as a browser extension isn’t recognised.
+
 ### When Deskling asks first
 
 **Only when it matters** is the default for new setups. Deskling asks before a step that could pay, order, send, post, share, delete, move, record, run a command, install something, sign in, accept or agree to something, type into a password box, or close, quit, restart or sign out. It doesn’t ask for other clicks, typing or shortcuts. A button that names cookies, such as “Accept all cookies”, counts as an ordinary click. A plain “Accept” always asks, whatever the model says about it. An earlier version also had a level called “Clicks and typing”. That level is gone, and anyone who had it now has this one. Version 0.8.0 saved **Every click and keystroke** for everyone, so 0.9.1 moves it to this level once, and a message in the bar says so. If you choose it again, it stays. **Never** isn’t changed.
@@ -151,6 +155,8 @@ Deskling decides on this computer, using:
 A model must also say what each step causes. If any step omits that information or names an unknown effect, Deskling rejects the whole group before acting. The AI can then send a corrected group, never twice in a row, which goes through every check again. A declared effect can only add a question. Deskling still checks the app and the control independently.
 
 **This can still miss something.** A page can give a button a harmless name, or draw one Deskling can’t read. If it can’t read the button, a model that was tricked by the page could call the click harmless. **Every click and keystroke** asks before each click, text entry, recording, copied screen region and most shortcuts. Use it for anything sensitive. **Never** turns most questions off. Payments, terms, sign-ins, password boxes and closing things still ask. For the rest, a misread request or malicious page could trigger an action you didn’t intend.
+
+Commands that wipe, take over or expose a computer are refused in a terminal, the Run box or an app without a name, at every level and whatever anyone answers. [The list](app/controls/danger.js) can’t be complete, so read each command before you allow it.
 
 A question shows the action, the app, and the exact text with hidden characters made visible. It never shows the model’s description of its own plan. You can’t allow long text until you scroll to its end. Clicks in the first 400 ms are ignored, and no answer within 24 seconds means no.
 

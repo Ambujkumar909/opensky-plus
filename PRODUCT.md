@@ -464,6 +464,8 @@ On Windows, the first command after choosing a screen or pressing **Carry on** c
 
 **Code and tests.** [share.js](app/share.js) picks the screen. The `capture` and `media` functions in [main.js](app/main.js) take the pictures. [map.js](app/controls/map.js) turns button names into a list and leaves out anything that looks private. [platform.js](app/controls/platform.js) reads them through [mac.js](app/controls/mac.js), [windows.js](app/controls/windows.js) or [linux.js](app/controls/linux.js), in a separate [worker](app/controls/worker.js). Tests: [share](test/share.test.js), [control guard](test/control-guard.test.js), [Mac](test/mac-controls.test.js), [Windows](test/windows-controls.test.js) and [Linux](test/linux-controls.test.js) controls.
 
+**Password managers are painted black.** Before any picture is used, Deskling looks which windows belong to a password manager or to the system’s own password prompts, by the program and not by a title, and paints the parts in view black. That goes for close-ups and copied screen regions too, and it won’t record while one is open. The names of their buttons aren’t shared either. It works on Windows and Mac, and **Settings → More → Hide password managers** turns it off. It can’t see a password manager inside a web browser, and a window that closed in the last instant can still be in the picture.
+
 ## Clicking and typing
 
 On a Mac and on Windows, Deskling has its own blue pointer, so you can see where it’s about to act and keep using your mouse. It appears near the first target, then moves between targets. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back. To scroll on Windows, it lets your mouse rest there for a tenth of a second first, because some apps would otherwise scroll twice as far.
@@ -610,6 +612,7 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
 | **ASK-13** | A button that says Accept, Agree or the like in any of the 16 languages always asks, unless it names cookies. So does Return or Space on such a button. |
 | **ASK-14** | Paying, accepting, signing in, typing into a password box and closing, quitting or restarting ask at every level, even **Never**. The question never shows the text for a password box, only its length. |
+| **ASK-15** | A command that wipes files or a disk, becomes administrator, runs what the internet sends, turns off protection, shuts down or sends a private key is never typed, pasted or confirmed in a terminal, the Run box or an app Deskling can’t name. No answer can allow it. In any other app, such text asks and needs a click. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 

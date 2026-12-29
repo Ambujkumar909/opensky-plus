@@ -308,6 +308,30 @@ function windows() {
       ),
     standing,
     cloaked,
+    // Every window in view from front to back, as { pid, frame, solid }. A
+    // window that clicks pass through, or that isn't fully opaque, may show what
+    // is behind it. Our own windows are left out of pictures.
+    windowsInView() {
+      const found = [];
+      let window = highest(null);
+      for (let i = 0; window && i < 2000; i++, window = below(window, 2)) {
+        if (!standing(window)) continue;
+        const id = Buffer.alloc(4);
+        owner(window, id);
+        const pid = id.readUInt32LE();
+        const box = Buffer.alloc(16);
+        // As people see it, without the invisible border.
+        if (attribute(window, 9 /* EXTENDED_FRAME_BOUNDS */, box, 16))
+          if (!outer(window, box)) continue;
+        const frame = rectangle(box);
+        if (!(frame.width > 0 && frame.height > 0)) continue;
+        // Transparent to clicks, or layered.
+        const solid =
+          pid !== process.pid && !(long(window, -20) & (0x20 | 0x80000));
+        found.push({ pid, frame, solid });
+      }
+      return found;
+    },
     // The app window people see on top, which is the one they used last. Null
     // without one. The taskbar, Start and floating tools don't count.
     latest() {

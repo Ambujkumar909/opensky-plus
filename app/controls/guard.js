@@ -16,7 +16,8 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { always, cost, needsHand } = require("./cost");
+const { always, cost, needsHand, runs } = require("./cost");
+const { dangerous } = require("./danger");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -214,6 +215,8 @@ class Guard {
     lag = 0,
     // Which part of the screen Deskling's own bar covered until a moment ago.
     barWas = () => null,
+    // What a paste would put there.
+    clipboard = () => "",
   }) {
     Object.assign(this, {
       access,
@@ -243,6 +246,7 @@ class Guard {
       pressed,
       lag,
       barWas,
+      clipboard,
     });
     this.reset();
   }
@@ -256,6 +260,13 @@ class Guard {
     // Ask when a mistake would pay, send, delete, move or record something.
     if (mode === "matters") return !!kind;
     return true;
+  }
+  // No question can allow these, because a tired yes would be enough.
+  wrecks({ action, text }, app) {
+    if (!["type", "press"].includes(action) || !runs(app)) return false;
+    if (action === "type") return dangerous((this.typed?.text ?? "") + text);
+    if (/\+(?:v|insert)$/i.test(text)) return dangerous(this.clipboard());
+    return /enter$/i.test(text) && dangerous(this.typed?.text ?? "");
   }
   reset(keepAccess = false, options) {
     this.controller?.abort();
@@ -849,6 +860,8 @@ class Guard {
     const kind = review
       ? cost(step, { item: item ?? onto, app, secret })
       : null;
+    if (review && this.wrecks(step, app))
+      throw Error("Paused · Deskling won’t run a command like this one.");
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;

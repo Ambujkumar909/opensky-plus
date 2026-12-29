@@ -44,25 +44,31 @@ function windows() {
   const image = kernel.func(
     "int QueryFullProcessImageNameW(void *, uint32_t, void *, _Inout_ uint32_t *)",
   );
-  return () => {
-    const pid = [0];
-    const window = active();
-    if (!window || !owner(window, pid) || !pid[0]) return null;
-    const process = open(0x1000, 0, pid[0]);
-    if (!process) return null;
+  const program = (pid) => {
+    const process = open(0x1000, 0, pid);
+    if (!process) return "";
     try {
       const path = Buffer.alloc(2048);
       const size = [1024];
-      if (!image(process, 0, path, size)) return null;
-      const id = path
+      if (!image(process, 0, path, size)) return "";
+      return path
         .toString("utf16le", 0, size[0] * 2)
         .split("\\")
         .at(-1);
-      return id ? { id, name: id.replace(/\.exe$/i, "") } : null;
     } finally {
       close(process);
     }
   };
+  return Object.assign(
+    () => {
+      const pid = [0];
+      const window = active();
+      if (!window || !owner(window, pid) || !pid[0]) return null;
+      const id = program(pid[0]);
+      return id ? { id, name: id.replace(/\.exe$/i, "") } : null;
+    },
+    { program },
+  );
 }
 // Which Mac window gets the keys. People can now move and click while Deskling
 // works, so typing has to stop when another window takes over. The answer only
@@ -124,16 +130,19 @@ async function settledWindow(read, expected, delay) {
   }
   return now;
 }
+const reader = (platform = process.platform) =>
+  (read ??=
+    platform === "darwin"
+      ? mac()
+      : platform === "win32"
+        ? windows()
+        : () => null);
+// The file name of a program that runs on Windows, or "".
+const programOf = (pid) => reader("win32").program?.(pid) ?? "";
 // Null means unknown. The caller asks first in that case.
 function frontApp(platform = process.platform) {
   try {
-    read ??=
-      platform === "darwin"
-        ? mac()
-        : platform === "win32"
-          ? windows()
-          : () => null;
-    return read();
+    return reader(platform)();
   } catch {
     return null;
   }
@@ -245,5 +254,6 @@ module.exports = {
   LastApp,
   frontApp,
   frontWindow,
+  programOf,
   settledWindow,
 };

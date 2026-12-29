@@ -15,9 +15,9 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 | Asks before typing into a password box | seen | built | When the app says that it is one |
 | Dry run: shows each step, does nothing | seen | built | Practice mode |
 | Guide: only points and explains | seen | built | |
-| Refuses dangerous terminal text | seen | missing | |
+| Refuses dangerous terminal text | seen | built | In a terminal, the Run box or an app without a name. Elsewhere it asks |
 | Restart, shut down and sign out need care | seen | built | They always ask |
-| Password managers never appear in a picture | seen | missing | |
+| Password managers never appear in a picture | seen | built | Windows and Mac. Not yet seen on a real one |
 | Share one app only | seen | there | “One window” |
 | Its own windows stay out of pictures | seen | there | |
 | Countdown before acting | seen | missing | |
