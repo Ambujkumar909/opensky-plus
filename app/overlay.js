@@ -56,7 +56,7 @@ function movePointer(step, pixel) {
     peak.style.transform = at + " translate(40px, 60px)";
     void peak.offsetWidth;
   }
-  peak.className = step.slow ? "pointer slow" : "pointer";
+  peak.className = "pointer " + (step.pace || "normal");
   peak.style.transform = at;
 }
 function tapPointer() {

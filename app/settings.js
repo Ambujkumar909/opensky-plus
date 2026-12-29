@@ -29,10 +29,15 @@ const languageName = (id) => {
   const entry = prefs.languages.find((l) => l.id === id);
   return entry?.native || entry?.label || tr("Automatic");
 };
+const modeNames = {
+  act: "Does what you ask",
+  rehearse: "Practice: shows each step, does nothing",
+  guide: "Guide: points, and you do it",
+};
 const askNames = {
   matters: "Moving, sending, buying, deleting",
   all: "Every click and keystroke",
-  never: "Never asks",
+  never: "Only payments, terms and passwords",
 };
 function accessRows() {
   const { input, screen, mic } = prefs.permissions;
@@ -216,6 +221,7 @@ const pages = {
               : tr("Turned into text on {computer}", { computer: here() }),
         { warn: prefs.voice && prefs.deaf },
       ),
+      section("mode", tr("What it does"), tr(modeNames[prefs.mode])),
       section("ask", tr("Ask before"), tr(askNames[prefs.reviewMode])),
       section(
         "access",
@@ -499,6 +505,46 @@ const pages = {
     find.oninput();
     return [find, list];
   },
+  mode() {
+    return [
+      choices(
+        tr("What it does"),
+        [
+          {
+            value: "act",
+            title: tr("Does what you ask"),
+            detail: tr("Clicks, types and opens things for you."),
+          },
+          {
+            value: "rehearse",
+            title: tr("Practice"),
+            detail: tr("Shows each step on screen and does nothing."),
+          },
+          {
+            value: "guide",
+            title: tr("Guide"),
+            detail: tr("Points at the next thing. You do the clicking."),
+          },
+        ],
+        prefs.mode,
+        attempt((mode) => set("mode", mode)),
+      ),
+      row(
+        tr("How fast it works"),
+        tr("Careful waits after every step, so you can follow along."),
+        segments(
+          tr("How fast it works"),
+          [
+            ["careful", tr("Careful")],
+            ["normal", tr("Normal")],
+            ["fast", tr("Fast")],
+          ],
+          prefs.pace,
+          attempt((pace) => set("pace", pace)),
+        ),
+      ),
+    ];
+  },
   ask() {
     const never = prefs.reviewMode === "never";
     return [
@@ -648,12 +694,6 @@ const pages = {
           prefs.oneWindow,
           attempt((on) => set("oneWindow", on)),
         ),
-      toggles(
-        tr("Slower mouse"),
-        tr("So you can follow along"),
-        prefs.slow,
-        attempt((on) => set("slow", on)),
-      ),
       prefs.controlNames &&
         toggles(
           tr("Share button names"),
@@ -745,6 +785,7 @@ const titles = {
   switch: ["Switch AI", "ai"],
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
+  mode: ["What it does", "main"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],
   checks: ["Computer check", "access"],

@@ -1,5 +1,6 @@
 const { languageCode } = require("./languages");
 const { pointerMode } = require("./input-guard");
+const { modes, paces } = require("./rehearse");
 
 // Settings apply one at a time, as soon as someone changes them. Each has its
 // own check, so a window can't store anything else.
@@ -8,7 +9,8 @@ const options = {
   voice: flag,
   autoListen: flag,
   localVoice: flag,
-  slow: flag,
+  pace: (value) => typeof value === "string" && Object.hasOwn(paces, value),
+  mode: (value) => modes.includes(value),
   shareControls: flag,
   oneWindow: flag,
   automaticUpdates: flag,

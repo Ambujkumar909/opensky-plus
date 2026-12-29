@@ -3,9 +3,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {
   app,
+  clipboard,
   ipcMain,
   nativeImage,
   screen,
+  shell,
   systemPreferences,
 } = require("electron");
 const { Guard } = require("../app/controls/guard");
@@ -129,6 +131,62 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await check('said === "Workflow complete"');
     assert.deepEqual(scrolls, [-600, -600]);
     console.log("Learning stops for review and only saves an explicit edit");
+
+    // Outside its usual mode, no built-in command and no workflow may reach the
+    // computer by any route.
+    const run = (code) => bar.webContents.executeJavaScript(code);
+    const inputs = [
+      "click",
+      "move",
+      "scroll",
+      "press",
+      "type",
+      "paste",
+      "letters",
+    ].filter((name) => typeof driver[name] === "function");
+    const real = Object.fromEntries(inputs.map((k) => [k, driver[k]]));
+    const { openExternal, openPath } = shell;
+    const { write } = clipboard;
+    const sent = [];
+    const trap = (name) => async () => {
+      sent.push(name);
+      return "";
+    };
+    try {
+      for (const name of inputs) driver[name] = trap(name);
+      shell.openExternal = trap("openExternal");
+      shell.openPath = trap("openPath");
+      clipboard.write = trap("clipboard");
+      for (const [mode, said] of [
+        ["rehearse", "Practice mode: nothing was really done."],
+        ["guide", "Guide mode: Deskling only points. The rest is yours."],
+      ]) {
+        await run(`sky.invoke("set", "mode", "${mode}")`);
+        await run('sky.invoke("set", "pace", "fast")');
+        for (const command of [
+          "scroll down",
+          "press ctrl+c",
+          "type hello",
+          "open downloads",
+          "open calculator",
+          "screenshot",
+          "record 1",
+          "run workflow edited",
+        ]) {
+          await run("said = ''");
+          await send(command);
+          await check(`!busy && said === ${JSON.stringify(said)}`);
+        }
+      }
+      assert.deepEqual(sent, []);
+      console.log("Practice and guide mode send nothing");
+    } finally {
+      Object.assign(driver, real);
+      Object.assign(shell, { openExternal, openPath });
+      clipboard.write = write;
+      await run('sky.invoke("set", "mode", "act")');
+      await run('sky.invoke("set", "pace", "normal")');
+    }
   } finally {
     driver.scroll = original.scroll;
     driver.move = original.move;

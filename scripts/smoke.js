@@ -1125,9 +1125,9 @@ app
     // Freeze Chromium's animations at their first frame. Check the actual
     // position, even when the pointer is still transparent.
     const starts = await overlay.webContents.executeJavaScript(`(() => {
-      return [false, true].map(slow => {
+      return ["careful", "normal", "fast"].map(pace => {
         document.body.replaceChildren();
-        movePointer({ x: 700, y: 600, slow });
+        movePointer({ x: 700, y: 600, pace });
         const pointer = document.querySelector(".pointer");
         for (const animation of pointer.getAnimations()) {
           animation.pause();

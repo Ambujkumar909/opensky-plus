@@ -459,7 +459,7 @@ On Windows, the pointer tip, label and click use the same physical pixel, even a
 
 On Windows, the input methods for Japanese and for Chinese in Taiwan take typed text for the start of a word. Return would then only confirm the word and not send the message. So if one of them is on, Deskling switches it off for as long as the text takes, then on again, also if you stop it halfway. The ones for Simplified Chinese, Hong Kong and Korean leave the text alone.
 
-On Linux there’s only one pointer, so Deskling moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With **Slower mouse** on, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
+On Linux there’s only one pointer, so Deskling moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With the speed on **Careful**, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
 
 On a scaled GNOME screen, Deskling works out how far to move from a recent pointer position reported by GNOME. If that reading is missing or too old, Deskling asks for a new one first. A pointer on another monitor first moves onto the shared one. If GNOME has just confirmed the pointer is already on the target, Deskling skips the move.
 
@@ -559,13 +559,16 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | Send, post or share | Yes | Yes |
 | Move or rename | Yes | Yes |
 | Record the screen | Yes | Yes |
-| Install something or accept terms | Yes | Yes |
+| Accept, agree, allow or install something | Yes | Yes |
+| Sign in | Yes | Yes |
+| Close, quit, restart or sign out | Yes | Yes |
+| **Type into a password box** | Yes | No, use a click or the keys |
 | **Pay, order or book** | Yes | No, use a click or the keys |
 | **Delete** | Yes | No, use a click or the keys |
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | Yes, unless it pays, deletes or runs something |
 
-**How it decides.** Deskling looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Deskling can’t tell which part of it has the keys. The AI also has to say what each step causes. If Deskling can’t tell, it asks. Answering a cookie notice isn’t accepting terms, so it doesn’t ask about that. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
+**How it decides.** Deskling looks at the name of the button, in 16 languages, at the app in front and at the key. It knows what buttons such as “Delete”, “Don’t Save”, “Send”, “Replace”, “Install” and “Place your order” are called in all of them, with the words that macOS, Windows and large shops use. Return runs a command in a terminal and sends a message in a chat, for example. An editor with a terminal, such as VS Code, Rider or Android Studio, counts as one, because Deskling can’t tell which part of it has the keys. The AI also has to say what each step causes. If Deskling can’t tell, it asks. A cookie notice isn’t accepting terms, so a button that names cookies doesn’t ask. A plain “Accept” does. A headline or a search result that mentions deleting or paying isn’t a button, and an order history doesn’t order anything. If the AI calls opening them harmless, there’s no question.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -573,7 +576,7 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 | --- | --- |
 | **Only when it matters** | The table above. This is what everyone starts with |
 | **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
-| **Never** | Doesn’t ask. Deskling explains the risk first |
+| **Never** | Asks only about payments, terms, sign-ins, passwords and closing things. Deskling explains the risk first |
 
 ### Rules
 
@@ -598,6 +601,18 @@ This is how Deskling earns trust. It doesn’t ask about every click, because pe
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 
 **Code and tests.** [cost.js](app/controls/cost.js) decides whether a step matters, and [question.js](app/controls/question.js) writes the question. [review.js](app/controls/review.js) shows it in [its own window](app/controls/review.html), and [answer.js](app/controls/answer.js) listens for “Allow”, while [wave-view.js](app/controls/wave-view.js) shows that it hears you. Tests: [approval](test/approval.test.js), [control guard](test/control-guard.test.js), [keyboard approval](test/keyboard-approval.test.js).
+
+## Practice and guide
+
+**Practice** shows each step as a numbered note at the place where it would happen, says which ones would ask you first, and sends nothing. **Guide** points at the next thing and leaves the clicking to you. Choose them under **Settings → What it does**. The bar names the mode while one is on.
+
+### Rules
+
+| Rule | What must stay true |
+| --- | --- |
+| **MODE-1** | In practice and guide mode, nothing reaches the mouse, the keyboard, an app, a website, the clipboard or a file. That includes built-in commands, workflows and the separate browser window. |
+| **MODE-2** | A note never shows the text for a password box. |
+| **MODE-3** | Changing the mode stops the current request. The AI can’t change it. |
 
 ## Stopping and taking over
 
@@ -763,7 +778,8 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **More → Instructions** | Up to 3,000 characters that go with every request | Empty |
 | **More → Screen to share until you quit** | Which display Deskling sees, marks and records on Mac, Windows or X11 with multiple displays | The screen I’m using |
 | **More → One window only** | Limit typed requests to one window on Mac, Windows or X11. Open the bar with the shortcut from that window and type `use this window` | Off |
-| **More → Slower mouse** | Moves slowly, so you can follow along | Off |
+| **What it does** | Does what you ask, practises, or only guides. See [Practice and guide](#practice-and-guide) | Does what you ask |
+| **What it does → How fast it works** | Careful, Normal or Fast. It changes the show and the waits, never a safety check | Normal |
 | **More → Share button names** | Helps your AI find things. Names can include private text. Not shown for Gemini Live from Google AI Studio, which [never gets them](#seeing-the-screen) | Off |
 | **More → Pause when I move the mouse** | How much movement counts, during a click and before it. Linux only | Easily |
 | **More → Updates** | A daily check for new versions, and **Check now** | Off |

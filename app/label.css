@@ -112,7 +112,10 @@
   transition: transform var(--motion-quick) var(--ease-out);
   width: 34px;
 }
-.pointer.slow {
+.pointer.fast {
+  transition-duration: 80ms;
+}
+.pointer.careful {
   transition-duration: var(--motion-arrive);
 }
 .pointer svg {

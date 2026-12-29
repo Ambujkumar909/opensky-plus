@@ -195,7 +195,6 @@ function saveConfig(config, prefs, storage, env = process.env) {
     ...config,
     provider: id,
     models: { ...config.models, [id]: model },
-    slow: !!prefs.slow,
     reviewMode: reviewModes.includes(prefs.reviewMode)
       ? prefs.reviewMode
       : reviewLevel(config),

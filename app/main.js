@@ -145,6 +145,14 @@ const {
   browserMessage,
 } = require("./browser-commands");
 const browser = createBrowser();
+const {
+  notes,
+  paceName,
+  paceOf,
+  rehearse,
+  rules,
+  workMode,
+} = require("./rehearse");
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
 const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
 const { Answer } = require("./controls/answer");
@@ -158,7 +166,7 @@ const {
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
-const { clickPatch, pointTarget } = require("./controls/map");
+const { clickPatch, hit, pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
@@ -878,6 +886,7 @@ function change(name, value) {
       "voice",
       "shareControls",
       "oneWindow",
+      "mode",
     ].includes(name)
   )
     stop();
@@ -914,7 +923,8 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
-    slow: !!config.slow,
+    pace: paceName(config),
+    mode: workMode(config.mode),
     reviewMode: reviewMode(),
     shareControls: namesShared(),
     // Only these desktops can name their buttons, and not every AI gets them.
@@ -2323,9 +2333,9 @@ async function showPointer({ x, y }, point, bounds) {
   overlay.setContentProtection(true);
   unseen?.show();
   overlay.showInactive();
-  const slow = !!config.slow;
-  sendMark({ action: "pointer", x, y, slow }, windows && point, bounds);
-  await delay(slow ? 720 : 220);
+  const pace = paceName(config);
+  sendMark({ action: "pointer", x, y, pace }, windows && point, bounds);
+  await delay(paceOf(config).glide);
 }
 function tapPointer() {
   if (!pointing) return;
@@ -2597,6 +2607,32 @@ async function soundsClear(signal) {
     signal.throwIfAborted();
   }
 }
+async function rehearsal(steps, mode, signal, token) {
+  const still = () => {
+    signal.throwIfAborted();
+    if (token !== epoch) throw Error("Cancelled");
+  };
+  // Without an answer about a button's name, the note says “here”.
+  const items = await guard.map().catch(() => []);
+  const field = (await guard.focused().catch(() => null))?.field;
+  still();
+  return rehearse(steps, mode, {
+    tr,
+    front: () => guard.front(),
+    field: () => field,
+    find: ({ x, y }) => hit(items, x, y),
+    show: async (step, alone) => {
+      still();
+      if (alone && overlay && !overlay.isDestroyed())
+        overlay.webContents.send("clear");
+      mark(step);
+    },
+    pause: async () => {
+      await delay(paceOf(config).show);
+      still();
+    },
+  });
+}
 async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   checkCapture?.();
   if (windowOnly.active) scopedBatch(steps);
@@ -2609,6 +2645,14 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const ready = await voiceHandoff;
     signal.throwIfAborted();
     if (!ready) throw Error("Paused · You took control");
+  }
+  const mode = workMode(config.mode);
+  if (mode !== "act") {
+    acted = false;
+    // Nothing it saved was ever tried.
+    if (lesson && !lesson.editor) lesson.failed = true;
+    const told = await rehearsal(steps, mode, signal, token);
+    return localOnly || resolveStep ? tr(notes[mode]) : told;
   }
   const usePixels =
     windows &&
@@ -3023,7 +3067,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       steering = false;
       const start = await pointerRests(check);
       steering = true;
-      const frames = config.slow ? 16 : 1;
+      const { frames } = paceOf(config);
       const verifyClick = a.includes("click") && !localOnly;
       if (pointerInput && visibility.park(p)) await delay(35);
       for (let i = 1; i <= frames; i++) {
@@ -3175,7 +3219,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       // On X11, Deskling's own keys count as use too.
       hand.at = performance.now();
     }
-    if (!localOnly) await delay(config.slow ? 250 : 55);
+    if (!localOnly) await delay(paceOf(config).rest);
     await verify();
     if (
       split &&
@@ -3315,6 +3359,7 @@ function connect() {
     preferences: [
       languageInstructions(config.language),
       config.preferences,
+      rules[workMode(config.mode)],
       windowOnly.active &&
         "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
     ]
@@ -3694,10 +3739,15 @@ function runWorkflow(input, voice, failed) {
       if (steps.every((step) => step.action === "label")) return act(steps);
       return runBatch(steps, false, resolveStep);
     },
-  }).catch((error) => {
-    failed?.();
-    return error.message;
-  });
+  })
+    .then((said) => {
+      const mode = workMode(config.mode);
+      return mode === "act" ? said : tr(notes[mode]);
+    })
+    .catch((error) => {
+      failed?.();
+      return error.message;
+    });
 }
 // Only direct bar submissions can run these commands. Never fall through
 // to model requests, numbered controls or the normal desktop driver.
@@ -3795,6 +3845,9 @@ async function runBrowser(command) {
   try {
     if (command.action === "invalid")
       return finish(tr(browserMessage("refused")), "reply");
+    const mode = workMode(config.mode);
+    if (mode !== "act" && command.action !== "close")
+      return finish(tr(notes[mode]), "note");
     if (command.action === "open") await browser.open(command.url, { signal });
     else if (command.action === "close") browser.close();
     else

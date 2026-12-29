@@ -109,7 +109,13 @@ function refresh() {
     : hasReply
       ? tr("Ask a follow-up…")
       : hint ||
-        (prefs?.oneWindow ? tr("One window only") : tr("Ask Deskling…"));
+        (prefs?.mode === "rehearse"
+          ? tr("Practice mode · Ask Deskling…")
+          : prefs?.mode === "guide"
+            ? tr("Guide mode · Ask Deskling…")
+            : prefs?.oneWindow
+              ? tr("One window only")
+              : tr("Ask Deskling…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);

@@ -13,15 +13,15 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 | Asks before Accept, Agree and similar | seen | built | In 16 languages, also for Return and Space |
 | With questions off, still asks for payments, terms, sign-ins, passwords, closing | seen | built | |
 | Asks before typing into a password box | seen | built | When the app says that it is one |
-| Dry run: shows each step, does nothing | seen | missing | Practice mode |
-| Guide: only points and explains | seen | missing | |
+| Dry run: shows each step, does nothing | seen | built | Practice mode |
+| Guide: only points and explains | seen | built | |
 | Refuses dangerous terminal text | seen | missing | |
 | Restart, shut down and sign out need care | seen | built | They always ask |
 | Password managers never appear in a picture | seen | missing | |
 | Share one app only | seen | there | “One window” |
 | Its own windows stay out of pictures | seen | there | |
 | Countdown before acting | seen | missing | |
-| Speed: careful to fast | seen | missing | Only a slow switch exists |
+| Speed: careful to fast | seen | built | Three steps |
 | Moving the mouse takes over | seen | missing | |
 
 ## Doing things

@@ -585,7 +585,6 @@ const korean = {
   "Every click and keystroke": "모든 클릭과 키 입력",
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
-  "Never asks": "확인하지 않음",
   "You can always say or press Stop.":
     "언제든지 ‘중지’라고 말하거나 누를 수 있습니다.",
   "The test stays on {computer}.": "테스트는 {computer}에서만 이루어집니다.",
@@ -660,8 +659,6 @@ const korean = {
   "Pause when I move the mouse": "마우스를 움직이면 일시 정지",
   Easily: "민감하게",
   Less: "둔감하게",
-  "Slower mouse": "느린 마우스",
-  "So you can follow along": "움직임을 따라 볼 수 있게",
   "Share button names": "버튼 이름 공유",
   "Helps your AI find things. Names can include private text.":
     "AI가 항목을 찾는 데 도움이 됩니다. 이름에 개인 정보가 포함될 수 있습니다.",
@@ -1092,6 +1089,45 @@ const korean = {
     "결제, 약관, 로그인, 암호, 앱 종료만 계속 물어봅니다.",
   "A wrong click could send or delete something. Stop still works at any time.":
     "잘못 클릭하면 무언가를 보내거나 삭제할 수 있습니다. 중지는 언제든지 작동합니다.",
+  "Click “{name}”": "“{name}” 클릭",
+  "Click here": "여기를 클릭",
+  "Double-click “{name}”": "“{name}” 두 번 클릭",
+  "Double-click here": "여기를 두 번 클릭",
+  "Right-click “{name}”": "“{name}” 오른쪽 클릭",
+  "Right-click here": "여기를 오른쪽 클릭",
+  "Move the mouse here": "마우스를 여기로 이동",
+  "Scroll up": "위로 스크롤",
+  "Scroll down": "아래로 스크롤",
+  "Press {keys}": "{keys} 누르기",
+  "Type the password": "암호 입력",
+  "Type “{text}”": "“{text}” 입력",
+  "Open {name}": "{name} 열기",
+  "Copy a picture of this": "이 부분의 그림 복사",
+  "Record {seconds} seconds": "{seconds}초 녹화",
+  "asks you first": "먼저 물어봄",
+  "Practice mode: nothing was really done.":
+    "연습 모드: 실제로 한 일은 없습니다.",
+  "Guide mode: Deskling only points. The rest is yours.":
+    "안내 모드: Deskling은 가리키기만 합니다. 나머지는 직접 해 주세요.",
+  "Practice mode · Ask Deskling…": "연습 모드 · Deskling에게 물어보기…",
+  "Guide mode · Ask Deskling…": "안내 모드 · Deskling에게 물어보기…",
+  "What it does": "하는 일",
+  "Does what you ask": "요청한 일을 합니다",
+  "Practice: shows each step, does nothing":
+    "연습: 단계만 보여 주고 아무것도 하지 않음",
+  "Guide: points, and you do it": "안내: 가리키면 직접 합니다",
+  "Clicks, types and opens things for you.": "대신 클릭하고 입력하고 엽니다.",
+  Practice: "연습",
+  Guide: "안내",
+  "Shows each step on screen and does nothing.":
+    "각 단계를 화면에 보여 주기만 합니다.",
+  "Points at the next thing. You do the clicking.":
+    "다음 위치를 가리킵니다. 클릭은 직접 합니다.",
+  "How fast it works": "작업 속도",
+  "Careful waits after every step, so you can follow along.":
+    "신중히는 단계마다 기다려서 따라가기 쉽습니다.",
+  Careful: "신중히",
+  "Only payments, terms and passwords": "결제, 약관, 암호만",
 };
 
 const simplifiedChinese = {
@@ -1629,7 +1665,6 @@ const simplifiedChinese = {
   "Every click and keystroke": "每次点按和按键",
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
-  "Never asks": "从不询问",
   "You can always say or press Stop.": "你随时可以说“停止”或按停止。",
   "The test stays on {computer}.": "测试只在{computer}上进行。",
   "Check my computer": "检查我的电脑",
@@ -1697,8 +1732,6 @@ const simplifiedChinese = {
   "Pause when I move the mouse": "移动鼠标时暂停",
   Easily: "灵敏",
   Less: "迟缓",
-  "Slower mouse": "放慢鼠标",
-  "So you can follow along": "方便你看清操作",
   "Share button names": "共享按钮名称",
   "Helps your AI find things. Names can include private text.":
     "帮助 AI 找到内容。名称可能包含私人文字。",
@@ -2137,6 +2170,43 @@ const simplifiedChinese = {
     "只有付款、条款、登录、密码和关闭应用仍会询问。",
   "A wrong click could send or delete something. Stop still works at any time.":
     "误点可能会发送或删除内容。你随时可以停止。",
+  "Click “{name}”": "点击“{name}”",
+  "Click here": "点击这里",
+  "Double-click “{name}”": "双击“{name}”",
+  "Double-click here": "双击这里",
+  "Right-click “{name}”": "右键点击“{name}”",
+  "Right-click here": "右键点击这里",
+  "Move the mouse here": "把鼠标移到这里",
+  "Scroll up": "向上滚动",
+  "Scroll down": "向下滚动",
+  "Press {keys}": "按 {keys}",
+  "Type the password": "输入密码",
+  "Type “{text}”": "输入“{text}”",
+  "Open {name}": "打开 {name}",
+  "Copy a picture of this": "复制这里的截图",
+  "Record {seconds} seconds": "录制 {seconds} 秒",
+  "asks you first": "会先问你",
+  "Practice mode: nothing was really done.": "练习模式：实际上什么都没做。",
+  "Guide mode: Deskling only points. The rest is yours.":
+    "引导模式：Deskling 只负责指出位置，其余由你来做。",
+  "Practice mode · Ask Deskling…": "练习模式 · 问 Deskling…",
+  "Guide mode · Ask Deskling…": "引导模式 · 问 Deskling…",
+  "What it does": "它做什么",
+  "Does what you ask": "照你说的做",
+  "Practice: shows each step, does nothing": "练习：只展示步骤，不实际操作",
+  "Guide: points, and you do it": "引导：它指出，你来做",
+  "Clicks, types and opens things for you.": "替你点击、输入和打开。",
+  Practice: "练习",
+  Guide: "引导",
+  "Shows each step on screen and does nothing.":
+    "在屏幕上展示每一步，但什么都不做。",
+  "Points at the next thing. You do the clicking.":
+    "指出下一步的位置，由你来点击。",
+  "How fast it works": "操作速度",
+  "Careful waits after every step, so you can follow along.":
+    "“谨慎”会在每一步后稍等，方便你跟上。",
+  Careful: "谨慎",
+  "Only payments, terms and passwords": "只有付款、条款和密码",
 };
 
 const traditionalChinese = {
@@ -2674,7 +2744,6 @@ const traditionalChinese = {
   "Every click and keystroke": "每次點按和按鍵",
   "Slower. You approve each step.": "較慢，每一步都由你核准。",
   Never: "從不",
-  "Never asks": "從不詢問",
   "You can always say or press Stop.": "你隨時可以說「停止」或按停止。",
   "The test stays on {computer}.": "測試只在{computer}上進行。",
   "Check my computer": "檢查我的電腦",
@@ -2743,8 +2812,6 @@ const traditionalChinese = {
   "Pause when I move the mouse": "移動滑鼠時暫停",
   Easily: "靈敏",
   Less: "較不靈敏",
-  "Slower mouse": "放慢滑鼠",
-  "So you can follow along": "方便你看清操作",
   "Share button names": "分享按鈕名稱",
   "Helps your AI find things. Names can include private text.":
     "協助 AI 找到內容。名稱可能包含私人內容。",
@@ -3183,6 +3250,43 @@ const traditionalChinese = {
     "只有付款、條款、登入、密碼和關閉 App 仍會詢問。",
   "A wrong click could send or delete something. Stop still works at any time.":
     "誤點可能會傳送或刪除內容。你隨時可以停止。",
+  "Click “{name}”": "點按「{name}」",
+  "Click here": "點按這裡",
+  "Double-click “{name}”": "按兩下「{name}」",
+  "Double-click here": "按兩下這裡",
+  "Right-click “{name}”": "以右鍵點按「{name}」",
+  "Right-click here": "以右鍵點按這裡",
+  "Move the mouse here": "將滑鼠移到這裡",
+  "Scroll up": "向上捲動",
+  "Scroll down": "向下捲動",
+  "Press {keys}": "按 {keys}",
+  "Type the password": "輸入密碼",
+  "Type “{text}”": "輸入「{text}」",
+  "Open {name}": "打開 {name}",
+  "Copy a picture of this": "複製這裡的截圖",
+  "Record {seconds} seconds": "錄製 {seconds} 秒",
+  "asks you first": "會先問你",
+  "Practice mode: nothing was really done.": "練習模式：實際上什麼都沒做。",
+  "Guide mode: Deskling only points. The rest is yours.":
+    "引導模式：Deskling 只負責指出位置，其餘由你來做。",
+  "Practice mode · Ask Deskling…": "練習模式 · 問 Deskling…",
+  "Guide mode · Ask Deskling…": "引導模式 · 問 Deskling…",
+  "What it does": "它做什麼",
+  "Does what you ask": "照你說的做",
+  "Practice: shows each step, does nothing": "練習：只展示步驟，不實際操作",
+  "Guide: points, and you do it": "引導：它指出，你來做",
+  "Clicks, types and opens things for you.": "替你點按、輸入和打開。",
+  Practice: "練習",
+  Guide: "引導",
+  "Shows each step on screen and does nothing.":
+    "在螢幕上展示每一步，但什麼都不做。",
+  "Points at the next thing. You do the clicking.":
+    "指出下一步的位置，由你來點按。",
+  "How fast it works": "操作速度",
+  "Careful waits after every step, so you can follow along.":
+    "「謹慎」會在每一步後稍等，方便你跟上。",
+  Careful: "謹慎",
+  "Only payments, terms and passwords": "只有付款、條款和密碼",
 };
 
 const translations = {
