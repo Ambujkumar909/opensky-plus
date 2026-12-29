@@ -8,7 +8,7 @@ const {
   workMode,
 } = require("../app/rehearse");
 const { setOption } = require("../app/options");
-const { actions } = require("../app/commands");
+const { marks } = require("../app/commands");
 const { translate } = require("../app/i18n");
 const tr = (text, values) => translate("en", text, values);
 
@@ -133,10 +133,9 @@ test("only known modes and paces are kept, and the old slow switch still counts"
 
 test("every action the AI can ask for has its own note", () => {
   const { tool } = require("../app/commands");
-  const listed =
-    tool.parameters.properties.steps.items.properties.action.enum || actions;
+  const listed = tool.parameters.properties.steps.items.properties.action.enum;
   for (const action of listed) {
-    if (["label", "line", "box", "wait"].includes(action)) continue;
+    if (action === "wait" || marks.includes(action)) continue;
     const step = { action, text: "a", dy: 1, seconds: 2 };
     assert.notEqual(describe(step, null, tr), "Working", action);
   }

@@ -105,6 +105,9 @@ function quartz() {
           emit(e);
         }
     },
+    hold: (p) => emit(mouse(null, 1, p, 0)),
+    haul: (p) => emit(mouse(null, 6, p, 0)),
+    drop: (p) => emit(mouse(null, 2, p, 0)),
     scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
     // Where the last key of a shortcut is on this Mac's keyboard, and whether a
     // digit needs Shift there.
@@ -296,6 +299,16 @@ function windows() {
       12,
     );
     if (!send(1, b, 40)) throw Error(blocked);
+  }
+  // Moves to a place, and presses (1) or lets go (2) of the main button there.
+  function button(p, change) {
+    const swapped = !!metric(23 /* SWAPBUTTON */);
+    const area = [76, 77, 78, 79].map((index) => metric(index));
+    const events = windowsClick(p, area, change * (swapped ? 4 : 1) * 2, 1);
+    // The press comes second, and its release third, which isn't wanted here.
+    const size = change ? 2 : 1;
+    if (send(size, events.subarray(0, size * 40), 40) !== size)
+      throw Error(blocked);
   }
   return {
     active,
@@ -499,6 +512,13 @@ function windows() {
       // Windows reports the button itself, whichever way they are swapped.
       if (count > 1) held.twice(flag === 8 ? 2 : 1);
     },
+    hold(p) {
+      mayUse(active(), windowAt(p));
+      button(p, 1);
+    },
+    haul: (p) => button(p, 0),
+    // Always lets go, whatever is in front by then.
+    drop: (p) => button(p, 2),
     scroll(dy) {
       mayUse(active(), windowAt(this.cursorPixels()));
       mouse(2048, 0, 0, -dy >>> 0, 0);

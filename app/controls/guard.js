@@ -18,6 +18,7 @@ const {
 const { unsupported } = require("../window-only");
 const { always, cost, needsHand, runs } = require("./cost");
 const { dangerous } = require("./danger");
+const { isAddress } = require("../address");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -55,8 +56,9 @@ function expectedState(step, control) {
 function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
   if (step.action.includes("click")) return true;
+  if (step.action === "open") return isAddress(step.text);
   if (step.action === "press") return !safeKey.test(step.text);
-  return ["record", "copy_region", "type"].includes(step.action);
+  return ["record", "copy_region", "type", "drag"].includes(step.action);
 }
 function upToNextLook(steps) {
   const end = nextLook(steps);
@@ -66,7 +68,7 @@ function upToNextLook(steps) {
     note: `Step ${end + 1} and later were not sent. A click needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
   };
 }
-function signature({ action, x, y, dy, text }, item) {
+function signature({ action, x, y, x2, y2, dy, text }, item) {
   if (action.includes("click")) {
     if (!item) {
       return Number.isFinite(x) && Number.isFinite(y)
@@ -76,6 +78,7 @@ function signature({ action, x, y, dy, text }, item) {
     return JSON.stringify([action, item.target.window, item.target.control.id]);
   }
   if (action === "scroll") return JSON.stringify([action, dy]);
+  if (action === "drag") return JSON.stringify([action, x, y, x2, y2]);
   return JSON.stringify([action, text]);
 }
 function repeats(attempt, retry) {
@@ -217,6 +220,7 @@ class Guard {
     barWas = () => null,
     // What a paste would put there.
     clipboard = () => "",
+    wanted = () => false,
   }) {
     Object.assign(this, {
       access,
@@ -247,6 +251,7 @@ class Guard {
       lag,
       barWas,
       clipboard,
+      wanted,
     });
     this.reset();
   }
@@ -493,11 +498,16 @@ class Guard {
   // The button that has the keyboard, by its place. Only looked up for a key
   // that would press it.
   async under(field, observation) {
-    if (!field) return null;
+    return (
+      field &&
+      this.at(field.x + field.w / 2, field.y + field.h / 2, observation)
+    );
+  }
+  async at(x, y, observation) {
     const items = await (observation
       ? (observation.map ??= this.map())
       : this.map());
-    return hit(items, field.x + field.w / 2, field.y + field.h / 2);
+    return hit(items, x, y);
   }
   // The same, for a picture that was just taken.
   async focusedIn(hands = this.hands()) {
@@ -852,13 +862,17 @@ class Guard {
     const app = review && !background ? this.front() : null;
     // Return and Space press the button that has the keyboard.
     const onto =
-      /^(?:enter|space)$/i.test(step.text) && step.action === "press"
-        ? await this.under(seen?.field, observation)
-        : null;
+      step.action === "drag"
+        ? await this.at(step.x2, step.y2, observation)
+        : /^(?:enter|space)$/i.test(step.text) && step.action === "press"
+          ? await this.under(seen?.field, observation)
+          : null;
     signal.throwIfAborted();
     const secret = !!seen?.field?.secret;
     const kind = review
-      ? cost(step, { item: item ?? onto, app, secret })
+      ? step.action === "drag"
+        ? cost(step, { onto, app })
+        : cost(step, { item: item ?? onto, app, secret, wanted: this.wanted })
       : null;
     if (review && this.wrecks(step, app))
       throw Error("Paused · Deskling won’t run a command like this one.");

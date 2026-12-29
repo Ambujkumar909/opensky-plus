@@ -1,3 +1,5 @@
+const { shown } = require("../address");
+
 // Words for an approval. They come from what this computer can see: the action,
 // the control's own name, the app in front and the exact text. The AI's own
 // account of its plan never appears here.
@@ -18,6 +20,14 @@ function visible(text) {
         "]"
       );
     });
+}
+// The words of a draft, not their code.
+function readable(href) {
+  const { searchParams } = new URL(href);
+  return ["subject", "body"]
+    .map((key) => searchParams.get(key))
+    .filter(Boolean)
+    .join("\n");
 }
 const macKeys = {
   primary: "⌘",
@@ -96,6 +106,10 @@ function question(
   // What the click, key or text does, in the plainest terms we have.
   const effect = () => {
     if (action === "type") return "“" + visible(step.text) + "”";
+    if (action === "drag")
+      return onto
+        ? tr("Deskling will drag it to “{name}”.", { name: visible(onto.name) })
+        : tr("Check the picture first.");
     if (action === "press") return pressing();
     if (name) return clicking();
     return tr(
@@ -126,6 +140,17 @@ function question(
     title = tr("Run this command?");
     details = action === "type" ? effect() : words ? visible(words) : effect();
     no = "Don’t run";
+  } else if (kind === "visit") {
+    const { mail, name: to } = shown(step.text);
+    title = mail
+      ? to
+        ? tr("Start a mail to {name}?", { name: visible(to) })
+        : tr("Start a new mail?")
+      : tr("Open {name}?", { name: visible(to) });
+    details = visible(mail ? readable(step.text) : step.text);
+  } else if (action === "drag" && (!kind || kind === "unknown")) {
+    title = tr("Drag this?");
+    details = effect();
   } else if (kind === "secret") {
     // The question can be seen by others, and in a recording.
     title = tr("Type into a password box?");

@@ -21,6 +21,48 @@ class Pointer {
     }
     throw Error("Paused · You took control");
   }
+  // Holds the button from one place to another. If anything stops it on the way,
+  // it goes back to where it started before it lets go, so nothing is dropped
+  // somewhere in between.
+  async drag(from, to, check) {
+    const { driver } = this;
+    if (!driver.hold) throw Error("Dragging isn’t available on this desktop.");
+    await this.free(check);
+    const home = this.toScreen(this.cursor());
+    const [start, end] = [this.toScreen(from), this.toScreen(to)];
+    let held = false;
+    await driver.move(start);
+    try {
+      await this.delay(40);
+      await check();
+      if (driver.pressing?.()) throw Error("Paused · You took control");
+      held = true;
+      await driver.hold(start);
+      // Apps start a drag only after a few small moves.
+      const count = 16;
+      for (let i = 1; i <= count; i++) {
+        await driver.haul({
+          x: Math.round(start.x + ((end.x - start.x) * i) / count),
+          y: Math.round(start.y + ((end.y - start.y) * i) / count),
+        });
+        await this.delay(18);
+        await check();
+      }
+      // The place under it needs a moment to light up.
+      await this.delay(120);
+      await check();
+      await driver.drop(end);
+      held = false;
+      await this.delay(60);
+    } finally {
+      try {
+        if (held) await driver.haul(start);
+      } finally {
+        if (held) await driver.drop(start);
+        await driver.move(home);
+      }
+    }
+  }
   // `act` sends the input. It runs at most once, right after the last check.
   // `rest` is how long the pointer stays there first.
   async borrow(target, check, act, rest = 15) {

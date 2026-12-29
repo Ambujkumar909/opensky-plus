@@ -2,10 +2,10 @@
 // keyboard, an app, the clipboard or a file. A step only becomes a note on screen.
 const { keyNames, visible } = require("./controls/question");
 const { cost } = require("./controls/cost");
+const { marks } = require("./commands");
 
 const modes = ["act", "rehearse", "guide"];
 const workMode = (value) => (modes.includes(value) ? value : "act");
-const marks = new Set(["label", "line", "box"]);
 
 // How long things take. Only the show, never a safety check.
 const paces = {
@@ -38,6 +38,8 @@ function describe({ action, text, dy, seconds }, item, tr, { secret } = {}) {
         : tr("Right-click here");
     case "move":
       return tr("Move the mouse here");
+    case "drag":
+      return tr("Drag this");
     case "scroll":
       return tr(dy < 0 ? "Scroll up" : "Scroll down");
     case "press":
@@ -63,7 +65,7 @@ async function rehearse(steps, mode, { show, find, pause, tr, front, field }) {
   let shown = 0;
   for (const step of steps) {
     if (/^(?:wait|expect)/.test(step.action)) continue;
-    if (marks.has(step.action)) {
+    if (marks.includes(step.action)) {
       await show(step);
       continue;
     }

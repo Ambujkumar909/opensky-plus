@@ -1,7 +1,8 @@
 // Electron-free port of the action loop in main.js. Positions use the space
 // of screen.bounds() and screen.cursor(), which must match driver.move().
 const { setTimeout: sleep } = require("node:timers/promises");
-const { validate } = require("../commands");
+const { marks, validate } = require("../commands");
+const { isAddress } = require("../address");
 const {
   pointerMode,
   movedDuringAction,
@@ -14,8 +15,7 @@ const { wheelRest } = require("../pointer");
 const { createOpen } = require("./open");
 
 // Both need Electron (desktop capture and the image clipboard).
-const unsupported = ["copy_region", "record"];
-const marks = ["label", "box", "line"];
+const unsupported = ["copy_region", "record", "drag"];
 
 function toScreen(bounds, { x, y }) {
   return {
@@ -31,7 +31,11 @@ function toScreen(bounds, { x, y }) {
 // Rejects the whole batch before any input.
 function supported(steps) {
   validate(steps);
-  const blocked = steps.find((s) => unsupported.includes(s.action));
+  const blocked = steps.find(
+    (s) =>
+      unsupported.includes(s.action) ||
+      (s.action === "open" && isAddress(s.text)),
+  );
   if (blocked)
     throw Error(blocked.action.replace("_", " ") + " needs the desktop app.");
 }
@@ -139,8 +143,8 @@ function createRunner({
       let observed;
       if (!marks.includes(a) && a !== "open") observed = await check();
       if (marks.includes(a)) {
-        const { action, x, y, w, h, text } = s;
-        onMark({ action, x, y, w, h, text });
+        const { action, x, y, w, h, x2, y2, text } = s;
+        onMark({ action, x, y, w, h, x2, y2, text });
         continue;
       }
       if (a === "open") {

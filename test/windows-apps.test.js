@@ -7,7 +7,7 @@ const { openWindowsApp } = require("../app/windows-apps");
 test("only Windows advertises and accepts these installed apps", () => {
   const names =
     tool.parameters.properties.steps.items.properties.text.description
-      .split(": ")[1]
+      .split("app name: ")[1]
       .split(", ");
   for (const [label, name] of [
     ["Microsoft Edge", "edge"],
@@ -77,7 +77,7 @@ function launch(file, args = []) {
 test("Chrome remains a single known app on every desktop", () => {
   const names =
     tool.parameters.properties.steps.items.properties.text.description
-      .split(": ")[1]
+      .split("app name: ")[1]
       .split(", ");
   assert.equal(names.filter((name) => name === "chrome").length, 1);
   for (const platform of ["win32", "darwin", "linux"])

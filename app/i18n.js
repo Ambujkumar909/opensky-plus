@@ -1147,6 +1147,16 @@ const korean = {
   "Close your password manager first.": "먼저 암호 관리자를 닫아 주세요.",
   "Paused · Deskling won’t run a command like this one.":
     "일시 정지 · Deskling은 이런 명령을 실행하지 않습니다.",
+  "Start a mail to {name}?": "{name}에게 메일을 쓸까요?",
+  "Start a new mail?": "새 메일을 쓸까요?",
+  "Open {name}?": "{name}을(를) 열까요?",
+  "Drag this?": "이것을 끌까요?",
+  "Deskling will drag it to “{name}”.": "Deskling이 “{name}”(으)로 끕니다.",
+  "Check the picture first.": "먼저 그림을 확인하세요.",
+  "Drag this": "이것을 끌기",
+  Dragging: "끄는 중",
+  "Dragging isn’t available on this desktop.":
+    "이 데스크톱에서는 끌기를 쓸 수 없습니다.",
 };
 
 const simplifiedChinese = {
@@ -2245,6 +2255,15 @@ const simplifiedChinese = {
   "Close your password manager first.": "请先关闭密码管理器。",
   "Paused · Deskling won’t run a command like this one.":
     "已暂停 · Deskling 不会运行这样的命令。",
+  "Start a mail to {name}?": "要给 {name} 写邮件吗？",
+  "Start a new mail?": "要写新邮件吗？",
+  "Open {name}?": "要打开 {name} 吗？",
+  "Drag this?": "要拖动它吗？",
+  "Deskling will drag it to “{name}”.": "Deskling 将把它拖到“{name}”。",
+  "Check the picture first.": "请先查看图片。",
+  "Drag this": "拖动它",
+  Dragging: "正在拖动",
+  "Dragging isn’t available on this desktop.": "此桌面不支持拖动。",
 };
 
 const traditionalChinese = {
@@ -3344,6 +3363,15 @@ const traditionalChinese = {
   "Close your password manager first.": "請先關閉密碼管理器。",
   "Paused · Deskling won’t run a command like this one.":
     "已暫停 · Deskling 不會執行這樣的指令。",
+  "Start a mail to {name}?": "要寫郵件給 {name} 嗎？",
+  "Start a new mail?": "要寫新郵件嗎？",
+  "Open {name}?": "要打開 {name} 嗎？",
+  "Drag this?": "要拖曳它嗎？",
+  "Deskling will drag it to “{name}”.": "Deskling 會把它拖到「{name}」。",
+  "Check the picture first.": "請先查看圖片。",
+  "Drag this": "拖曳它",
+  Dragging: "正在拖曳",
+  "Dragging isn’t available on this desktop.": "此桌面不支援拖曳。",
 };
 
 const translations = {

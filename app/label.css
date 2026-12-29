@@ -74,14 +74,24 @@
     0 0 0 2px var(--color-primary),
     0 0 24px var(--color-glow);
 }
+.circle {
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--color-primary),
+    0 0 24px var(--color-glow);
+}
 /* A level line is thinner than its stroke. */
+.arrow svg,
 .line svg {
   display: block;
   filter: drop-shadow(0 0 1px var(--color-primary))
     drop-shadow(0 0 1px var(--color-primary));
   overflow: visible;
 }
+.arrow path,
 .line line {
+  fill: none;
   stroke: var(--color-accent);
   stroke-linecap: round;
   stroke-width: 4;

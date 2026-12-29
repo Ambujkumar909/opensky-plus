@@ -302,6 +302,7 @@ test("data that is shown later is translated too", () => {
     "Invalid region",
     "Duplicate tool request.",
     "Unsupported app",
+    "Unsupported address",
     "Missing screen image.",
   ])
     for (const connection of ["chatgpt", "openai", "custom", "ollama"])

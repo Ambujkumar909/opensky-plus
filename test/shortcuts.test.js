@@ -40,7 +40,6 @@ test("allow only named folders and apps, including polite spoken requests", () =
   for (const input of [
     "open ../Documents",
     "open the chrome folder",
-    "open https://example.com",
     "don't open Chrome",
     "open constructor",
     "open the downloads app",
@@ -590,11 +589,10 @@ test("open accepts listed programs in any case and common aliases", () => {
   }
 });
 
-test("open still rejects web addresses and anything unlisted", () => {
+test("open rejects anything unlisted and any address that isn't public", () => {
   for (const text of [
     "YouTube",
     "youtube.com",
-    "https://www.youtube.com/",
     "chrome.exe",
     "/tmp",
     "__proto__",

@@ -284,6 +284,16 @@ const wait = 24000;
 const settle = 400;
 
 function pictureOf(step, frame, item) {
+  if (step.action === "drag") {
+    // Both ends, and what lies between them.
+    const area = {
+      x: Math.min(step.x, step.x2),
+      y: Math.min(step.y, step.y2),
+      w: Math.abs(step.x2 - step.x),
+      h: Math.abs(step.y2 - step.y),
+    };
+    return pictureOf({ action: "copy_region", ...area }, frame);
+  }
   if (step.action.includes("click")) {
     const marker = {};
     const picture = region(frame, step, marker).toDataURL();

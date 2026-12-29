@@ -6,6 +6,7 @@ const {
 } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
+const { address, addressHint, isAddress, typedAddress } = require("./address");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -58,7 +59,7 @@ function appName(text) {
 }
 // Keep the initial instructions and first-call correction in sync.
 const openHint =
-  "Use open only for listed app and folder names. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open browser, press primary+l, type its address and press enter.";
+  "Use open only for listed app and folder names. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open its https:// address. For a new mail, open a mailto: address with only subject and body. It is a draft and is never sent.";
 const shortcutHint =
   "Use press for one key or chord such as down, enter, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
 
@@ -191,6 +192,8 @@ function local(input, language, platform = process.platform) {
     )
       return { action: "open", text: name };
   }
+  const site = typedAddress(input);
+  if (site) return { action: "open", text: site };
   const step = shortcut(text, platform);
   if (step) return step;
   // Keep punctuation keys (press primary+.) intact and accept key aliases.
@@ -291,16 +294,22 @@ const actions = [
   "click",
   "double_click",
   "right_click",
+  "drag",
   "scroll",
   "press",
   "type",
   "label",
   "box",
   "line",
+  "circle",
+  "arrow",
   "copy_region",
   "record",
   "wait",
 ];
+// What only draws on the screen. Nothing else can happen because of these.
+const marks = ["label", "line", "box", "circle", "arrow"];
+const regions = ["box", "line", "circle", "copy_region"];
 const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
@@ -330,10 +339,16 @@ const tool = {
             y: number,
             w: number,
             h: number,
+            x2: {
+              ...number,
+              description:
+                "Only for drag and arrow: where it ends. x and y are where it starts.",
+            },
+            y2: number,
             text: {
               type: "string",
               description:
-                "Literal typing, label, shortcut or app name: " +
+                "Literal typing, label, shortcut, https:// address, mailto: draft or app name: " +
                 appNames.join(", "),
             },
             dy: {
@@ -507,7 +522,11 @@ function validate(steps) {
         "Invalid text",
         "open, type, press and label need text, up to 5000 characters.",
       );
-    if (a === "open") {
+    if (a === "open" && isAddress(s.text)) {
+      s.text = address(s.text);
+      if (!s.text)
+        throw new UnsupportedCommand("Unsupported address", addressHint);
+    } else if (a === "open") {
       const name = appName(s.text);
       if (!appNames.includes(name))
         throw new UnsupportedCommand("Unsupported app", openHint);
@@ -531,8 +550,16 @@ function validate(steps) {
         "Record 1–15 seconds",
         "Give seconds as a whole number.",
       );
+    if (["drag", "arrow"].includes(a)) {
+      const { x2, y2 } = s;
+      if (
+        ![x2, y2].every((n) => Number.isFinite(n) && n >= 0 && n <= 1000) ||
+        Math.hypot(x2 - x, y2 - y) < 5
+      )
+        throw new InvalidPosition("Invalid position");
+    }
     if (
-      ["move", "label", "line", "box", "copy_region"].includes(a) ||
+      ["move", "drag", "label", "arrow", ...regions].includes(a) ||
       x != null ||
       y != null
     ) {
@@ -540,7 +567,7 @@ function validate(steps) {
         throw new InvalidPosition("Invalid position");
     }
     if (
-      ["box", "line", "copy_region"].includes(a) &&
+      regions.includes(a) &&
       (![w, h].every((n) => Number.isFinite(n) && n > 0) ||
         x + w > 1000 ||
         y + h > 1000)
@@ -557,14 +584,15 @@ function validate(steps) {
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "drag"].includes(s.action);
 // The result of a click, scroll or app change cannot be the picture used to
 // choose a subsequent point. So a plan runs up to that click, and the AI looks
 // again before it decides about the rest.
 function nextLook(steps) {
   let changes = false;
   const end = steps.findIndex((step) => {
-    if (changes && step.action.includes("click")) return true;
+    if (changes && (step.action.includes("click") || step.action === "drag"))
+      return true;
     changes ||= mutates(step);
     return false;
   });
@@ -617,6 +645,7 @@ module.exports = {
   modelTool,
   validate,
   validateModel,
+  marks,
   mutates,
   nextLook,
   tool,

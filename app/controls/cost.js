@@ -1,6 +1,7 @@
 // Decides whether a mistake would cost something. Local facts come first: the
 // control's own name, the app in front and the key. A model can say that a step
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
+const { isAddress } = require("../address");
 const { dangerous } = require("./danger");
 const declared = ["pay", "delete", "run", "send", "move", "agree"];
 // The first match wins, so the most expensive reading is the one we ask about.
@@ -15,6 +16,7 @@ const order = [
   "close",
   "move",
   "agree",
+  "visit",
 ];
 // These ask even when the person turned the other questions off.
 const always = ["pay", "agree", "login", "secret", "close"];
@@ -457,7 +459,16 @@ function content({ role, name }) {
 // Returns why this step could cost something, or null if it couldn't.
 function cost(
   step,
-  { item: target, app, platform = process.platform, secret = false } = {},
+  {
+    item: target,
+    // What a dragged thing would land on.
+    onto,
+    app,
+    platform = process.platform,
+    secret = false,
+    // Whether the person asked for this very address.
+    wanted = () => false,
+  } = {},
 ) {
   const found = [];
   const item = command(target);
@@ -474,6 +485,14 @@ function cost(
     found.push(key(step, app, platform));
     // Return and Space do what the button under them says.
     if (/^(?:enter|space)$/i.test(step.text)) found.push(named(item?.name));
+  }
+  if (action === "open" && isAddress(step.text) && !wanted(step.text))
+    found.push("visit");
+  // Files move when they're dragged, and so can anything else that has a name.
+  if (action === "drag") {
+    if (app && files.test(app.id)) found.push("move");
+    if (/^(?:trash|bin|recycle bin)$/i.test(onto?.name)) found.push("delete");
+    found.push(named(onto?.name), app ? null : "unknown");
   }
   // It could still be a line in a letter, but a person should see it first.
   if (action === "type" && dangerous(step.text)) found.push("run");
@@ -493,7 +512,7 @@ function cost(
 function needsHand(step, kind) {
   return (
     ["pay", "delete", "run", "secret"].includes(kind) ||
-    (kind === "unknown" && !step.action.includes("click"))
+    (kind === "unknown" && !/click|drag/.test(step.action))
   );
 }
 module.exports = {

@@ -29,10 +29,10 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 | Freefall | Evidence | State | Notes |
 | --- | --- | --- | --- |
 | Click, type, press, scroll, open apps, copy, wait | seen | there | |
-| Drag | seen | missing | |
-| Open a website or a mail draft | seen | missing | |
+| Drag | seen | built | Windows, Mac and Linux with X11. Not yet tried on a real Windows PC or Mac |
+| Open a website or a mail draft | seen | built | Public https sites only. A draft is never sent |
 | Box, line, label on screen | seen | there | |
-| Arrow, circle, numbered step | seen | missing | |
+| Arrow, circle, numbered step | seen | built | Practice mode numbers its steps |
 | Free pen, marker, text cards, erase | seen | left out | The marks above cover pointing something out. More shapes only give the AI more to get wrong |
 
 ## Talking

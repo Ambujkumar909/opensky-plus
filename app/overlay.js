@@ -40,6 +40,28 @@ function drawLine(el, x, y, w, h) {
   svg.innerHTML = '<line x2="100%" y2="100%"/>';
   el.append(svg);
 }
+// From one place to another, with its head at the second.
+function drawArrow(el, x, y, x2, y2) {
+  const left = Math.min(x, x2);
+  const top = Math.min(y, y2);
+  place(el, left, top, Math.abs(x2 - x), Math.abs(y2 - y));
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
+  const angle = Math.atan2(y2 - y, x2 - x);
+  const at = (turn) =>
+    [
+      x2 - left - 18 * Math.cos(angle + turn),
+      y2 - top - 18 * Math.sin(angle + turn),
+    ].join(" ");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute(
+    "d",
+    `M${x - left} ${y - top}L${x2 - left} ${y2 - top}M${at(0.5)}L${x2 - left} ${y2 - top}L${at(-0.5)}`,
+  );
+  svg.append(path);
+  el.append(svg);
+}
 // Deskling's own pointer, an arrow. The tip is the exact place. It
 // glides there from where it last was, and dips as it presses.
 let peak;
@@ -87,6 +109,17 @@ sky.on("mark", (s, pixel) => {
   }
   const w = ((s.w || 0) * innerWidth) / 1000;
   const h = ((s.h || 0) * innerHeight) / 1000;
+  if (s.action === "arrow") {
+    drawArrow(
+      el,
+      x,
+      y,
+      (s.x2 * innerWidth) / 1000,
+      (s.y2 * innerHeight) / 1000,
+    );
+    if (s.text) placeCaption(el, s.text);
+    return;
+  }
   if (s.action === "line") drawLine(el, x, y, w, h);
   else drawBox(el, x, y, w, h);
   if (s.text) placeCaption(el, s.text);

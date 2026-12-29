@@ -57,7 +57,13 @@ const {
   spokenStop,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
+const {
+  LocalCommands,
+  folders,
+  marks,
+  programs,
+  validate,
+} = require("./commands");
 const { saveFile } = require("./save-file");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
@@ -164,6 +170,7 @@ const {
   programOf,
   settledWindow,
 } = require("./controls/front");
+const { askedFor, isAddress, shown } = require("./address");
 const { isVault, paint, takeCovered, vaultAreas } = require("./vaults");
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
@@ -723,6 +730,7 @@ const guard = new Guard({
   smallChange,
   movement,
   clipboard: () => clipboard.readText(),
+  wanted: (href) => askedFor(href, request?.text ?? ""),
 });
 function reviewMode() {
   return reviewLevel(config);
@@ -2060,6 +2068,8 @@ const pointer = new Pointer({
   driver,
   cursor: () =>
     windows ? driver.cursorPixels() : screen.getCursorScreenPoint(),
+  toScreen:
+    linux && !compositor ? (p) => screen.dipToScreenPoint(p) : undefined,
 });
 const tookMouse = (from, to) =>
   !ownPointer && movedDuringAction(config.pointerMode, from, to);
@@ -2405,6 +2415,7 @@ function restPointer() {
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
+  if (isAddress(name)) return void (await shell.openExternal(name));
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
@@ -2470,6 +2481,8 @@ function alreadyThere(name) {
 }
 // What the bar says while something happens. Never the words being typed.
 function doing({ action, text }) {
+  if (action === "open" && isAddress(text))
+    return tr("Opening {name}", { name: shown(text).name });
   if (action === "open")
     return tr("Opening {name}", {
       name: text.replace(/^\w/, (c) => c.toUpperCase()),
@@ -2478,6 +2491,7 @@ function doing({ action, text }) {
     {
       move: "Moving the mouse",
       click: "Clicking",
+      drag: "Dragging",
       double_click: "Clicking",
       right_click: "Clicking",
       type: "Typing",
@@ -2533,7 +2547,7 @@ function countInput() {
 }
 async function act(steps, localOnly = false, checkCapture) {
   validate(steps);
-  if (!steps.every((s) => ["label", "line", "box", "wait"].includes(s.action)))
+  if (!steps.every((s) => s.action === "wait" || marks.includes(s.action)))
     acted = true;
   const current = lesson;
   if (!current || current.editor)
@@ -2821,7 +2835,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
-    physical = pointerInput || ["press", "type", "move", "open"].includes(a);
+    physical =
+      pointerInput || ["press", "type", "move", "open", "drag"].includes(a);
     if (voice && ownPointer && driver.typing()) guard.concurrent = true;
     // Without a place, it means where the person is pointing.
     if (!ownPointer && pointerInput && s.x == null) {
@@ -2853,7 +2868,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     }
     if (
       (driver.hypr && a === "open") ||
-      !["label", "line", "box", "open", "record"].includes(a)
+      ![...marks, "open", "record"].includes(a)
     )
       await check();
     status(doing(s));
@@ -3004,7 +3019,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (guard.unverified) break;
       continue;
     }
-    if (["label", "box", "line"].includes(a)) {
+    if (marks.includes(a)) {
       mark(s);
       continue;
     }
@@ -3072,6 +3087,36 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       continue;
     }
     if (mac && !trusted()) throw Error(needsAccess);
+    if (a === "drag") {
+      const ends = [
+        gridPoint(bounds, s),
+        gridPoint(bounds, { x: s.x2, y: s.y2 }),
+      ];
+      await showPointer(s, ends[0], bounds);
+      if (!ownPointer) await pointerRests(check);
+      // Both ends must still look as they did when the AI chose them.
+      const now = await guard.read();
+      const same = [s, { x: s.x2, y: s.y2 }].every((at) =>
+        patchMatches(before.frame, now, { action: "click", x: at.x, y: at.y }),
+      );
+      if (!same) throw Error("Paused · The target changed. Ask again.");
+      if (visibility.park()) await delay(35);
+      await check();
+      tapPointer();
+      await pointer.drag(...ends, () => {
+        signal.throwIfAborted();
+        checkCapture?.();
+        checkDisplay();
+        if (token !== epoch) throw Error("Cancelled");
+        if (driver.typing()) throw Error("Paused · You took control");
+      });
+      if (!ownPointer) watchPointer(await position());
+      guard.moved();
+      result =
+        "Dragged it. Check the next image." +
+        (index + 1 < steps.length ? " Remaining actions were skipped." : "");
+      break;
+    }
     if (ownPointer && (a === "move" || pointerInput)) {
       // Without a place, it means where the person is pointing.
       const at = p || (await check());

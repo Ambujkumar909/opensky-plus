@@ -35,7 +35,7 @@ Deskling is a free, open-source app for Mac, Windows and Linux. You say or type 
 
 **What it doesn’t do, on purpose**
 
-- It doesn’t run commands that an AI wrote in a shell. An AI can only use [the 14 actions](#the-14-actions).
+- It doesn’t run commands that an AI wrote in a shell. An AI can only use [the 17 actions](#the-17-actions).
 - It doesn’t work in the background on an app you can’t see. It acts on the screen in front of you.
 - It doesn’t switch to another AI by itself, and it never falls back from a private one to one in the cloud.
 - It doesn’t have an account, a server or analytics of its own.
@@ -120,19 +120,20 @@ flowchart TD
 
 **A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. Google is asked to look at those pictures closely, because small buttons and text would be too blurry otherwise. After each step it gets the new picture in full detail. If Google sends back nothing at all, Deskling looks again and asks up to twice more. It never says “Done” because of a missing answer. The answers are shown as text. Deskling has no voice of its own, and the AI is told so. The checks, the questions and Stop are the same. If Google supplies matching written text, the finished reply can restore missing spaces between transcription fragments. This never changes a command.
 
-### The 14 actions
+### The 17 actions
 
 An AI has one tool, called `desktop`, and these are the only things it can do with it.
 
 | Action | What it does | Limits |
 | --- | --- | --- |
-| `open` | Opens an app or one of five folders | Only names on [the list](app/commands.js). Nothing else can be started |
+| `open` | Opens an app, one of five folders, a website or a mail draft | Only names on [the list](app/commands.js), public https:// addresses, and drafts with a subject and a body. Deskling asks before an address, unless you named that site yourself and nothing was added to it. A draft is never sent |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the shared screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the shared screen |
+| `drag` | Drags something from one place to another | Both ends must still look the same. Always the last step before a new picture. If it’s stopped on the way, it goes back to the start before letting go |
 | `scroll` | Scrolls up or down | An integer from −3,000 to 3,000. Positive scrolls down. An invalid amount stops the whole batch before the first action. |
 | `press` | Presses keys, such as Command + C | Only keys on a fixed list |
 | `type` | Types text | 5,000 characters |
-| `label`, `box`, `line` | Points something out to you | They never click |
+| `label`, `box`, `line`, `circle`, `arrow` | Points something out to you | They never click |
 | `copy_region` | Copies an image of part of the screen to the clipboard | Requires a position, width and height. Missing coordinates never mean the whole screen. |
 | `record` | Records the screen without sound | 1 to 15 seconds |
 | `wait` | Waits 400 milliseconds | |

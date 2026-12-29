@@ -496,6 +496,15 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
           button === "right" ? "3" : "1",
         ]);
     },
+    // Hyprland and GNOME can only click here.
+    ...(!hypr && {
+      hold: () => exec("xdotool", ["mousedown", "1"]),
+      haul: ({ x, y }) => exec("xdotool", ["mousemove", String(x), String(y)]),
+      drop: async ({ x, y }) => {
+        await exec("xdotool", ["mousemove", String(x), String(y)]);
+        await exec("xdotool", ["mouseup", "1"]);
+      },
+    }),
     async scroll(dy) {
       supported();
       if (!dy) return;
