@@ -41,13 +41,13 @@ const tools = {
   ],
   tasks: ["The tasks since Jarvis started, newest first.", object()],
   act: [
-    "Run steps for the picture that jarvis_observe returned last, at most 12. x and y go from 0 to 1000 across the whole picture. Call jarvis_observe again afterwards. Jarvis asks the person before risky steps.",
+    "Run steps for the picture that jarvis_observe returned last, at most 8. x and y go from 0 to 1000 across the whole picture. Call jarvis_observe again afterwards. Jarvis asks the person before risky steps.",
     object(
       {
         steps: {
           type: "array",
           minItems: 1,
-          maxItems: 12,
+          maxItems: 8,
           items: require("../commands").tool.parameters.properties.steps.items,
         },
       },

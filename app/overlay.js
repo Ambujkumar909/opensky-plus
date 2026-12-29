@@ -17,11 +17,49 @@ const place = (el, left, top, width, height) =>
     width: width + "px",
     height: height + "px",
   });
-function add(action) {
+function add(action, { name, color, keep } = {}) {
+  if (name) named(name)?.remove();
   const el = document.createElement("div");
-  el.className = "mark " + action;
+  el.className = "mark " + action + (color ? " in-" + color : "");
+  if (name) el.dataset.name = name;
+  if (keep) el.dataset.keep = "";
   document.body.append(el);
   return el;
+}
+const named = (name) =>
+  [...document.querySelectorAll(".mark")].find(
+    (el) => el.dataset.name === name,
+  );
+// A smooth line through all of its points, drawn at the pace of a hand.
+function drawInk(el, points) {
+  const at = [];
+  for (let i = 0; i < points.length; i += 2)
+    at.push([
+      (points[i] * innerWidth) / 1000,
+      (points[i + 1] * innerHeight) / 1000,
+    ]);
+  const mid = ([a, b], [c, d]) => [(a + c) / 2, (b + d) / 2];
+  let d = "M" + at[0].join(" ");
+  for (let i = 1; i < at.length - 1; i++)
+    d += "Q" + [...at[i], ...mid(at[i], at[i + 1])].join(" ");
+  d += "L" + at.at(-1).join(" ");
+  place(el, 0, 0, innerWidth, innerHeight);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", d);
+  svg.append(path);
+  el.append(svg);
+  const length = path.getTotalLength();
+  path.style.strokeDasharray = path.style.strokeDashoffset = length;
+  path.style.animationDuration =
+    Math.min(1500, Math.max(200, length / 1.4)) + "ms";
+}
+// Text at a place, moved in from the edges so all of it can be read.
+function drawCard(el, text, x, y) {
+  el.append(text);
+  const fit = (value, room) => Math.max(8, Math.min(value, room - 8));
+  el.style.left = fit(x, innerWidth - el.offsetWidth) + "px";
+  el.style.top = fit(y, innerHeight - el.offsetHeight) + "px";
 }
 // A box stands a little outside its target, but never off the screen.
 function drawBox(el, x, y, w, h) {
@@ -101,11 +139,29 @@ sky.on("mark", (s, pixel) => {
     }
     return;
   }
-  const el = add(s.action);
+  if (s.action === "fade") {
+    for (const el of document.querySelectorAll(".mark:not([data-keep])"))
+      el.remove();
+    return;
+  }
+  if (s.action === "erase") {
+    if (s.name) return named(s.name)?.remove();
+    for (const el of document.querySelectorAll(".mark")) el.remove();
+    return;
+  }
+  const el = add(s.action, s);
+  if (s.points) return drawInk(el, s.points);
   const { x, y } = overlayPoint(s, pixel);
   if (s.action === "label") {
     place(el, x, y, 0, 0);
     return placeLabel(el, s, x, y);
+  }
+  if (s.action === "card") return drawCard(el, s.text, x, y);
+  if (s.action === "badge") {
+    el.classList.add("number");
+    Object.assign(el.style, { left: x + "px", top: y + "px" });
+    el.textContent = s.text;
+    return;
   }
   const w = ((s.w || 0) * innerWidth) / 1000;
   const h = ((s.h || 0) * innerHeight) / 1000;

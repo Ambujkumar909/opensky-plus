@@ -44,7 +44,7 @@ Claude Code, Codex, Cursor and other programs that speak MCP can use the Jarvis 
 | `jarvis_observe`                     | The latest picture of the screen, the mode, the state and the last tasks. |
 | `jarvis_run_task`                    | Starts a task in plain words. One line for each task makes a list.        |
 | `jarvis_task_status`, `jarvis_tasks` | How a task went.                                                          |
-| `jarvis_act`                         | Up to 12 steps for the picture it saw last.                               |
+| `jarvis_act`                         | Up to 8 steps for the picture it saw last.                                |
 | `jarvis_point`                       | Points at something for you. Nothing is clicked.                          |
 | `jarvis_stop`                        | Stops everything.                                                         |
 | `jarvis_set_mode`                    | Changes the mode, but never to one that does more than the one you chose. |

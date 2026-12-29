@@ -288,6 +288,8 @@ class LocalCommands {
       this.previous = { at: this.now(), direction: Math.sign(step.dy) };
   }
 }
+// Free drawing, for AIs that handle a longer list of actions.
+const drawings = ["pen", "marker", "card", "badge", "erase"];
 const actions = [
   "open",
   "move",
@@ -308,7 +310,8 @@ const actions = [
   "wait",
 ];
 // What only draws on the screen. Nothing else can happen because of these.
-const marks = ["label", "line", "box", "circle", "arrow"];
+const marks = ["label", "line", "box", "circle", "arrow", ...drawings];
+const colors = ["red", "orange", "yellow", "green", "blue", "white"];
 const regions = ["box", "line", "circle", "copy_region"];
 const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
@@ -476,7 +479,8 @@ function modelSteps(steps, client, binding) {
 }
 function modelTool(client, zoomInstructions = "") {
   const refs = supportsReferences(client);
-  if (!refs && !zoomInstructions) return tool;
+  const draws = client?.draws === true;
+  if (!refs && !zoomInstructions && !draws) return tool;
   const { steps } = tool.parameters.properties;
   const { action } = steps.items.properties;
   const properties = {
@@ -484,6 +488,28 @@ function modelTool(client, zoomInstructions = "") {
     action: { ...action, enum: [...action.enum] },
   };
   if (zoomInstructions) properties.action.enum.push("zoom");
+  if (draws) {
+    properties.action.enum.push(...drawings);
+    Object.assign(properties, {
+      points: {
+        type: "array",
+        items: number,
+        description:
+          "Only for pen (a thin line) and marker (a wide highlighter): the path as x1, y1, x2, y2 and so on, 2 to 48 points.",
+      },
+      name: {
+        type: "string",
+        description:
+          "Optional name of a drawing. The same name again replaces it. erase removes the drawing with that name, or all of them without one.",
+      },
+      color: { type: "string", enum: colors },
+      keep: {
+        type: "boolean",
+        description:
+          "Keeps a drawing until it’s erased. Otherwise it goes after a few seconds.",
+      },
+    });
+  }
   if (refs) {
     properties.action.enum.push("click_control");
     properties.ref = {
@@ -494,7 +520,12 @@ function modelTool(client, zoomInstructions = "") {
   }
   return {
     ...tool,
-    description: tool.description + zoomInstructions,
+    description:
+      tool.description +
+      (draws
+        ? " To explain, draw on the user's screen: pen, marker, card (a few lines of text at x, y), badge (a number at x, y) and erase, next to label, box, circle, line and arrow. A drawing changes nothing in an app."
+        : "") +
+      zoomInstructions,
     parameters: {
       ...tool.parameters,
       properties: {
@@ -508,12 +539,13 @@ function validate(steps) {
     throw new InvalidStepCount(`Expected 1–${maxSteps} actions`);
   for (const s of steps) {
     if (usesReference(s)) throw Error("Unsupported action");
-    if (!s || !actions.includes(s.action))
+    if (!s || (!actions.includes(s.action) && !drawings.includes(s.action)))
       throw new InvalidPlan(
         "Unsupported action",
         "Use only the actions that the tool lists.",
       );
     const { action: a, x, y, w, h } = s;
+    if (marks.includes(a)) validateMark(s);
     if (
       ["open", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
@@ -581,6 +613,46 @@ function validate(steps) {
     }
   }
   return steps;
+}
+// A drawing that asks for a secret could pass for a question by the system.
+// Jarvis never asks for one on the screen.
+const asksSecret =
+  /\b(?:enter|type|give|send|share|tell|provide|paste|input|write|re-?enter|confirm|submit|say|read out|what(?:'s|’s| is))\b[^.\n]{0,30}?\b(?:password|passcode|passphrase|pin|(?:verification|security|one[- ]time|2fa|login|sms|authentication) code)s?\b/i;
+function validateMark(s) {
+  const wrong = (hint) => {
+    throw new InvalidPlan("Invalid drawing", hint);
+  };
+  if (s.text != null && asksSecret.test(s.text))
+    wrong("Never ask for a password or a code on the screen.");
+  if (s.color != null && !colors.includes(s.color))
+    wrong("Use one of these colors: " + colors.join(", ") + ".");
+  if (s.name != null && !/^[\w-]{1,24}$/.test(s.name))
+    wrong("Give a name of up to 24 letters, digits, - or _.");
+  if (s.keep != null && typeof s.keep !== "boolean")
+    wrong("keep is true or false.");
+  if (s.action === "pen" || s.action === "marker") {
+    const { points } = s;
+    if (
+      !Array.isArray(points) ||
+      points.length % 2 ||
+      points.length < 4 ||
+      points.length > 96 ||
+      !points.every((n) => Number.isFinite(n) && n >= 0 && n <= 1000)
+    )
+      wrong("Give points as x1, y1, x2, y2 and so on, 2 to 48 of them.");
+    [s.x, s.y] = points;
+  }
+  if (
+    (s.action === "card" || s.action === "badge") &&
+    (![s.x, s.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1000) ||
+      typeof s.text !== "string" ||
+      !s.text.trim())
+  )
+    wrong("A card and a badge need x, y and text.");
+  if (s.action === "badge" && !/^[1-9]\d?$/.test(s.text))
+    wrong("The text of a badge is a number from 1 to 99.");
+  if (s.action === "card" && s.text.length > 600)
+    wrong("A card has at most 600 characters.");
 }
 const mutates = (s) =>
   s.action.includes("click") ||

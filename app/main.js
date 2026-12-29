@@ -2112,7 +2112,7 @@ function clearOverlay() {
   if (overlay && !overlay.isDestroyed()) {
     overlay.hide();
     if (pointing || veiled) overlay.setContentProtection(false);
-    pointing = veiled = false;
+    pointing = veiled = kept = false;
     overlay.webContents.send("clear");
   }
 }
@@ -2741,12 +2741,22 @@ function mark(s, center) {
   } else sendMark(s);
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);
-  if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
+  kept = s.action === "erase" && !s.name ? false : kept || !!s.keep;
+  // The ones to keep stay until Esc, the next request or an eraser.
+  if (s.action !== "numbers")
+    clearMarks = setTimeout(
+      () =>
+        kept
+          ? overlay.webContents.send("mark", { action: "fade" })
+          : clearOverlay(),
+      7000,
+    );
 }
 // Jarvis's own pointer glides to where it's about to act. It's kept out of
 // screenshots, or the check that nothing changed there would see it.
 let pointing = false,
   veiled = false,
+  kept = false,
   pointerTimer,
   redraw,
   unseen;
@@ -3887,6 +3897,8 @@ function connect(Other) {
       return inPlace(() => runWorkflow(text, true));
     },
     controlRefs: namesShared(),
+    // A longer list of actions confuses the small AIs that run here.
+    draws: config.draws !== false && !localServices.includes(mode),
     observe: (frame, share = true) =>
       guard.observe(frame, share && namesShared() && !vaultInUse()),
     bind: (frame) =>
