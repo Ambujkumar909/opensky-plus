@@ -907,6 +907,7 @@ const judge = new Judge({
       provider: mode,
       model: config.checkModel?.[mode] || model,
       ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+      thinking: config.routerThinking,
       tr: trace,
       working: () => false,
       status() {},
@@ -1646,10 +1647,10 @@ handle("connect", async (choice) => {
   // bar opens. A “no” to listening stays a no.
   if (!same && next.autoListen) delete next.autoListen;
   // Speech stays here whenever Jarvis brings its own speech server.
-  next.routerAudio =
-    connection === "openrouter" &&
-    !whisper &&
-    !!routerList?.find((m) => m.id === model)?.audio;
+  const listed =
+    connection === "openrouter" && routerList?.find((m) => m.id === model);
+  next.routerAudio = !whisper && !!listed?.audio;
+  if (listed) next.routerThinking = { [model]: listed.thinking };
   next.onboarded = !!config.onboarded;
   const before = reviewMode();
   write(next);
@@ -3996,6 +3997,7 @@ function connect(Other) {
       refreshSettings();
     },
     audioEnabled: !!config.routerAudio,
+    thinking: config.routerThinking,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
     preferences: wishes(),

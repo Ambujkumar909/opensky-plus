@@ -322,6 +322,13 @@ function codexModels(data) {
 function hasCapability(list, name) {
   return Array.isArray(list) && list.includes(name);
 }
+// How much a model may think about one click. Many open models think at length
+// unless they're told not to. Undefined leaves it to the service.
+function thinkingOf({ reasoning }) {
+  if (!reasoning || reasoning.default_enabled === false) return;
+  if (hasCapability(reasoning.supported_efforts, "low")) return "low";
+  return reasoning.mandatory ? undefined : "none";
+}
 function routerModels(data) {
   return data
     .filter(
@@ -334,6 +341,7 @@ function routerModels(data) {
     .map((m) => ({
       id: m.id,
       audio: m.architecture.input_modalities.includes("audio"),
+      ...(thinkingOf(m) && { thinking: thinkingOf(m) }),
     }))
     .sort(
       (a, b) => Number(b.audio) - Number(a.audio) || a.id.localeCompare(b.id),

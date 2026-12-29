@@ -162,6 +162,139 @@ test("More models checks just the chosen local model before switching", async ()
   );
 });
 
+// The whole way with an open model: the key, More models, and two steps of a
+// request. The model thinks unless it's told not to.
+test("an open model from OpenRouter is found, kept short and clicks", async (t) => {
+  const { recognize } = require("../app/ai");
+  const { OpenRouterText } = require("../app/openrouter");
+  assert.equal(recognize("sk-or-v1-synthetic").service, "OpenRouter");
+  const entry = (id, inputs, parameters, reasoning) => ({
+    id,
+    architecture: { input_modalities: inputs },
+    supported_parameters: parameters,
+    ...(reasoning && { reasoning }),
+  });
+  const sees = ["text", "image"];
+  const able = ["tools", "tool_choice", "reasoning"];
+  const data = [
+    entry("z-ai/open-vision", sees, able, { mandatory: false }),
+    entry("qwen/open-instruct", sees, ["tools"]),
+    entry("qwen/open-thinking", sees, able, { mandatory: true }),
+    entry("moonshotai/open-quiet", sees, able, {
+      mandatory: false,
+      default_enabled: false,
+    }),
+    entry("open/graded", sees, able, {
+      mandatory: false,
+      supported_efforts: ["high", "medium", "low"],
+    }),
+    entry("open/text-only", ["text"], able, { mandatory: false }),
+    entry("open/no-tools", sees, ["reasoning"], { mandatory: false }),
+  ];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "https://openrouter.ai/api/v1/models");
+    return { ok: true, json: async () => ({ data }) };
+  });
+  const { invoke, writes, checks } = session();
+  const start = invoke("connect", {
+    connection: "openrouter",
+    model: "openai/gpt-6.1-terra",
+    key: "sk-or-v1-synthetic",
+  });
+  checks[0].resolve();
+  await start;
+  const listed = (await invoke("models")).map((m) => m.id);
+  assert.deepEqual(listed, [
+    "moonshotai/open-quiet",
+    "open/graded",
+    "qwen/open-instruct",
+    "qwen/open-thinking",
+    "z-ai/open-vision",
+  ]);
+  const sse = (chunks) =>
+    new Response(
+      chunks.map((c) => `data: ${JSON.stringify(c)}\n\n`).join("") +
+        "data: [DONE]\n\n",
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  const chunk = (delta, finish_reason = null) => ({
+    choices: [{ index: 0, delta, finish_reason }],
+  });
+  const click = { action: "click", effect: "none", x: 10, y: 20 };
+  for (const [model, effort] of [
+    ["z-ai/open-vision", "none"],
+    ["qwen/open-instruct"],
+    ["qwen/open-thinking"],
+    ["moonshotai/open-quiet"],
+    ["open/graded", "low"],
+  ]) {
+    // The saved key stays, and choosing a model needs no new one.
+    await invoke("connect", { connection: "openrouter", model });
+    const saved = writes.at(-1);
+    assert.equal(saved.models.openrouter, model);
+    assert.ok(saved.routerSecret);
+    const bodies = [];
+    const events = [];
+    const bot = new OpenRouterText(
+      "sk-or-v1-synthetic",
+      {
+        model,
+        thinking: saved.routerThinking,
+        preferences: "",
+        frame: async () => "data:image/jpeg;base64,AA==",
+        act: async (steps) => void events.push(steps),
+        done: (text) => events.push(text),
+        error: assert.fail,
+        status() {},
+        arm() {},
+      },
+      async (_, { body }) => {
+        bodies.push(JSON.parse(body));
+        const thoughts = Array.from({ length: 300 }, () =>
+          chunk({
+            role: "assistant",
+            content: "",
+            reasoning: "Let me see. ",
+            reasoning_details: [
+              { type: "reasoning.text", text: "Let me see. " },
+            ],
+          }),
+        );
+        if (bodies.length === 2)
+          return sse([...thoughts, chunk({ content: "Opened it." }, "stop")]);
+        const text = JSON.stringify({ steps: [click] });
+        const call = (id, name, part) =>
+          chunk({
+            tool_calls: [
+              {
+                index: 0,
+                id,
+                type: "function",
+                function: { name, arguments: part },
+              },
+            ],
+          });
+        return sse([
+          ...thoughts,
+          call("call_1", "desktop", text.slice(0, 9)),
+          call(null, null, text.slice(9)),
+          chunk({}, "tool_calls"),
+          { choices: [], usage: { total_tokens: 9 } },
+        ]);
+      },
+    );
+    await bot.ask("open the first one");
+    assert.deepEqual(events, [[click], "Opened it."], model);
+    for (const body of bodies) {
+      assert.deepEqual(body.reasoning, effort && { effort }, model);
+      assert.equal(body.model, model);
+      assert.equal(body.tools[0].function.name, "desktop");
+    }
+    // Its thoughts go back with the step that they led to, as the service asks.
+    assert.equal(bodies[1].messages.at(-3).reasoning_details.length, 300);
+  }
+});
+
 test("a ChatGPT model change requires a current, available vision model", async () => {
   const { invoke, writes, catalogs } = session({
     provider: "chatgpt",

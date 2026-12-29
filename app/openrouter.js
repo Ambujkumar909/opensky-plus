@@ -13,11 +13,16 @@ async function catalog(request = fetch) {
 }
 
 // Short answers matter more than long thinking for one click at a time.
-const quick = (model) =>
-  ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(model) ||
-  model.startsWith("openai/gpt-6")
-    ? { reasoning: { effort: "low" } }
-    : {};
+// `known` has what the list of models says about the chosen one.
+function quick(model, known) {
+  const effort =
+    known?.[model] ??
+    (["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(model) ||
+    model.startsWith("openai/gpt-6")
+      ? "low"
+      : null);
+  return effort ? { reasoning: { effort } } : {};
+}
 
 // A used-up budget gets the same status as a request that it blocked.
 async function refused(res, signal, label) {
@@ -35,7 +40,7 @@ class OpenRouter extends ChatCompletions {
   static headers = { "X-Title": "Jarvis" };
   static rate = 24000;
   options() {
-    return quick(this.model);
+    return quick(this.model, this.thinking);
   }
   async voiceReady() {
     if (!this.audioEnabled)
@@ -51,7 +56,7 @@ class OpenRouterText extends WhisperGateway {
   static endpoint = OpenRouter.endpoint;
   static headers = OpenRouter.headers;
   options() {
-    return quick(this.model);
+    return quick(this.model, this.thinking);
   }
 }
 module.exports = { OpenRouter, OpenRouterText, catalog };
