@@ -1,10 +1,10 @@
 const assert = require("node:assert/strict");
 const { setTimeout: wait } = require("node:timers/promises");
 
-// The CI step supplies the source repository only for trusted pull requests
-// and pushes to main. Refuse before starting Electron and again in its child.
+// Only a run that someone started by hand on main may send real keys and clicks.
+// Refuse before starting Electron and again in its child.
 function checkRunner({ platform, arch, env }) {
-  const repo = "saadkamal/opensky";
+  const repo = "Ambujkumar909/opensky-plus";
   assert(
     platform === "win32" &&
       arch === "x64" &&
@@ -13,10 +13,8 @@ function checkRunner({ platform, arch, env }) {
       env.RUNNER_OS === "Windows" &&
       env.GITHUB_REPOSITORY === repo &&
       env.OPENSKY_ARROW_SOURCE === repo &&
-      ((env.GITHUB_EVENT_NAME === "push" &&
-        env.GITHUB_REF === "refs/heads/main") ||
-        (env.GITHUB_EVENT_NAME === "pull_request" &&
-          env.GITHUB_BASE_REF === "main")),
+      env.GITHUB_EVENT_NAME === "workflow_dispatch" &&
+      env.GITHUB_REF === "refs/heads/main",
     "Native input requires a trusted GitHub-hosted Windows job.",
   );
 }

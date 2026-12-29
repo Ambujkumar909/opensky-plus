@@ -545,6 +545,7 @@ static class Check {
       y: 50,
       width: 101,
       height: 37,
+      secret: false,
     });
     assert.deepEqual(others, Array(6).fill("null"));
   },

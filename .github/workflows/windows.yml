@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows
+  group: windows-${{ inputs.part }}
   cancel-in-progress: true
 
 jobs:
@@ -55,10 +55,17 @@ jobs:
         env:
           OPENSKY_ARROW_SOURCE: ${{ github.repository }}
         run: node scripts/run-window.js windows-arrows
+      - name: Clicking and typing in real windows
+        id: hands
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          OPENSKY_ARROW_SOURCE: ${{ github.repository }}
+        run: node scripts/run-window.js windows-readback
       - name: Results
-        if: steps.tests.outcome != 'success' || steps.smoke.outcome != 'success' || steps.keys.outcome != 'success'
+        if: steps.tests.outcome != 'success' || steps.smoke.outcome != 'success' || steps.keys.outcome != 'success' || steps.hands.outcome != 'success'
         run: |
-          echo "tests: ${{ steps.tests.outcome }}, windows: ${{ steps.smoke.outcome }}, keys: ${{ steps.keys.outcome }}"
+          echo "tests: ${{ steps.tests.outcome }}, windows: ${{ steps.smoke.outcome }}, keys: ${{ steps.keys.outcome }}, hands: ${{ steps.hands.outcome }}"
           exit 1
 
   build:

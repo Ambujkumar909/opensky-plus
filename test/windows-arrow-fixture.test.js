@@ -4,28 +4,26 @@ const test = require("node:test");
 const { checkRunner, exercise } = require("../scripts/windows-arrow-fixture");
 
 test("the foreground arrow fixture runs only in trusted Windows CI", () => {
-  const repo = "saadkamal/opensky";
+  const repo = "Ambujkumar909/opensky-plus";
   const env = {
     GITHUB_ACTIONS: "true",
     RUNNER_ENVIRONMENT: "github-hosted",
     RUNNER_OS: "Windows",
     GITHUB_REPOSITORY: repo,
     OPENSKY_ARROW_SOURCE: repo,
-    GITHUB_EVENT_NAME: "pull_request",
-    GITHUB_BASE_REF: "main",
+    GITHUB_EVENT_NAME: "workflow_dispatch",
+    GITHUB_REF: "refs/heads/main",
   };
   const host = { platform: "win32", arch: "x64", env };
   checkRunner(host);
-  const push = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
-  checkRunner({ ...host, env: { ...env, ...push } });
   for (const key of Object.keys(env))
     assert.throws(() => checkRunner({ ...host, env: { ...env, [key]: "" } }));
   for (const change of [
     { RUNNER_ENVIRONMENT: "self-hosted" },
     { OPENSKY_ARROW_SOURCE: "fork/opensky" },
     { GITHUB_REPOSITORY: "fork/opensky" },
-    { GITHUB_EVENT_NAME: "workflow_dispatch" },
-    { ...push, GITHUB_REF: "refs/heads/other" },
+    { GITHUB_EVENT_NAME: "pull_request" },
+    { GITHUB_REF: "refs/heads/other" },
   ])
     assert.throws(() => checkRunner({ ...host, env: { ...env, ...change } }));
   assert.throws(() => checkRunner({ ...host, platform: "darwin" }));

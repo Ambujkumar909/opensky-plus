@@ -37,7 +37,6 @@ function observer() {
     "OPENSKY_ARROW_SOURCE",
     "GITHUB_EVENT_NAME",
     "GITHUB_REF",
-    "GITHUB_BASE_REF",
   ])
     if (process.env[name]) env[name] = process.env[name];
   const peer = fork(require.resolve("./windows-focus-peer"), [], {

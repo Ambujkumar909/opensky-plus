@@ -5,11 +5,13 @@ const { checkRunner, exercise } = require("./windows-arrow-fixture");
 checkRunner(process);
 const { app, BrowserWindow, screen } = require("electron");
 const { firstWheel, firstClick } = require("./windows-wheel-fixture");
+const { programOf } = require("../app/controls/front");
+const { vaultAreas } = require("../app/vaults");
 
 app.setPath("userData", process.argv[2]);
 app.commandLine.appendSwitch("disable-background-networking");
 app.on("window-all-closed", () => {});
-const timer = setTimeout(() => app.exit(1), 20000);
+const timer = setTimeout(() => app.exit(1), 40000);
 
 async function verify() {
   const driver = require("../app/native");
@@ -131,6 +133,66 @@ async function verify() {
     }
     assert.equal(typed, "one\ntwo");
     console.log("A line break in typed text stays a line break.");
+    // Dragging selects this text, as a hand would.
+    await win.loadURL(
+      "data:text/html," +
+        encodeURIComponent(
+          "<body style='margin:0;font:40px monospace'><p id=p style='margin:40px'>drag me</p>",
+        ),
+    );
+    const box = await page.executeJavaScript(`(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById("p"));
+      const { left, right, top, height } = range.getBoundingClientRect();
+      return { left, right, y: top + height / 2 };
+    })()`);
+    const content = win.getContentBounds();
+    const pixel = (x) =>
+      screen.dipToScreenPoint({
+        x: Math.round(content.x + x),
+        y: Math.round(content.y + box.y),
+      });
+    assert(win.isFocused() && !driver.typing() && !driver.pressing());
+    await driver.move(pixel(box.left + 1));
+    driver.hold(pixel(box.left + 1));
+    try {
+      for (let i = 1; i <= 10; i++) {
+        driver.haul(pixel(box.left + ((box.right - box.left) * i) / 10));
+        await delay(15);
+      }
+    } finally {
+      driver.drop(pixel(box.right));
+    }
+    let selected;
+    for (let i = 0; i < 100 && selected !== "drag me"; i++) {
+      await delay(20);
+      selected = await page.executeJavaScript("getSelection().toString()");
+    }
+    assert.equal(selected, "drag me");
+    console.log("Dragging selected text in a real window.");
+    // The list that finds password managers names this window's program.
+    const seen = driver
+      .windowsInView()
+      .map((window) => ({ ...window, name: programOf(window.pid) }));
+    const mine = seen.find(({ pid }) => pid === process.pid);
+    assert.match(mine?.name ?? "", /^electron/i, JSON.stringify(seen));
+    assert(mine.frame.width > 300, JSON.stringify(seen));
+    assert(
+      !vaultAreas(seen, area).length,
+      "No password manager is open on this runner.",
+    );
+    assert(
+      vaultAreas([{ ...mine, name: "Bitwarden.exe" }], area)[0].w > 0.5,
+      "A maximized password manager covers the screen.",
+    );
+    console.log("The window list names each program and its place.");
+    const voices = await page.executeJavaScript(`new Promise((done) => {
+      const read = () => speechSynthesis.getVoices().filter((v) => v.localService).map((v) => v.lang);
+      if (read().length) return done(read());
+      speechSynthesis.onvoiceschanged = () => done(read());
+      setTimeout(() => done(read()), 3000);
+    })`);
+    console.log("Voices on this computer:", voices.join(", ") || "none");
   } finally {
     if (!win.isDestroyed()) win.destroy();
   }
