@@ -1181,6 +1181,23 @@ const korean = {
   "Clear history": "기록 지우기",
   "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
     "{computer}에 30일간 보관합니다. 입력한 글은 저장하지 않고 길이만 남깁니다.",
+  "The one your system uses": "시스템에서 사용하는 마이크",
+  "If it’s unplugged, your system’s microphone takes over.":
+    "연결이 해제되면 시스템 마이크를 사용합니다.",
+  Countdown: "대기 시간",
+  "Without an answer in time, Jarvis doesn’t do it.":
+    "시간 안에 답하지 않으면 Jarvis가 실행하지 않습니다.",
+  "{seconds} s": "{seconds}초",
+  "Anthropic model list unavailable.":
+    "Anthropic의 모델 목록을 가져올 수 없습니다.",
+  "Claude declined this request. Try other words.":
+    "Claude가 이 요청을 거절했습니다. 다른 말로 다시 시도해 보세요.",
+  "Choose Anthropic for this key.": "이 키에는 Anthropic을 선택하세요.",
+  "Use an Anthropic key beginning with sk-ant-.":
+    "sk-ant-로 시작하는 Anthropic 키를 사용하세요.",
+  "Anthropic’s most capable everyday model.":
+    "Anthropic의 일상용 모델 중 가장 뛰어난 모델입니다.",
+  "Quicker than Opus, and costs less.": "Opus보다 빠르고 비용이 적게 듭니다.",
 };
 
 const simplifiedChinese = {
@@ -2312,6 +2329,22 @@ const simplifiedChinese = {
   "Clear history": "清除历史记录",
   "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
     "在{computer}上保留 30 天。输入的文字不会保存，只记录长度。",
+  "The one your system uses": "系统正在使用的麦克风",
+  "If it’s unplugged, your system’s microphone takes over.":
+    "如果它被拔下，将改用系统的麦克风。",
+  Countdown: "倒计时",
+  "Without an answer in time, Jarvis doesn’t do it.":
+    "如果没有及时回应，Jarvis 就不会执行。",
+  "{seconds} s": "{seconds} 秒",
+  "Anthropic model list unavailable.": "无法获取 Anthropic 的模型列表。",
+  "Claude declined this request. Try other words.":
+    "Claude 拒绝了这个请求。请换种说法再试。",
+  "Choose Anthropic for this key.": "请为此密钥选择 Anthropic。",
+  "Use an Anthropic key beginning with sk-ant-.":
+    "请使用以 sk-ant- 开头的 Anthropic 密钥。",
+  "Anthropic’s most capable everyday model.":
+    "Anthropic 日常使用中能力最强的模型。",
+  "Quicker than Opus, and costs less.": "比 Opus 更快，费用更低。",
 };
 
 const traditionalChinese = {
@@ -3444,6 +3477,22 @@ const traditionalChinese = {
   "Clear history": "清除歷史記錄",
   "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
     "在{computer}上保留 30 天。輸入的文字不會保存，只記錄長度。",
+  "The one your system uses": "系統正在使用的麥克風",
+  "If it’s unplugged, your system’s microphone takes over.":
+    "如果它被拔除，將改用系統的麥克風。",
+  Countdown: "倒數計時",
+  "Without an answer in time, Jarvis doesn’t do it.":
+    "若未及時回應，Jarvis 就不會執行。",
+  "{seconds} s": "{seconds} 秒",
+  "Anthropic model list unavailable.": "無法取得 Anthropic 的模型清單。",
+  "Claude declined this request. Try other words.":
+    "Claude 拒絕了這個要求。請換個說法再試。",
+  "Choose Anthropic for this key.": "請為此金鑰選擇 Anthropic。",
+  "Use an Anthropic key beginning with sk-ant-.":
+    "請使用以 sk-ant- 開頭的 Anthropic 金鑰。",
+  "Anthropic’s most capable everyday model.":
+    "Anthropic 日常使用中能力最強的模型。",
+  "Quicker than Opus, and costs less.": "比 Opus 更快，費用更低。",
 };
 
 const translations = {

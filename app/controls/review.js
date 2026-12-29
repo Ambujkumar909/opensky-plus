@@ -279,7 +279,8 @@ let pending,
   counter = 0;
 const shortcut = "CommandOrControl+Shift+Enter";
 const width = 352;
-const wait = 24000;
+const longest = 24;
+const beat = 250;
 // A click that was already on its way shouldn't answer a new question.
 const settle = 400;
 
@@ -332,6 +333,8 @@ function approve(
     display,
     anchor,
     globalKeys = true,
+    // How many seconds the question waits. No answer always means no.
+    seconds = longest,
     listen,
     onClick,
     onShortcut,
@@ -379,7 +382,29 @@ function approve(
       ready = 0,
       read = false,
       turned,
-      voice;
+      voice,
+      left = seconds * 1000,
+      heard = -Infinity;
+    // The clock stands still while the pointer rests on the question, or while
+    // somebody answers aloud.
+    const held = () => {
+      if (performance.now() - heard < 1500) return true;
+      const at = screen.getCursorScreenPoint(),
+        box = panel.getBounds();
+      return (
+        at.x >= box.x &&
+        at.y >= box.y &&
+        at.x < box.x + box.width &&
+        at.y < box.y + box.height
+      );
+    };
+    const tick = () => {
+      // Without a picture after this long, the question can't be shown.
+      if (ready && held()) return;
+      left -= beat;
+      if (left <= 0) return finish(false, "timeout");
+      if (ready) panel.webContents.send("left", Math.ceil(left / 1000));
+    };
     const trusted = (event) =>
       !panel.isDestroyed() &&
       event.sender === panel.webContents &&
@@ -435,14 +460,16 @@ function approve(
             if (!yes) finish(false, "no");
             else if (words.spoken && read) finish(true, "allow");
           },
-          level: (value) =>
-            panel.isDestroyed() || panel.webContents.send("level", value),
+          level: (value) => {
+            if (value > 0.15) heard = performance.now();
+            if (!panel.isDestroyed()) panel.webContents.send("level", value);
+          },
         });
     };
     const finish = (answer = false, why = "gone") => {
       if (pending !== panel) return;
       pending = null;
-      clearTimeout(timer);
+      clearInterval(timer);
       signal.removeEventListener("abort", cancel);
       ipcMain.off("opensky:review", respond);
       ipcMain.off("opensky:painted", painted);
@@ -458,7 +485,7 @@ function approve(
     const cancel = () => finish(false);
     pending = panel;
     counter++;
-    const timer = setTimeout(() => finish(false, "timeout"), wait);
+    const timer = setInterval(tick, beat);
     signal.addEventListener("abort", cancel, { once: true });
     ipcMain.on("opensky:review", respond);
     ipcMain.on("opensky:painted", painted);
@@ -482,6 +509,7 @@ function approve(
           marker,
           platform: process.platform,
           waiting: tr("Waiting for you"),
+          left: seconds,
           stop: tr("Stop"),
           scroll: keys
             ? tr("Scroll to the end first, or press {keys}", { keys })

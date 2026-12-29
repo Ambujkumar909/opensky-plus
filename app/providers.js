@@ -19,6 +19,7 @@ const askLess = (config) =>
 const listensOnOpen = (config, { voiceHere, direct }) =>
   config.voice !== false && (config.autoListen ?? (voiceHere && !direct));
 const names = {
+  anthropic: "Anthropic",
   openai: "OpenAI",
   google: "Google",
   api: "OpenAI",
@@ -32,6 +33,7 @@ const names = {
 };
 // Two ways to use one service share its key.
 const slots = {
+  anthropic: "anthropicSecret",
   openai: "secret",
   google: "geminiSecret",
   api: "secret",
@@ -44,6 +46,7 @@ const slots = {
   gemini: "geminiSecret",
 };
 const variables = {
+  anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
   google: "GEMINI_API_KEY",
   api: "OPENAI_API_KEY",
@@ -78,6 +81,7 @@ const liveModels = {
 // name, it often picks the wrong one. MiniCPM can't click at all.
 const sharesNames = (id) => id !== "gemini" && id !== "minicpm";
 const defaults = {
+  anthropic: "claude-opus-5-6",
   openai: "gpt-6.1-terra",
   google: "gemini-4-neon",
   api: "gpt-realtime-2.1",
@@ -104,6 +108,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
+    "anthropic",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -239,6 +244,8 @@ function saveConfig(config, prefs, storage, env = process.env) {
         key.startsWith("sk-tr-v1-")
       )
         throw Error("Choose TrustedRouter for this key.");
+      if (!["anthropic", "custom"].includes(id) && key.startsWith("sk-ant-"))
+        throw Error("Choose Anthropic for this key.");
       if (id !== "vercel" && id !== "custom" && /^vck[_-]/.test(key))
         throw Error("Choose Vercel AI Gateway for this key.");
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
@@ -255,6 +262,8 @@ function saveConfig(config, prefs, storage, env = process.env) {
         throw Error("Choose OpenAI for this key.");
       if (slot === "routerSecret" && !key.startsWith("sk-or-"))
         throw Error("Use an OpenRouter key beginning with sk-or-.");
+      if (id === "anthropic" && !key.startsWith("sk-ant-"))
+        throw Error("Use an Anthropic key beginning with sk-ant-.");
       if (["gemini", "google"].includes(id) && key.startsWith("sk-"))
         throw Error("Use a Gemini API key from Google AI Studio.");
       if (

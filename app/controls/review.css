@@ -21,6 +21,10 @@ header img {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#left {
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+}
 #wave {
   height: 26px;
   width: 56px;

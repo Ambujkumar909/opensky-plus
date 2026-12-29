@@ -435,6 +435,7 @@ const pages = {
         attempt((on) => set("voice", on)),
       ),
       section("language", tr("Language"), languageName(prefs.language)),
+      prefs.voice && section("microphone", tr("Microphone"), ""),
       section(
         "speaking",
         tr("Spoken replies"),
@@ -458,6 +459,41 @@ const pages = {
           attempt((on) => set("autoListen", on)),
         ),
       ...[hearing()].flat(),
+    ];
+  },
+  microphone() {
+    const list = h("div");
+    navigator.mediaDevices.enumerateDevices().then((devices) => {
+      // "default" and "communications" stand for another one in the list.
+      const mics = devices.filter(
+        ({ kind, deviceId, label }) =>
+          kind === "audioinput" &&
+          label &&
+          !["", "default", "communications"].includes(deviceId),
+      );
+      const { microphone } = prefs;
+      if (microphone && !mics.some((m) => m.deviceId === microphone))
+        mics.push({ deviceId: microphone, label: tr("Not connected") });
+      list.replaceChildren(
+        choices(
+          tr("Microphone"),
+          [
+            {
+              value: "",
+              title: tr("Automatic"),
+              detail: tr("The one your system uses"),
+              badge: tr("Suggested"),
+            },
+            ...mics.map((m) => ({ value: m.deviceId, title: m.label })),
+          ],
+          microphone,
+          attempt((id) => set("microphone", id)),
+        ),
+      );
+    }, fail);
+    return [
+      list,
+      tip(tr("If it’s unplugged, your system’s microphone takes over.")),
     ];
   },
   speaking() {
@@ -653,6 +689,17 @@ const pages = {
         ],
         prefs.reviewMode,
         attempt((mode) => set("reviewMode", mode)),
+      ),
+      row(
+        tr("Countdown"),
+        tr("Without an answer in time, Jarvis doesn’t do it."),
+        slider(
+          tr("Countdown"),
+          [1, 10],
+          prefs.countdown,
+          (s) => tr("{seconds} s", { seconds: s }),
+          attempt((s) => set("countdown", s)),
+        ),
       ),
       tip(
         tr(
@@ -1009,6 +1056,7 @@ const titles = {
   voice: ["Voice", "main"],
   language: ["Language", "voice"],
   speaking: ["Spoken replies", "voice"],
+  microphone: ["Microphone", "voice"],
   mode: ["What it does", "main"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],

@@ -560,3 +560,17 @@ button.ln:disabled {
     animation: turn 2.4s steps(8) infinite !important;
   }
 }
+.slide {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+.slide input {
+  accent-color: var(--color-accent);
+  width: 96px;
+}
+.slide output {
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: end;
+}

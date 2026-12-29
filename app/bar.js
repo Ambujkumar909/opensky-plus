@@ -444,6 +444,8 @@ async function startVoice(automatic, trialId) {
         channelCount: 1,
         echoCancellation: true,
         noiseSuppression: true,
+        // Without the chosen one, the system's own microphone takes over.
+        ...(prefs?.microphone && { deviceId: { ideal: prefs.microphone } }),
       },
     })
     .catch(() => null);

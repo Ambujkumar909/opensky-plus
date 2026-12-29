@@ -166,6 +166,19 @@ const segments = (label, list, current, change) =>
     current,
     change,
   );
+// A whole number between two others. It's saved when the person lets go.
+function slider(label, [min, max], value, show, change) {
+  const text = h("output", null, show(value));
+  const node = h("input", { type: "range", min, max, "aria-label": label });
+  node.value = value;
+  node.setAttribute("aria-valuetext", show(value));
+  node.oninput = () => {
+    text.textContent = show(node.value);
+    node.setAttribute("aria-valuetext", text.textContent);
+  };
+  node.onchange = () => change(Number(node.value));
+  return h("span.slide", null, node, text);
+}
 const tip = (text, kind) => h("p.tip" + (kind ? "." + kind : ""), null, text);
 const safe = (text, warn) =>
   h(".safe" + (warn ? ".warn" : ""), null, draw("lock"), h("span", null, text));

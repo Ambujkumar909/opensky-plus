@@ -16,6 +16,10 @@ const options = {
   automaticUpdates: flag,
   reviewMode: (value) => ["matters", "all", "never"].includes(value),
   speed: (value) => ["", "priority", "ultrafast"].includes(value),
+  // Seconds that a question waits. No answer always means no.
+  countdown: (value) => Number.isInteger(value) && value >= 1 && value <= 10,
+  // The microphone's ID in this profile. An empty one follows the system.
+  microphone: (value) => typeof value === "string" && value.length <= 200,
   hideVaults: flag,
   memory: flag,
   history: flag,

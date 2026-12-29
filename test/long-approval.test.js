@@ -10,12 +10,21 @@ const tr = (text, values) => translate("en", text, values);
 // The real question with a pretend window, clock and shortcut.
 function ask(options) {
   const ipcMain = new EventEmitter();
-  const state = { now: 1000, pages: 0, presses: 0 };
+  const state = {
+    now: 1000,
+    pages: 0,
+    presses: 0,
+    left: [],
+    cursor: { x: -9, y: -9 },
+  };
   class BrowserWindow extends EventEmitter {
     webContents = Object.assign(new EventEmitter(), {
       mainFrame: {},
       setWindowOpenHandler() {},
-      send: (name) => (state.pages += name === "page"),
+      send: (name, value) => {
+        state.pages += name === "page";
+        if (name === "left") state.left.push(value);
+      },
     });
     constructor() {
       super();
@@ -23,7 +32,7 @@ function ask(options) {
     }
     isDestroyed = () => !!this.gone;
     destroy = () => (this.gone = true);
-    getBounds = () => ({});
+    getBounds = () => ({ x: 0, y: 0, width: 352, height: 300 });
     setBounds() {}
     showInactive() {}
     setContentProtection() {}
@@ -37,7 +46,10 @@ function ask(options) {
       register: (_, pressed) => (state.press = pressed),
       unregister() {},
     },
-    screen: { getPrimaryDisplay: () => ({ workArea: area }) },
+    screen: {
+      getPrimaryDisplay: () => ({ workArea: area }),
+      getCursorScreenPoint: () => state.cursor,
+    },
   };
   const filename = require.resolve("../app/controls/review");
   const load = createRequire(filename);
@@ -105,4 +117,45 @@ test("a short text needs only one press", async () => {
   question.tell("opensky:read");
   assert.equal(await question.after(500), true);
   assert.equal(question.pages, 0);
+});
+
+test("nobody answers in time, so nothing happens", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const later = async (ms) => {
+    t.mock.timers.tick(ms);
+    await new Promise(setImmediate);
+  };
+  const question = ask({ seconds: 3 });
+  question.tell("opensky:read");
+  await later(2000);
+  assert.deepEqual([...new Set(question.left)], [3, 2, 1]);
+  // Resting the pointer on it stops the clock.
+  question.cursor = { x: 20, y: 20 };
+  await later(60000);
+  assert.equal(question.answer, "open");
+  question.cursor = { x: 352, y: 20 };
+  await later(750);
+  assert.equal(question.answer, "open");
+  await later(250);
+  assert.equal(question.answer, false);
+  assert.ok(question.panel.isDestroyed());
+});
+
+test("the clock waits for somebody who answers aloud", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  let level;
+  const question = ask({
+    seconds: 1,
+    listen: (options) => {
+      level = options.level;
+      return { close() {} };
+    },
+  });
+  level(0.5);
+  t.mock.timers.tick(5000);
+  level(0.1);
+  question.now += 1500;
+  t.mock.timers.tick(1000);
+  await new Promise(setImmediate);
+  assert.equal(question.answer, false);
 });

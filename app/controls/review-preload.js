@@ -4,6 +4,8 @@ const get = (id) => document.getElementById(id);
 ipcRenderer.on("level", (_, level) =>
   document.dispatchEvent(new CustomEvent("level", { detail: level })),
 );
+const left = (seconds) => (get("left").textContent = seconds);
+ipcRenderer.on("left", (_, seconds) => left(seconds));
 // Place the crop so its target sits in the middle, with a ring around it.
 function frame(image, marker) {
   const scale = 320 / image.naturalWidth;
@@ -24,6 +26,7 @@ ipcRenderer.once("proposal", async (_, data) => {
   for (const key of ["title", "details", "waiting", "how"])
     get(key).textContent = data[key] || "";
   get("details").hidden = !data.details;
+  left(data.left);
   get("cancel").textContent = data.no;
   get("allow").textContent = data.yes;
   get("stop").setAttribute("aria-label", data.stop);
