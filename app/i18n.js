@@ -1371,6 +1371,8 @@ const korean = {
   "Ask Jarvis to do something": "Jarvis에게 할 일을 말하세요",
   "Everything on that list is already done.":
     "그 목록에 있는 작업은 이미 모두 끝났습니다.",
+  "Ask Jarvis for something, and each step shows up here.":
+    "Jarvis에게 무언가를 요청하면 각 단계가 여기에 표시됩니다.",
 };
 
 const simplifiedChinese = {
@@ -2686,6 +2688,8 @@ const simplifiedChinese = {
   "Try {phrase}": "试试 {phrase}",
   "Ask Jarvis to do something": "让 Jarvis 做点什么",
   "Everything on that list is already done.": "该列表中的任务已全部完成。",
+  "Ask Jarvis for something, and each step shows up here.":
+    "让 Jarvis 做点什么，每一步都会显示在这里。",
 };
 
 const traditionalChinese = {
@@ -4002,6 +4006,8 @@ const traditionalChinese = {
   "Try {phrase}": "試試 {phrase}",
   "Ask Jarvis to do something": "讓 Jarvis 做點什麼",
   "Everything on that list is already done.": "該清單中的任務已全部完成。",
+  "Ask Jarvis for something, and each step shows up here.":
+    "請 Jarvis 做點什麼，每一步都會顯示在這裡。",
 };
 
 const translations = {

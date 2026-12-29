@@ -17,13 +17,13 @@ module.exports = async ({ app, BrowserWindow, run, until }) => {
     }),
   );
   for (const [name, width] of [
-    ["settings", 700],
-    ["history", 780],
+    ["settings", 860],
+    ["history", 900],
   ]) {
     await run(`sky.invoke("box", ${JSON.stringify(name)})`);
     await until(() => find(name)?.isVisible(), "the " + name + " window");
     const win = find(name);
-    assert.deepEqual(win.getContentSize(), [width, 520]);
+    assert.deepEqual(win.getContentSize(), [width, 600]);
     const inside = (code) => win.webContents.executeJavaScript(code);
     const ready =
       name === "settings" ? 'page === "general"' : "!!list.isConnected";

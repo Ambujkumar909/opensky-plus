@@ -1,9 +1,9 @@
-/* Parts shared by every Jarvis window. See design/COMPONENTS.md. */
+/* Parts shared by every Jarvis window. The look is called Meridian: cool white
+   glass and navy ink, graphite in the dark, and one orange signal. Orange means
+   that Jarvis works, listens or waits. design/tokens.json has every value. */
+@import url("type.css");
 :root {
   color-scheme: dark light;
-  --ui:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Consolas, monospace;
   --surface: linear-gradient(
     var(--color-surface-top),
@@ -23,6 +23,7 @@ html {
   background: transparent;
   color: var(--color-text);
   font: 400 var(--size-label) / 1.45 var(--ui);
+  letter-spacing: -0.003em;
   -webkit-font-smoothing: antialiased;
 }
 body {
@@ -49,6 +50,28 @@ button:disabled {
 img {
   -webkit-user-drag: none;
 }
+/* The navy mark would sink into graphite. */
+@media (prefers-color-scheme: dark) {
+  img[src$="icon.svg"] {
+    content: url("../assets/icon-light.svg");
+  }
+}
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 32%, transparent);
+}
+input,
+textarea {
+  caret-color: var(--color-primary);
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-fill-hover);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
 [hidden] {
   display: none !important;
 }
@@ -61,7 +84,7 @@ svg.i {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
 }
 /* Icons are drawn again when something changes, also while a button is down.
    A click that started on an old icon would be lost. */
@@ -70,7 +93,9 @@ button svg {
 }
 .surface {
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  box-shadow:
+    inset 0 1px 0 var(--color-edge),
+    inset 0 0 0 1px var(--color-line);
 }
 
 /* Buttons */
@@ -78,8 +103,8 @@ button svg {
   border-radius: var(--radius-pill);
   font-size: var(--size-label);
   font-weight: 600;
-  min-height: 36px;
-  padding: 7px 12px;
+  min-height: 38px;
+  padding: 7px 16px;
   transition:
     background var(--motion-quick),
     transform var(--motion-quick) var(--ease-out);
@@ -88,11 +113,11 @@ button svg {
   transform: scale(0.97);
 }
 .btn.pri {
-  background: linear-gradient(var(--color-key-face), var(--color-primary));
-  color: var(--color-on-light);
+  background: var(--color-main);
+  color: var(--color-on-main);
 }
 .btn.pri:hover {
-  background: var(--color-key-face);
+  background: var(--color-main-hover);
 }
 .btn.sec {
   background: var(--color-fill);
@@ -112,7 +137,7 @@ button svg {
 }
 .two {
   display: flex;
-  gap: 9px;
+  gap: 10px;
 }
 .two .btn {
   flex: 1;
@@ -144,13 +169,15 @@ button svg {
   width: 16px;
 }
 .rnd.mic {
-  background: linear-gradient(
-    160deg,
-    var(--color-key-face),
-    var(--color-primary) 60%,
+  background: radial-gradient(
+    circle at 34% 22%,
+    var(--color-shine),
+    var(--color-key-face) 26%,
+    var(--color-primary) 62%,
     var(--color-indigo)
   );
-  color: var(--color-on-light);
+  box-shadow: 0 3px 9px -3px var(--color-glow);
+  color: var(--color-paper);
 }
 .rnd.stop {
   background: var(--color-fill-hover);
@@ -178,8 +205,8 @@ button svg {
   box-shadow: none;
 }
 .st.ok::after {
-  border: solid var(--color-on-light);
-  border-width: 0 0 2.2px 2.2px;
+  border: solid var(--color-surface-solid);
+  border-width: 0 0 2px 2px;
   content: "";
   height: 5px;
   transform: rotate(-45deg) translate(1px, -1px);
@@ -190,7 +217,7 @@ button svg {
   box-shadow: none;
 }
 .st.no::after {
-  background: var(--color-on-light);
+  background: var(--color-surface-solid);
   content: "";
   height: 2.4px;
   width: 9px;
@@ -206,8 +233,8 @@ button svg {
   align-items: center;
   display: flex;
   font-size: var(--size-label);
-  gap: 10px;
-  padding: 9px 0;
+  gap: 12px;
+  padding: 12px 0;
   position: relative;
   text-align: left;
   width: 100%;
@@ -273,21 +300,22 @@ button.ln:disabled {
   border-radius: var(--radius-pill);
   display: block;
   flex: none;
-  height: 21px;
+  height: 24px;
   position: relative;
   transition: background var(--motion-quick);
-  width: 36px;
+  width: 40px;
 }
 .sw::after {
   background: var(--color-paper);
   border-radius: 50%;
+  box-shadow: 0 1px 3px var(--color-shadow);
   content: "";
-  height: 17px;
+  height: 20px;
   left: 2px;
   position: absolute;
   top: 2px;
   transition: transform var(--motion-move) var(--ease-out);
-  width: 17px;
+  width: 20px;
 }
 [aria-checked="true"] > .sw,
 [aria-checked="true"] .r > .sw {
@@ -295,24 +323,31 @@ button.ln:disabled {
 }
 [aria-checked="true"] > .sw::after,
 [aria-checked="true"] .r > .sw::after {
-  transform: translateX(15px);
+  transform: translateX(16px);
 }
 .seg {
   background: var(--color-well);
   border-radius: var(--radius-control);
   display: flex;
-  padding: 2px;
+  padding: 3px;
 }
 .seg button {
   border-radius: var(--radius-small);
   color: var(--color-text-2);
   font-size: var(--size-caption);
-  min-height: 26px;
-  padding: 0 10px;
+  min-height: 30px;
+  padding: 0 12px;
+  transition: color var(--motion-quick);
   white-space: nowrap;
 }
+.seg button:hover {
+  color: var(--color-text);
+}
 .seg button[aria-checked="true"] {
-  background: var(--color-fill-hover);
+  background: var(--color-surface-top);
+  box-shadow:
+    0 1px 3px var(--color-shadow),
+    inset 0 0 0 1px var(--color-line);
   color: var(--color-text);
   font-weight: 600;
 }
@@ -379,17 +414,19 @@ button.ln:disabled {
   background: var(--color-well);
   border: 0;
   border-radius: var(--radius-tile);
-  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   font-size: var(--size-label);
   outline: 0;
-  padding: 0 14px;
+  padding: 0 16px;
   user-select: text;
   width: 100%;
 }
 .field:focus,
 .area:focus,
 .find:focus {
-  box-shadow: inset 0 0 0 2px var(--color-ice);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 0 0 4px var(--color-glow);
 }
 .field::placeholder,
 .area::placeholder,
@@ -398,7 +435,7 @@ button.ln:disabled {
 }
 .field {
   font: var(--size-body) var(--mono);
-  height: 44px;
+  height: 46px;
 }
 .area {
   display: block;
@@ -409,7 +446,7 @@ button.ln:disabled {
 }
 .find {
   border-radius: var(--radius-control);
-  height: 38px;
+  height: 40px;
 }
 .keyw {
   position: relative;
@@ -502,8 +539,8 @@ button.ln:disabled {
 .sh {
   display: block;
   font-size: var(--size-heading);
-  font-weight: 630;
-  letter-spacing: -0.012em;
+  font-weight: 620;
+  letter-spacing: -0.022em;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -523,12 +560,16 @@ button.ln:disabled {
   margin: 4px 0 10px;
 }
 .caps.rec {
-  box-shadow: inset 0 0 0 2px var(--color-ice);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 0 0 4px var(--color-glow);
 }
 .caps b {
-  background: var(--color-well);
+  background: var(--color-surface-top);
   border-radius: var(--radius-control);
-  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  box-shadow:
+    0 2px 0 var(--color-fill-hover),
+    inset 0 0 0 1px var(--color-line);
   color: var(--color-text);
   display: grid;
   font-size: var(--size-body);
@@ -546,6 +587,19 @@ button.ln:disabled {
   white-space: nowrap;
   width: 1px;
 }
+/* Windows' contrast themes drop backgrounds and shadows. */
+@media (forced-colors: active) {
+  .surface,
+  .btn,
+  .field,
+  .area,
+  .find,
+  .sw,
+  .seg button[aria-checked="true"],
+  .md[aria-checked="true"] > i {
+    border: 1px solid;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -560,6 +614,43 @@ button.ln:disabled {
   .st.go {
     animation: turn 2.4s steps(8) infinite !important;
   }
+}
+/* A key to press, written in a sentence or a row. */
+kbd {
+  background: var(--color-surface-top);
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  color: var(--color-text);
+  font: 550 var(--size-system) var(--ui);
+  padding: 3px 8px;
+}
+.mono {
+  color: var(--color-text-3);
+  font-size: var(--size-system);
+  font-variant-numeric: tabular-nums;
+}
+/* How a task or a step ended. */
+.gl {
+  border-radius: 50%;
+  display: grid;
+  flex: none;
+  font-size: var(--size-system);
+  font-style: normal;
+  height: 18px;
+  line-height: 1;
+  place-items: center;
+  width: 18px;
+}
+.gl.done {
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  color: var(--color-text);
+}
+.gl.failed {
+  background: color-mix(in srgb, var(--color-stop) 16%, transparent);
+  color: var(--color-stop);
+}
+.gl.waiting {
+  box-shadow: inset 0 0 0 2px var(--color-warn);
 }
 .slide {
   align-items: center;

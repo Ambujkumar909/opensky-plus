@@ -9,7 +9,6 @@ const groups = ["color", "size", "space", "radius", "motion", "ease"];
 
 function css(tokens) {
   const base = [];
-  const windows = [];
   const light = [];
   for (const group of groups) {
     for (const [name, token] of Object.entries(tokens[group])) {
@@ -19,8 +18,6 @@ function css(tokens) {
         : token.$value;
       base.push(`  --${group}-${name}: ${value};`);
       if (token.light) light.push(`    --${group}-${name}: ${token.light};`);
-      if (token.windows)
-        windows.push(`  --${group}-${name}: ${token.windows};`);
     }
   }
   return `/* Generated from design/tokens.json by \`npm run design\`. Do not edit. */
@@ -31,9 +28,6 @@ ${base.join("\n")}
   :root {
 ${light.join("\n")}
   }
-}
-.win {
-${windows.join("\n")}
 }
 `;
 }

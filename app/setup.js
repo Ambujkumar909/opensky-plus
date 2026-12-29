@@ -3,7 +3,7 @@
 // NOTICE.md): the AI, what is sent to it, access, voice, then practice.
 const $ = (id) => document.getElementById(id);
 const view = $("view");
-const scene = new Sky($("sky"));
+const globe = new Globe($("globe"));
 $("close").append(draw("close"));
 
 let prefs,
@@ -29,22 +29,6 @@ const here = () =>
         ? "this PC"
         : "this computer",
   );
-const heights = {
-  welcome: 0,
-  mic: 0.37,
-  voice: 0.37,
-  ai: 0.12,
-  chatgpt: 0.12,
-  local: 0.12,
-  key: 0.12,
-  server: 0.12,
-  share: 0.2,
-  access: 0.28,
-  shortcut: 0.47,
-  practice: 0.56,
-  drive: 0.7,
-  ready: 1,
-};
 const path = () => [
   "welcome",
   "ai",
@@ -84,6 +68,7 @@ function rail() {
   $("rail").replaceChildren(...ticks, needle);
   needle.getBoundingClientRect();
   needle.style.top = (1 - now) * 368 - 0.7 + "px";
+  globe.turn(now);
 }
 const announce = (text) => ($("live").textContent = text);
 function copy(title, text, top) {
@@ -137,8 +122,6 @@ function go(next, problem = "") {
   trouble = problem;
   step = next;
   if (next !== "access" || problem) accessChecked = false;
-  scene.climb(heights[next]);
-  $("win").classList.toggle("bright", next === "ready");
   rail();
   sky.send("step", next);
   screens[next]();

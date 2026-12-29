@@ -60,4 +60,8 @@ https://github.com/k2-fsa/sherpa-onnx, Apache License 2.0, and https://github.co
 
 Those models are downloaded only when somebody asks for one: Parakeet TDT 0.6B v3 and Canary 180M Flash by NVIDIA, CC BY 4.0, converted by the sherpa-onnx project, and Whisper by OpenAI, MIT License, converted by the whisper.cpp project.
 
+## Hanken Grotesk
+
+https://github.com/marcologous/hanken-grotesk, SIL Open Font License 1.1, unchanged from the npm package @fontsource-variable/hanken-grotesk. Its license is in packaging/licenses/hanken-grotesk.txt.
+
 "Opensky", "Freefall", "Skydive" and "ChatGPT" belong to their owners. They are named here only to say what this project is based on, compatible with or compared to.

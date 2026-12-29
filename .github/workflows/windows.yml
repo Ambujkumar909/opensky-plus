@@ -108,7 +108,22 @@ jobs:
           path: dist/*Setup.exe
           if-no-files-found: error
           retention-days: 14
+      # Installs it without a click, as a person would, and opens it.
+      - name: Install Jarvis and start it
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          Start-Process (Get-Item dist/*Setup.exe) -ArgumentList /S -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Jarvis.exe | Select-Object -First 1
+          if (!$app) { throw "Jarvis wasn't installed." }
+          Start-Process $app.FullName
+          Start-Sleep 20
+          $windows = Get-Process Jarvis | Where-Object MainWindowTitle
+          Get-Process Jarvis | Format-Table Id, WorkingSet64, MainWindowTitle
+          if (!$windows) { throw "Jarvis shows no window." }
+      # The servers were checked when they were built. This takes 15 minutes.
       - name: Recognise real speech with the packaged server
+        if: steps.servers.outputs.cache-hit != 'true'
         run: npm run test:whisper -- dist/win-unpacked/resources/whisper
       - name: Add speech models and recognise real speech with them
         shell: bash

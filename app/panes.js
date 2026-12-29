@@ -29,13 +29,13 @@ const keysRow = (which, title, keys, detail) =>
     ),
   );
 const panes = {
-  general: ["General", "gear", "gray"],
-  voice: ["Voice", "mic", "primary"],
-  ai: ["Models", "chip", "sky"],
-  safety: ["Safety", "shield", "warn"],
-  shortcut: ["Shortcuts", "keys", "gray"],
-  privacy: ["Privacy", "lock", "ok"],
-  about: ["About", "info", "gray"],
+  general: ["General", "gear"],
+  voice: ["Voice", "mic"],
+  ai: ["Models", "chip"],
+  safety: ["Safety", "shield"],
+  shortcut: ["Shortcuts", "keys"],
+  privacy: ["Privacy", "lock"],
+  about: ["About", "info"],
 };
 // The same service with another model, such as a quicker one.
 function checkerModels() {
@@ -333,11 +333,11 @@ go = (name) => {
 };
 function drawSide() {
   side.replaceChildren(
-    ...Object.entries(panes).map(([name, [title, picture, color]]) =>
+    ...Object.entries(panes).map(([name, [title, picture]]) =>
       h(
         "button",
         { "data-pane": name, onclick: () => go(name) },
-        h("i." + color, null, draw(picture)),
+        h("i", null, draw(picture)),
         tr(title),
       ),
     ),

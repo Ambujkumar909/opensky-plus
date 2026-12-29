@@ -278,7 +278,7 @@ function smallChange(old, current, area, except) {
 let pending,
   counter = 0;
 const shortcut = "CommandOrControl+Shift+Enter";
-const width = 352;
+const width = 396;
 const longest = 24;
 const beat = 250;
 // A click that was already on its way shouldn't answer a new question.

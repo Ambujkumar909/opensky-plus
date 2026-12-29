@@ -354,7 +354,7 @@ app
     ]) {
       await open(page);
       await check(
-        `${near("innerWidth", 352)} && panel.scrollWidth <= panel.clientWidth`,
+        `${near("innerWidth", 396)} && panel.scrollWidth <= panel.clientWidth`,
       );
       assert(
         await run(
@@ -429,7 +429,7 @@ app
         });
         screen.dispatchEvent(new Event("change"));
       `);
-      await check(`${near("innerWidth", 352)} && ${near("innerHeight", 296)}`);
+      await check(`${near("innerWidth", 396)} && ${near("innerHeight", 296)}`);
       await check(
         '$("settings").offsetHeight === 254 && getComputedStyle($("sheet")).maxHeight === "254px"',
       );
@@ -1242,7 +1242,7 @@ app
     checkCompactBounds(bar);
     await run('finish({ kind: "reply", text: "مرحبا ".repeat(200) })');
     await check(
-      `innerHeight > 200 && innerHeight < 340 && ${near("innerWidth", 352)}`,
+      `innerHeight > 200 && innerHeight < 340 && ${near("innerWidth", 396)}`,
     );
     const reply = 'document.querySelector(".reply")';
     await check(
@@ -1297,7 +1297,7 @@ app
     await until(() => !bar.isVisible(), "Esc to close the reply, then hide");
     secondLaunch([], false);
     // Opened from anywhere, it comes with the box around it.
-    await check(`$("sheet").hidden && ${near("innerWidth", 360)}`);
+    await check(`$("sheet").hidden && ${near("innerWidth", 396)}`);
     assert(await run('!$("box").hidden && $("state").textContent !== ""'));
     await run("openBox(false)");
     await check(near("innerHeight", 42));
@@ -1310,11 +1310,11 @@ app
     await run('$("close-reply").click()');
     await until(() => !bar.isVisible(), "Close to hide the reply and bar");
     secondLaunch([], false);
-    await check(`$("sheet").hidden && ${near("innerWidth", 360)}`);
+    await check(`$("sheet").hidden && ${near("innerWidth", 396)}`);
     await run("openBox(false)");
     await check(small);
     await run('$("gear").click()');
-    await check(`${near("innerWidth", 352)} && page === "main"`);
+    await check(`${near("innerWidth", 396)} && page === "main"`);
     await run('$("gear").click()');
     await check(`${small} && document.activeElement === input`);
     console.log("Compact bar, long reply and settings round trip passed");

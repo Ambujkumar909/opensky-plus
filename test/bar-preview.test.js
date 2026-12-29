@@ -1607,7 +1607,7 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   // Typing still makes room for the words.
   get("prompt").value = "scroll down";
   get("prompt").oninput();
-  assert.equal(bar.style.width, "320px");
+  assert.equal(bar.style.width, "340px");
 });
 
 test("answers are read aloud only if asked for, and the microphone is deaf meanwhile", async () => {

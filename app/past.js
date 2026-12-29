@@ -102,10 +102,16 @@ function drawTask() {
   if (!chosen)
     return detail.replaceChildren(
       h(
-        "p.none",
+        "h1",
         null,
         tr(query ? "Nothing matches your search." : "No tasks yet"),
       ),
+      !query &&
+        h(
+          "p.note",
+          null,
+          tr("Ask Jarvis for something, and each step shows up here."),
+        ),
     );
   const task = chosen;
   const longest = Math.max(1, ...task.steps.map(total));

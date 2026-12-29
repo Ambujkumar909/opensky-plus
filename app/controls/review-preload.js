@@ -8,14 +8,14 @@ const left = (seconds) => (get("left").textContent = seconds);
 ipcRenderer.on("left", (_, seconds) => left(seconds));
 // Place the crop so its target sits in the middle, with a ring around it.
 function frame(image, marker) {
-  const scale = 320 / image.naturalWidth;
+  const scale = 360 / image.naturalWidth;
   const height = image.naturalHeight * scale;
-  const top = Math.min(0, Math.max(104 - height, 52 - marker.y * scale));
+  const top = Math.min(0, Math.max(117 - height, 58 - marker.y * scale));
   image.style.top = top + "px";
   const ring = get("ring");
   ring.style.left = marker.x * scale + "px";
   ring.style.top = marker.y * scale + top + "px";
-  const edge = (size) => Math.min(300, Math.max(40, size * scale + 14)) + "px";
+  const edge = (size) => Math.min(340, Math.max(40, size * scale + 14)) + "px";
   ring.style.width = edge(marker.w || 0);
   ring.style.height = edge(marker.h || 0);
   ring.hidden = false;

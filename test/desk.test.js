@@ -280,7 +280,7 @@ test("Settings and History are one window each, for their own page only", () => 
   const desk = new Desk({ tr });
   desk.open("settings", "voice");
   const [win] = fake.made;
-  assert.deepEqual([win.options.width, win.options.height], [700, 520]);
+  assert.deepEqual([win.options.width, win.options.height], [860, 600]);
   assert.equal(win.more.query.page, "voice");
   assert.deepEqual(win.opens(), { action: "deny" });
   let stopped = 0;
@@ -290,7 +290,7 @@ test("Settings and History are one window each, for their own page only", () => 
   assert.equal(fake.made.length, 1);
   assert.deepEqual(win.calls.at(-3), ["ui", "open", "safety"]);
   desk.open("history");
-  assert.equal(fake.made[1].options.width, 780);
+  assert.equal(fake.made[1].options.width, 900);
   desk.open("../evil");
   assert.equal(fake.made.length, 2);
 

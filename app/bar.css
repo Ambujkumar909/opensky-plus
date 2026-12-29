@@ -1,4 +1,4 @@
-/* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+/* The bar and the sheet that opens below it. */
 #bar {
   --command-height: 42px;
   border-radius: var(--radius-sheet);
@@ -52,7 +52,6 @@
 }
 #words {
   flex: 1;
-  letter-spacing: -0.01em;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -123,10 +122,10 @@
   background: inherit;
   display: flex;
   font-size: var(--size-heading);
-  font-weight: 630;
+  font-weight: 620;
   gap: 8px;
-  height: 46px;
-  letter-spacing: -0.012em;
+  height: 50px;
+  letter-spacing: -0.022em;
   margin-left: -8px;
 }
 .head .rnd {
@@ -185,33 +184,50 @@
 
 /* The open box: a header, the field, and what goes on around it. */
 .boxed #command {
-  --command-height: 40px;
+  --command-height: 52px;
   background: var(--color-well);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   box-shadow: inset 0 0 0 1px var(--color-line);
+  gap: 12px;
   margin: 0 14px;
+  padding: 0 8px;
+  transition: box-shadow var(--motion-quick);
 }
 .boxed #command:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 0 0 4px var(--color-glow);
+}
+.boxed #prompt {
+  margin: 13px 0;
+  font-size: var(--size-lead);
 }
 .boxed #command img,
 .boxed #gear {
   display: none;
 }
 .boxed #go {
+  height: 36px;
   order: -1;
+  width: 36px;
+}
+.boxed #go svg {
+  width: 18px;
 }
 #top {
   -webkit-app-region: drag;
   align-items: center;
   display: flex;
-  gap: 8px;
-  padding: 10px 10px 10px 14px;
+  gap: 10px;
+  padding: 14px 14px 12px 18px;
 }
 #top img {
-  border-radius: var(--radius-small);
-  height: 18px;
-  width: 18px;
+  height: 22px;
+  width: 22px;
+}
+#top b {
+  font-size: var(--size-body);
+  font-weight: 600;
 }
 #top button {
   -webkit-app-region: no-drag;
@@ -225,7 +241,7 @@
   color: var(--color-text-2);
   display: flex;
   font-size: var(--size-caption);
-  gap: 6px;
+  gap: 8px;
   margin-left: auto;
 }
 #state::before {
@@ -247,10 +263,10 @@
   background: var(--color-stop);
 }
 #box {
-  max-height: calc(var(--room) - 96px);
+  max-height: calc(var(--room) - 100px);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 8px 14px 9px;
+  padding: 12px 18px 14px;
 }
 #box .hint,
 #box .sending,
@@ -258,17 +274,25 @@
   color: var(--color-text-2);
   font-size: var(--size-caption);
 }
+#box .hint {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
 #box .hint small {
   color: var(--color-text-3);
-  float: right;
-  font-size: var(--size-system);
-  padding-top: 2px;
+  font-size: inherit;
+  margin-left: auto;
+}
+#box .note {
+  text-wrap: balance;
 }
 #box .sending {
   align-items: center;
   display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 #box .sending::before {
   background: var(--color-ok);
@@ -281,15 +305,8 @@
 #box .sending.out::before {
   background: var(--color-primary);
 }
-kbd {
-  background: var(--color-surface-solid);
-  border-radius: var(--radius-small);
-  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
-  font: var(--size-system) var(--mono);
-  padding: 2px 6px;
-}
 #box .seg {
-  margin: 10px 0 7px;
+  margin: 14px 0 9px;
 }
 #box .seg button {
   flex: 1;
@@ -298,12 +315,12 @@ kbd {
 .hd {
   align-items: center;
   border-top: 1px solid var(--color-line);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   display: flex;
   font-size: var(--size-caption);
   justify-content: space-between;
-  margin: 12px -14px 0;
-  padding: 11px 14px 5px;
+  margin: 16px -18px 0;
+  padding: 14px 18px 6px;
 }
 .quiet {
   color: var(--color-text-2);
@@ -314,8 +331,8 @@ kbd {
 }
 .card {
   background: var(--color-well);
-  border-radius: var(--radius-control);
-  padding: 10px;
+  border-radius: var(--radius-card);
+  padding: 14px 16px 12px;
 }
 .hd + .card {
   margin-top: 2px;
@@ -338,39 +355,39 @@ kbd {
 .keys {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .keys .btn {
-  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
-  min-height: 28px;
-  padding: 3px 12px;
+  min-height: 32px;
+  padding: 4px 14px;
 }
 .card .top {
   align-items: center;
   display: flex;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 .card .top b {
   flex: 1;
+  font-size: var(--size-body);
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mono {
-  color: var(--color-text-3);
-  font: var(--size-system) var(--mono);
-}
 .pill {
   align-items: center;
-  background: var(--color-surface-solid);
+  background: var(--color-surface-top);
   border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1px var(--color-fill-hover);
   display: flex;
   font-size: var(--size-caption);
   font-weight: 600;
-  gap: 5px;
-  padding: 2px 9px;
+  gap: 6px;
+  padding: 4px 11px;
+}
+.pill:hover {
+  background: var(--color-fill-hover);
 }
 .pill i {
   background: var(--color-stop);
@@ -380,8 +397,19 @@ kbd {
 .step {
   align-items: center;
   display: flex;
-  gap: 8px;
-  min-height: 26px;
+  gap: 12px;
+  min-height: 32px;
+  position: relative;
+}
+/* A line joins the steps of the task that runs. */
+.card .step + .step::before {
+  background: var(--color-fill-hover);
+  content: "";
+  height: 14px;
+  left: 8.5px;
+  position: absolute;
+  top: -7px;
+  width: 1px;
 }
 .step > span {
   flex: 1;
@@ -392,32 +420,12 @@ kbd {
 .step > small:not(.mono) {
   color: var(--color-text-3);
   font-size: var(--size-system);
-  min-width: 34px;
+  min-width: 40px;
   text-align: end;
 }
 .step.active > span,
 .step.waiting > span {
   font-weight: 600;
-}
-.gl {
-  border-radius: 50%;
-  display: grid;
-  flex: none;
-  font-size: var(--size-system);
-  font-style: normal;
-  height: 16px;
-  line-height: 1;
-  place-items: center;
-  transform: scale(0.9);
-  width: 16px;
-}
-.gl.done {
-  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
-  color: var(--color-ice);
-}
-.gl.failed {
-  background: color-mix(in srgb, var(--color-stop) 16%, transparent);
-  color: var(--color-stop);
 }
 .gl.active {
   animation: beat 1.6s ease-in-out infinite;
@@ -425,9 +433,6 @@ kbd {
     var(--color-primary) 32%,
     color-mix(in srgb, var(--color-primary) 16%, transparent) 36%
   );
-}
-.gl.waiting {
-  box-shadow: inset 0 0 0 2px var(--color-warn);
 }
 @keyframes beat {
   50% {
@@ -442,9 +447,9 @@ kbd {
 #box footer {
   border-top: 1px solid var(--color-line);
   display: flex;
-  gap: 14px;
-  margin: 8px -14px 0;
-  padding: 9px 14px 0;
+  gap: 16px;
+  margin: 12px -18px 0;
+  padding: 14px 18px 0;
 }
 #box footer button:last-child {
   margin-left: auto;

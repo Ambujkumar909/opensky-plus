@@ -1,6 +1,6 @@
-/* Jarvis’s own menu, below its icon. See design/COMPONENTS.md. */
+/* Jarvis’s own menu, below its icon. */
 #menu {
-  border-radius: var(--radius-tile);
+  border-radius: var(--radius-card);
   padding: 6px;
   width: 250px;
 }
@@ -17,7 +17,7 @@
 }
 #menu header b {
   display: block;
-  font-weight: 630;
+  font-weight: 600;
   line-height: 1.25;
 }
 #menu header small {
@@ -44,15 +44,15 @@
   align-items: center;
   border-radius: var(--radius-control);
   display: flex;
-  min-height: 32px;
-  padding: 0 10px;
+  min-height: 36px;
+  padding: 0 12px;
   text-align: left;
   width: 100%;
 }
 #menu button:hover,
 #menu button:focus-visible {
-  background: var(--color-accent);
-  color: var(--color-on-light);
+  background: var(--color-main);
+  color: var(--color-on-main);
   outline: 0;
 }
 #menu button span {
@@ -71,7 +71,7 @@
 }
 #menu .fix:hover,
 #menu .fix:focus-visible {
-  color: var(--color-on-light);
+  color: var(--color-on-main);
 }
 #menu hr {
   background: var(--color-line);

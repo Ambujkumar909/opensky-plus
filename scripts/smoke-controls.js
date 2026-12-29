@@ -112,7 +112,7 @@ module.exports = async function checkControls(bar) {
       if (allow) {
         const area = selected.workArea;
         assert(
-          Math.abs(panel.getBounds().x - (area.x + area.width / 2 - 176)) <= 1,
+          Math.abs(panel.getBounds().x - (area.x + area.width / 2 - 198)) <= 1,
         );
         assert.equal(
           await panel.webContents.executeJavaScript(

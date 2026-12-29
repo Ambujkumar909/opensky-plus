@@ -1,9 +1,9 @@
 // The Settings and History windows. They show the same pages as the bar, side
-// by side, and take Freefall's sizes and order (MIT, see NOTICE.md).
+// by side, in Freefall's order (MIT, see NOTICE.md).
 const { BrowserWindow, nativeTheme, screen } = require("electron");
 const path = require("node:path");
 
-const sizes = { settings: [700, 520], history: [780, 520] };
+const sizes = { settings: [860, 600], history: [900, 600] };
 const mac = process.platform === "darwin";
 class Desk {
   constructor({ tr }) {
@@ -48,7 +48,7 @@ class Desk {
       y: Math.round(workArea.y + (workArea.height - height) / 2),
       title: this.tr(view === "history" ? "Jarvis History" : "Jarvis Settings"),
       icon: path.join(__dirname, "../assets/icon.png"),
-      backgroundColor: nativeTheme.shouldUseDarkColors ? "#1d1f26" : "#ffffff",
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#1c1e23" : "#fbfcfe",
       show: false,
       ...(mac && { titleBarStyle: "hiddenInset" }),
       webPreferences: {

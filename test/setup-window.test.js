@@ -147,8 +147,8 @@ function renderSetup(prefs, invoke) {
         this[event] = fn;
       },
     },
-    Sky: class {
-      climb() {}
+    Globe: class {
+      turn() {}
     },
     draw() {},
     tr: (s) => s,

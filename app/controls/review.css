@@ -1,19 +1,19 @@
 main {
   border-radius: var(--radius-sheet);
   overflow: hidden;
-  width: 352px;
+  width: 396px;
 }
 header {
   align-items: center;
   display: flex;
-  gap: 9px;
-  height: 42px;
-  padding: 0 6px 0 7px;
+  color: var(--color-text-2);
+  gap: 10px;
+  padding: 14px 14px 8px 18px;
 }
 header img {
   border-radius: var(--radius-small);
-  height: 28px;
-  width: 28px;
+  height: 22px;
+  width: 22px;
 }
 #waiting {
   flex: 1;
@@ -30,9 +30,15 @@ header img {
   width: 56px;
 }
 section {
-  padding: 4px 16px 16px;
+  padding: 6px 18px 18px;
+}
+#title {
+  font-size: var(--size-title);
+  line-height: 1.25;
 }
 #details {
+  font-size: var(--size-body);
+  line-height: 1.5;
   max-height: 160px;
   overflow: auto;
   white-space: pre-wrap;
@@ -40,8 +46,8 @@ section {
 #picture {
   background: var(--color-well);
   border-radius: var(--radius-tile);
-  height: 104px;
-  margin-bottom: 14px;
+  height: 117px;
+  margin-bottom: 18px;
   overflow: hidden;
   position: relative;
 }
@@ -55,13 +61,17 @@ section {
   object-fit: contain;
 }
 #ring {
-  border: 3px solid var(--color-warn);
+  border: 3px solid var(--color-primary);
   border-radius: var(--radius-control);
   box-shadow: 0 0 0 2px var(--color-paper);
   height: 40px;
   position: absolute;
   transform: translate(-50%, -50%);
   width: 40px;
+}
+.two .btn {
+  font-size: var(--size-body);
+  min-height: 44px;
 }
 #how {
   color: var(--color-text-2);
