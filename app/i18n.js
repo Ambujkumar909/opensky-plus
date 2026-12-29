@@ -1369,6 +1369,8 @@ const korean = {
     "작업 시작: 위에 입력하고 Enter를 누르세요.",
   "Try {phrase}": "{phrase} 해 보기",
   "Ask Jarvis to do something": "Jarvis에게 할 일을 말하세요",
+  "Everything on that list is already done.":
+    "그 목록에 있는 작업은 이미 모두 끝났습니다.",
 };
 
 const simplifiedChinese = {
@@ -2683,6 +2685,7 @@ const simplifiedChinese = {
     "开始任务：在上方输入并按 Enter。",
   "Try {phrase}": "试试 {phrase}",
   "Ask Jarvis to do something": "让 Jarvis 做点什么",
+  "Everything on that list is already done.": "该列表中的任务已全部完成。",
 };
 
 const traditionalChinese = {
@@ -3998,6 +4001,7 @@ const traditionalChinese = {
     "開始工作：在上方輸入並按 Enter。",
   "Try {phrase}": "試試 {phrase}",
   "Ask Jarvis to do something": "讓 Jarvis 做點什麼",
+  "Everything on that list is already done.": "該清單中的任務已全部完成。",
 };
 
 const translations = {

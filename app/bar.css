@@ -11,7 +11,7 @@
   align-items: center;
   display: flex;
   gap: 9px;
-  height: var(--command-height);
+  min-height: var(--command-height);
   padding: 0 6px 0 7px;
 }
 #command img {
@@ -24,18 +24,28 @@
 #prompt {
   background: none;
   border: 0;
+  field-sizing: content;
   flex: 1;
+  /* A list of tasks takes a line each. */
+  margin: 6px 0;
+  max-height: 8lh;
   min-width: 0;
   outline: 0;
-  text-overflow: ellipsis;
+  overflow-x: hidden;
+  padding: 0;
+  resize: none;
   user-select: text;
 }
 #prompt::placeholder {
   color: var(--color-text-3);
   opacity: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* While Jarvis listens or is paused, the first key already goes in here. */
 .unseen #prompt {
+  height: 0;
   opacity: 0;
   position: absolute;
   width: 0;

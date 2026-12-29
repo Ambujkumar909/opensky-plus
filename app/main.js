@@ -1318,9 +1318,9 @@ const ops = {
     control.free();
     if (mode) control.mode(mode);
     if (live instanceof Outside) stop();
-    const { tasks, keep } = tasksIn(text);
-    queue = tasks.map((one) => ({ text: one, keep }));
-    const first = nextTask();
+    const list = tasksIn(text);
+    if (!list.tasks.length) throw Error("Say what to do.");
+    const first = runList(list);
     return { task_id: first, waiting: queue.length };
   },
   task_status: ({ id }) =>
@@ -1357,6 +1357,10 @@ const ops = {
     return tracker.view().word;
   },
 };
+function runList({ tasks, keep }) {
+  queue = tasks.map((one) => ({ text: one, keep }));
+  return nextTask();
+}
 // The next one on a list. The rest waits for this one to end.
 function nextTask() {
   const task = queue.shift();
@@ -1371,7 +1375,8 @@ function taskEnded({ id, outcome }) {
   const { now } = queue;
   if (now?.id !== id) return;
   // One that failed, or that asks something, leaves the others undone.
-  if (outcome !== "completed" && !now.keep) queue = [];
+  if (outcome === "stopped" || (outcome !== "completed" && !now.keep))
+    queue = [];
   else setImmediate(() => queue.now === now && !busy && nextTask());
 }
 // Changes with the setting, so nothing listens while it's off.
@@ -4737,6 +4742,13 @@ ipcMain.on("command", (event, input, editor) => {
     }
     return runBrowser(command);
   }
+  // One request can be a list of tasks. A new request ends the old list.
+  const list = tasksIn(input);
+  if (list.tasks[0] !== input.trim()) {
+    if (list.tasks.length) return runList(list);
+    return end("note", tr("Everything on that list is already done."));
+  }
+  queue = [];
   rememberRequest(input);
   return run(input, request.number);
 });

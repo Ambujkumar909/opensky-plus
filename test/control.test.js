@@ -98,6 +98,12 @@ test("a list of tasks is one line for each, and nothing else", () => {
     keep: true,
   });
   assert.equal(tasksIn("- A\n- B").keep, false);
+  // Freefall's headings and checklists.
+  assert.deepEqual(list("Do these:\n- A\n- B"), ["A", "B"]);
+  assert.deepEqual(list("To-dos:\n- [ ] A\n- [x] B"), ["A"]);
+  assert.deepEqual(list("- [x] A\n- [X] B"), []);
+  for (const one of ["Steps:\n1. A\n2. B", "In Mail:\n- A\n- B"])
+    assert.deepEqual(list(one), [one]);
 });
 
 const picture = (n) =>

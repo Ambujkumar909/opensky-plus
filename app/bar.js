@@ -686,6 +686,11 @@ document.onkeydown = (e) => {
     if (mode === "paused") $("carry").onclick();
     return;
   }
+  // Shift+Enter starts the next line of a list.
+  if (e.key === "Enter" && e.target === input && !e.shiftKey) {
+    e.preventDefault();
+    return $("command").requestSubmit();
+  }
   // The practice buttons are in a separate window. Cross over only at
   // the ends of the idle bar, leaving the usual Tab order intact inside it.
   if (

@@ -79,19 +79,28 @@ class Control {
 // One request with a numbered or bulleted line for each task is a list. They
 // run one after another, and one that fails ends the list.
 const item = /^\s*(?:\d{1,2}[.)]|[-*•])\s+(.*\S)\s*$/;
+const heading =
+  /^\s*(?:please\s+)?(?:(?:do|run) (?:these|the following)(?: tasks| things)?|(?:my )?(?:tasks|to-?dos|to-?do list))(?: in order| one by one)?\s*:\s*$/i;
 const goesOn =
   /[.,;:]?\s*\(?keep going (?:even )?if (?:one|it|this) fails\)?\.?$/i;
 function tasksIn(text) {
   const lines = String(text)
     .split(/\r?\n/)
     .filter((line) => line.trim());
+  if (heading.test(lines[0])) lines.shift();
   const list = lines.map((line) => item.exec(line)?.[1]);
   const keep = lines.some((line) => goesOn.test(line));
   const said = list.filter(Boolean).map((one) => one.replace(goesOn, ""));
   // Words above the list, or between its lines, belong to one task.
   const rest = lines.filter((line, i) => !list[i] && !goesOn.test(line.trim()));
   return said.length > 1 && !rest.length
-    ? { tasks: said.filter(Boolean), keep }
+    ? {
+        // What a checklist has ticked off is done.
+        tasks: said
+          .filter((one) => one && !/^\[x\] /i.test(one))
+          .map((one) => one.replace(/^\[ \] /, "")),
+        keep,
+      }
     : { tasks: [String(text).trim()], keep: false };
 }
 module.exports = { Control, tasksIn };

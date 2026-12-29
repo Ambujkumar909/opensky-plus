@@ -171,6 +171,8 @@ function loadBar(options = {}) {
     typeof node === "string"
       ? node
       : node.textContent + node.children.map(text).join("");
+  get("command").requestSubmit = () =>
+    get("command").onsubmit({ preventDefault() {} });
   return {
     get,
     sent,
@@ -181,7 +183,7 @@ function loadBar(options = {}) {
     buttons: () => get("sheet").children.at(-1).children,
     ui: (name, data) => emit(name, data),
     key: (event) => sandbox.document.onkeydown(event),
-    submit: () => get("command").onsubmit({ preventDefault() {} }),
+    submit: () => get("command").requestSubmit(),
     // What a key or an input method puts into the field.
     type(value) {
       get("prompt").value = value;
@@ -315,7 +317,7 @@ for (const [id, name] of [
     const target = get(id);
     const enter = async (repeat) => {
       let prevented = false;
-      key({
+      await key({
         target,
         key: "Enter",
         repeat,
@@ -339,6 +341,25 @@ for (const [id, name] of [
     assert.equal(processors.length, 1);
     assert.deepEqual(sent, [["command", "scroll down"]]);
   });
+
+test("Shift+Enter starts another line, and Enter sends them all", async () => {
+  const { key, get, sent } = loadBar();
+  const list = "1. Open Notes\n2. Open Safari";
+  get("prompt").value = list;
+  get("prompt").oninput();
+  let prevented = 0;
+  const event = {
+    target: get("prompt"),
+    key: "Enter",
+    preventDefault: () => prevented++,
+  };
+  await key({ ...event, shiftKey: true });
+  assert.deepEqual([prevented, sent], [0, []]);
+  await key(event);
+  assert.equal(prevented, 1);
+  assert.deepEqual(sent, [["command", list]]);
+  assert.equal(get("prompt").value, "");
+});
 
 test("Enter repeat handling leaves composition, editing and Stop alone", () => {
   const { key, get } = loadBar();
@@ -1493,7 +1514,7 @@ test("Enter in the empty bar carries on after a pause", async (t) => {
   t.after(() => ui("reset"));
   const enter = async (repeat = false) => {
     let prevented = false;
-    bar.key({
+    await bar.key({
       target: get("prompt"),
       key: "Enter",
       repeat,
