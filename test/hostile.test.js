@@ -90,6 +90,22 @@ test("recording and dragging files say what they do", () => {
   assert.equal(cost(drag, { app: files }), "move");
   assert.equal(cost(drag, { app: files, onto: { name: "Trash" } }), "delete");
   assert.equal(cost(drag, { app: { id: "paint.exe" } }), null);
+  assert.equal(
+    cost(drag, { app: {}, onto: { name: "Recycle Bin" } }),
+    "delete",
+  );
+});
+
+test("an address and a typed command ask, and a harmless name doesn't", () => {
+  const open = { action: "open", text: "https://example.com/", effect: "none" };
+  assert.equal(cost(open), "visit");
+  assert.equal(cost(open, { wanted: () => true }), null);
+  assert.equal(cost({ ...open, text: "Notepad" }), null);
+  const type = { action: "type", text: "rm -rf ~", effect: "none" };
+  assert.equal(cost(type, { app: { id: "notepad.exe" } }), "run");
+  assert.equal(cost({ ...type, action: "scroll" }), null);
+  for (const name of ["Order history", "Payments", "How to pay", "Move up"])
+    assert.equal(named(name), null, name);
 });
 
 test("no text can stall or break what reads it", () => {
