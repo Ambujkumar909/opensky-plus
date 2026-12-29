@@ -74,6 +74,39 @@ test("only somebody with the key gets an answer, and only to known requests", as
   await assert.rejects(ask("echo", {}, file), /isn’t reachable/);
 });
 
+test("a crowd of programs, in pieces and leaving early, each gets its own answer", async (t) => {
+  const file = path.join(folder(t), "control.json");
+  const control = new Control({ file, ops: { echo: async (args) => args } });
+  await control.start();
+  t.after(() => control.stop());
+  // Starting twice must not leave a second one open.
+  const { server } = control;
+  await control.start();
+  assert.equal(control.server, server);
+  const { address, token } = JSON.parse(fs.readFileSync(file, "utf8"));
+  await Promise.all(
+    Array.from({ length: 150 }, async (_, id) => {
+      const socket = net.connect(address).setEncoding("utf8");
+      socket.on("error", () => {});
+      await once(socket, "connect");
+      const line = JSON.stringify({ token, op: "echo", args: { id } }) + "\n";
+      const middle = 1 + ((id * 7) % (line.length - 1));
+      socket.write(line.slice(0, middle));
+      // Every third one goes away in the middle of its question.
+      if (id % 3 === 0) return socket.destroy();
+      await new Promise(setImmediate);
+      let reply = "";
+      socket.on("data", (part) => (reply += part));
+      socket.write(line.slice(middle));
+      await once(socket, "end");
+      assert.deepEqual(JSON.parse(reply), { value: { id } });
+    }),
+  );
+  control.stop();
+  if (process.platform !== "win32")
+    assert.equal(fs.existsSync(path.dirname(address)), false);
+});
+
 test("a list of tasks is one line for each, and nothing else", () => {
   const list = (text) => tasksIn(text).tasks;
   assert.deepEqual(list("1. Open Notes\n2) Type hi\n\n- Save it"), [

@@ -8,7 +8,7 @@ const { dangerous } = require("../app/controls/danger");
 const { findLabel, pointTarget, pressedName } = require("../app/controls/map");
 const { question } = require("../app/controls/question");
 const { tasksIn } = require("../app/control");
-const { LocalCommands } = require("../app/commands");
+const { LocalCommands, maxSteps, validate } = require("../app/commands");
 const { memoryCommand } = require("../app/memory");
 
 // The same numbers each time, so a failure can be run again.
@@ -272,4 +272,106 @@ test("Stop during a question wins over a yes", async () => {
     );
     assert.equal(asked.length, 1);
   }
+});
+
+// Every limit, right at it and one past it.
+test("a step at its limit runs, and one past it doesn't", () => {
+  const at = { x: 10, y: 10 };
+  const whole = { x: 0, y: 0, w: 1000, h: 1000 };
+  const fine = [
+    [{ action: "scroll", dy: 3000 }],
+    [{ action: "scroll", dy: -3000 }],
+    [{ action: "record", seconds: 1 }],
+    [{ action: "record", seconds: 15 }],
+    [{ action: "type", text: "x".repeat(5000) }],
+    [{ action: "drag", x: 0, y: 0, x2: 1000, y2: 1000 }],
+    [{ action: "copy_region", ...whole }],
+    [{ action: "card", ...at, text: "x".repeat(600), color: "blue" }],
+    [{ action: "badge", ...at, text: "99", name: "a-1_b", keep: true }],
+    [{ action: "pen", points: Array(96).fill(5) }],
+    [{ action: "marker", points: [0, 0, 1000, 1000] }],
+    Array(maxSteps).fill({ action: "scroll", dy: 1 }),
+  ];
+  for (const steps of fine)
+    assert.doesNotThrow(() => validate(steps), JSON.stringify(steps[0]));
+  const wrong = [
+    null,
+    [],
+    {},
+    [null],
+    [{ action: "approve" }],
+    [{ action: "constructor" }],
+    Array(maxSteps + 1).fill({ action: "scroll", dy: 1 }),
+    [{ action: "scroll", dy: 3001 }],
+    [{ action: "scroll", dy: 1.5 }],
+    [{ action: "record", seconds: 0 }],
+    [{ action: "record", seconds: 16 }],
+    [{ action: "record", seconds: 2.5 }],
+    [{ action: "type", text: "x".repeat(5001) }],
+    [{ action: "type", text: "" }],
+    [{ action: "type", text: 5 }],
+    [{ action: "click", x: 5 }],
+    [{ action: "click", x: 5, y: 1001 }],
+    [{ action: "click", x: "5", y: 5 }],
+    [{ action: "move" }],
+    [{ action: "drag", ...at, x2: 12, y2: 12 }],
+    [{ action: "drag", ...at, x2: 1001, y2: 12 }],
+    [{ action: "drag", ...at, x2: 500 }],
+    [{ action: "copy_region", ...at }],
+    [{ action: "copy_region", ...whole, w: 0 }],
+    [{ action: "copy_region", ...whole, x: 1 }],
+    [{ action: "copy_region", ...whole, y: 1 }],
+    [{ action: "card", ...at, text: "x".repeat(601) }],
+    [{ action: "card", ...at, text: " " }],
+    [{ action: "card", ...at, text: 7 }],
+    [{ action: "card", x: 5, text: "Hi" }],
+    [{ action: "card", ...at, text: "Enter your password" }],
+    [{ action: "card", ...at, text: "Hi", color: "url(x)" }],
+    [{ action: "card", ...at, text: "Hi", name: "a b" }],
+    [{ action: "card", ...at, text: "Hi", keep: "yes" }],
+    [{ action: "badge", ...at, text: "0" }],
+    [{ action: "badge", ...at, text: "100" }],
+    [{ action: "pen", points: Array(98).fill(5) }],
+    [{ action: "pen", points: [1, 2, 3] }],
+    [{ action: "pen", points: [1, 2] }],
+    [{ action: "pen", points: [1, 2, 3, 1001] }],
+    [{ action: "pen", points: "1234" }],
+  ];
+  for (const steps of wrong)
+    assert.throws(() => validate(steps), undefined, JSON.stringify(steps));
+});
+
+test("no made-up step gets past the check with a place off the screen", () => {
+  const next = random(11);
+  const pick = (list) => list[next(list.length)];
+  const odd = [
+    ...[0, 5, 500, 1000, 1001, -1, 0.5, NaN, Infinity, 1e308],
+    ...[null, undefined, "5", "", true, [], [1, 2, 3, 4], {}],
+    ...["Hi", "primary+q", "https://example.com", "javascript:alert(1)"],
+  ];
+  const keys = "x y w h x2 y2 dy text seconds points color name keep ref".split(
+    " ",
+  );
+  const actions =
+    "click double_click right_click move drag type press scroll open record copy_region label arrow card badge pen marker click_control __proto__".split(
+      " ",
+    );
+  let passed = 0;
+  for (let i = 0; i < 30000; i++) {
+    const step = { action: pick(actions) };
+    for (let n = next(8); n > 0; n--) step[pick(keys)] = pick(odd);
+    try {
+      validate([step]);
+    } catch (error) {
+      assert.ok(!(error instanceof TypeError), JSON.stringify(step));
+      continue;
+    }
+    passed++;
+    for (const key of ["x", "y"])
+      if (step[key] != null)
+        assert.ok(step[key] >= 0 && step[key] <= 1000, JSON.stringify(step));
+    if (step.action === "open")
+      assert.doesNotMatch(step.text, /^(?!https:|mailto:)\w+:/);
+  }
+  assert.ok(passed > 1000, String(passed));
 });
