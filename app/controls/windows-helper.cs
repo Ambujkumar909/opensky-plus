@@ -19,8 +19,8 @@ using System.Windows.Automation;
 [assembly: AssemblyTitle("Jarvis screen controls")]
 [assembly: AssemblyProduct("Jarvis")]
 [assembly: AssemblyDescription("Reads the buttons of the window in front for Jarvis.")]
-[assembly: AssemblyCompany("Ambujkumar909, based on Opensky by Saad Kamal and contributors")]
-[assembly: AssemblyCopyright("Copyright \u00a9 2026 Ambujkumar909, based on Opensky by Saad Kamal and contributors")]
+[assembly: AssemblyCompany("Ambujkumar909 and Opensky contributors")]
+[assembly: AssemblyCopyright("Copyright \u00a9 2026 Ambujkumar909 and Opensky contributors")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 public sealed class ControlInfo {

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Control your desktop by voice or text",
-  "author": "Ambujkumar909, based on Opensky by Saad Kamal and contributors",
+  "author": "Ambujkumar909 and Opensky contributors",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",

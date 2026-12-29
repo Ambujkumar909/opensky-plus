@@ -120,3 +120,11 @@ test("Windows ARM builds use the portable Clang toolset and no x86 instructions"
     assert.deepEqual(serverBuilds(target, "darwin", "arm64"), { [target]: [] });
   }
 });
+
+// Windows builds the installer through a command file. It cuts a value at any
+// of these, and the installer then can't be built.
+test("the names in the installer survive the Windows command line", () => {
+  const { author, description, build } = require("../package.json");
+  for (const text of [author, description, build.productName])
+    assert.doesNotMatch(text, /[,;=&|<>^%!"]/);
+});
