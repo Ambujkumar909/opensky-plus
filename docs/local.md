@@ -42,6 +42,8 @@ Once you’re listening with Whisper, you can say “Stop” or “Stop listenin
 
 **The Mac and Windows apps include Whisper.** There’s nothing to install or start. Jarvis runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
+To hear more accurately, open **Settings → Voice → Speech recognition** and download Parakeet, Canary or a larger Whisper. The new one is used at once, and **Remove** deletes it. If it doesn’t know the language you chose, Jarvis uses its own Whisper. Parakeet and Canary work on Linux too.
+
 The rest of this section is for Linux, or for running your own speech server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.
 
 **If non-English speech comes out as English with your own Whisper server**, check which model file the server loaded. `ggml-base.en.bin` is English-only. Use the multilingual `ggml-base.bin` instead and restart the server. Choose the language you’re speaking under **Settings → Voice → Language** to check recognition before trying **Automatic** again.
@@ -118,12 +120,12 @@ Start listening and ask “What color is the button now?” as you switch window
 
 ## Local services and privacy
 
-| Service | Default address | Port override in Jarvis |
-| --- | --- | --- |
-| Ollama | `127.0.0.1:11434` | `OPENSKY_OLLAMA_PORT` |
-| MonstarX Studio | `127.0.0.1:8080` | `OPENSKY_STUDIO_PORT` |
-| Whisper | `127.0.0.1:8178` | `OPENSKY_WHISPER_PORT` |
-| MiniCPM | `127.0.0.1:9060` | `OPENSKY_MINICPM_PORT` |
+| Service         | Default address   | Port override in Jarvis |
+| --------------- | ----------------- | ----------------------- |
+| Ollama          | `127.0.0.1:11434` | `OPENSKY_OLLAMA_PORT`   |
+| MonstarX Studio | `127.0.0.1:8080`  | `OPENSKY_STUDIO_PORT`   |
+| Whisper         | `127.0.0.1:8178`  | `OPENSKY_WHISPER_PORT`  |
+| MiniCPM         | `127.0.0.1:9060`  | `OPENSKY_MINICPM_PORT`  |
 
 If Ollama listens on port 11435, enter `http://localhost:11435/v1` under **Connect your own server**. For an existing Ollama connection from Jarvis 0.8, set `$env:OPENSKY_OLLAMA_PORT = '11435'` in PowerShell, then start Jarvis from that same session.
 

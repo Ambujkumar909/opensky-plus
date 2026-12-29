@@ -54,6 +54,7 @@ Instead of a request:
   doctor           Check the screen, the keys and the app.
   replay [file]    The last task in the history, with where its time went.
   bench [-n 10]    How fast this computer hands over a picture.
+  speech-model     Lists speech models. Add install or remove and a name.
   mcp [--http 127.0.0.1:8766]
                    Let another program use the app that is open.
 

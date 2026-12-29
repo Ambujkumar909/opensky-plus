@@ -291,6 +291,39 @@ test("over HTTP it stays on this computer and wants the key", async (t) => {
   );
 });
 
+test("speech models can be listed, added and removed from the command line", async (t) => {
+  const { tools: own } = require("../app/headless/tools");
+  const lines = [];
+  let fails;
+  const run = (...args) => {
+    lines.length = 0;
+    return own["speech-model"](args, {
+      print: (line) => lines.push(line),
+      env: { JARVIS_DATA_DIR: dir },
+      get: async (file, place, { progress }) => {
+        if (fails) throw Object.assign(Error("x"), { kind: "stopped" });
+        progress(file.size);
+        fs.mkdirSync(path.dirname(place), { recursive: true });
+        fs.closeSync(fs.openSync(place, "w"));
+        fs.truncateSync(place, file.size);
+      },
+    });
+  };
+  const dir = folder(t);
+  assert.equal(await run(), 0);
+  assert.equal(lines.length, 4);
+  assert.match(lines[0], /^parakeet missing 672 MB$/);
+  fails = true;
+  assert.equal(await run("install", "small"), 1);
+  assert.equal(lines.at(-1), "small stopped");
+  fails = false;
+  assert.equal(await run("install", "small"), 0);
+  assert.equal(lines.at(-1), "small ready");
+  assert.equal(await run("remove", "small"), 0);
+  assert.equal(lines.at(-1), "small missing");
+  for (const wrong of [["install"], ["install", ".."], ["keep", "small"]])
+    await assert.rejects(run(...wrong), { exit: 2 });
+});
 test("doctor, replay and bench answer from this computer", async (t) => {
   const dir = folder(t);
   const run = async (argv, more) => {

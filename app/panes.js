@@ -55,6 +55,93 @@ function checkerModels() {
     )
   );
 }
+// Speech models to add. The names, notes and order are Freefall's.
+const speechModels = {
+  parakeet: [
+    "Parakeet v3",
+    "Recommended. Accurate and quick, 25 European languages.",
+  ],
+  canary: [
+    "Canary 180M Flash",
+    "Fastest, but misses more words. English, French, German or Spanish.",
+  ],
+  small: ["Whisper Small", "Smallest, 99 languages. Weak on single words."],
+  turbo: [
+    "Whisper Turbo",
+    "Accurate, 99 languages. Slow without a recent computer.",
+  ],
+};
+const speechNote = (phase) =>
+  ({
+    space: tr("There isn’t enough free space for it."),
+    certificate: tr(
+      "Jarvis couldn’t verify the server’s certificate. Check this computer’s clock, or ask whoever runs your network.",
+    ),
+  })[phase] ||
+  tr(
+    "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
+  );
+function speechRow({ id, phase, done, total }, busy) {
+  const [name, note] = speechModels[id];
+  const act = (action) => quietly(() => sky.invoke("ears", action, id));
+  const mb = (bytes) => Math.round(bytes / 1e6);
+  const waits = busy && phase !== "getting";
+  return row(
+    name,
+    ["missing", "getting", "ready"].includes(phase)
+      ? tr(note)
+      : speechNote(phase),
+    h(
+      "span.keyrow",
+      null,
+      h(
+        "span",
+        null,
+        phase === "getting"
+          ? tr("{done} of {total} MB", { done: mb(done), total: mb(total) })
+          : phase === "ready" && prefs.speechModel === id
+            ? tr("In use")
+            : mb(total) + " MB",
+      ),
+      phase === "getting"
+        ? btn("sec", tr("Cancel"), act("cancel"))
+        : phase === "ready"
+          ? btn("sec", tr("Remove"), act("remove"))
+          : btn("sec", tr("Download"), act("install"), { disabled: waits }),
+    ),
+  );
+}
+function speechRows() {
+  const { ears = [] } = prefs;
+  if (!ears.length) return [];
+  const here = ears.filter(({ phase }) => phase === "ready");
+  return [
+    lab("Speech recognition"),
+    here.length > 0 &&
+      choices(
+        tr("Understand speech with"),
+        [
+          { value: "", title: tr("The one that comes with Jarvis") },
+          ...here.map(({ id }) => ({ value: id, title: speechModels[id][0] })),
+        ],
+        here.some(({ id }) => id === prefs.speechModel)
+          ? prefs.speechModel
+          : "",
+        attempt((id) => set("speechModel", id)),
+      ),
+    ...ears.map((model) =>
+      speechRow(
+        model,
+        ears.some(({ phase }) => phase === "getting"),
+      ),
+    ),
+    tip(
+      tr(
+        "Downloads come from Hugging Face. Your voice stays on this computer. A model that doesn’t know your language is left out for the one that comes with Jarvis.",
+      ),
+    ),
+  ];
+}
 const barPages = { ...pages };
 Object.assign(pages, {
   general() {
@@ -116,6 +203,7 @@ Object.assign(pages, {
         ),
       prefs.voice && lab("Microphone"),
       prefs.voice && barPages.microphone(),
+      ...(prefs.voice ? speechRows() : []),
       lab("Spoken replies"),
       ...barPages.speaking(),
     ].flat();

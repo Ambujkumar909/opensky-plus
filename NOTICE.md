@@ -54,4 +54,10 @@ https://github.com/walidboulanouar/freefall, version 0.4.0 (commit e2644207c196d
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
+## sherpa-onnx and ONNX Runtime
+
+https://github.com/k2-fsa/sherpa-onnx, Apache License 2.0, and https://github.com/microsoft/onnxruntime, MIT License, both unchanged from npm. They run the speech models that people add in Settings.
+
+Those models are downloaded only when somebody asks for one: Parakeet TDT 0.6B v3 and Canary 180M Flash by NVIDIA, CC BY 4.0, converted by the sherpa-onnx project, and Whisper by OpenAI, MIT License, converted by the whisper.cpp project.
+
 "Opensky", "Freefall", "Skydive" and "ChatGPT" belong to their owners. They are named here only to say what this project is based on, compatible with or compared to.

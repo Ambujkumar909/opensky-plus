@@ -1315,6 +1315,24 @@ const korean = {
     "이 AI로는 사용할 수 없습니다. API 키가 있는 AI를 선택하세요.",
   "Model for the second check": "두 번째 확인에 쓸 모델",
   "The same as your AI": "사용 중인 AI와 같음",
+  "Speech recognition": "음성 인식",
+  "Understand speech with": "음성을 이해하는 데 사용할 모델",
+  "The one that comes with Jarvis": "Jarvis에 포함된 모델",
+  "In use": "사용 중",
+  "Recommended. Accurate and quick, 25 European languages.":
+    "추천. 정확하고 빠르며 유럽 언어 25개를 지원합니다.",
+  "Fastest, but misses more words. English, French, German or Spanish.":
+    "가장 빠르지만 놓치는 단어가 더 많습니다. 영어, 프랑스어, 독일어, 스페인어.",
+  "Smallest, 99 languages. Weak on single words.":
+    "가장 작으며 99개 언어를 지원합니다. 한 단어만 말하면 잘 틀립니다.",
+  "Accurate, 99 languages. Slow without a recent computer.":
+    "정확하며 99개 언어를 지원합니다. 최신 컴퓨터가 아니면 느립니다.",
+  "There isn’t enough free space for it.": "저장 공간이 부족합니다.",
+  "Downloads come from Hugging Face. Your voice stays on this computer. A model that doesn’t know your language is left out for the one that comes with Jarvis.":
+    "다운로드는 Hugging Face에서 받습니다. 음성은 이 컴퓨터를 벗어나지 않습니다. 사용 언어를 모르는 모델 대신 Jarvis에 포함된 모델을 사용합니다.",
+  "The speech model couldn’t be removed. Try again.":
+    "음성 모델을 제거하지 못했습니다. 다시 시도하세요.",
+  Remove: "제거",
 };
 
 const simplifiedChinese = {
@@ -2575,6 +2593,24 @@ const simplifiedChinese = {
     "此 AI 不支持。请选择使用 API 密钥的 AI。",
   "Model for the second check": "二次检查使用的模型",
   "The same as your AI": "与你的 AI 相同",
+  "Speech recognition": "语音识别",
+  "Understand speech with": "用于理解语音的模型",
+  "The one that comes with Jarvis": "Jarvis 自带的模型",
+  "In use": "使用中",
+  "Recommended. Accurate and quick, 25 European languages.":
+    "推荐。准确且快速，支持 25 种欧洲语言。",
+  "Fastest, but misses more words. English, French, German or Spanish.":
+    "最快，但漏词更多。支持英语、法语、德语或西班牙语。",
+  "Smallest, 99 languages. Weak on single words.":
+    "最小，支持 99 种语言。识别单个词较弱。",
+  "Accurate, 99 languages. Slow without a recent computer.":
+    "准确，支持 99 种语言。电脑较旧时会很慢。",
+  "There isn’t enough free space for it.": "可用空间不足。",
+  "Downloads come from Hugging Face. Your voice stays on this computer. A model that doesn’t know your language is left out for the one that comes with Jarvis.":
+    "模型从 Hugging Face 下载。你的声音不会离开这台电脑。如果模型不支持你的语言，则使用 Jarvis 自带的模型。",
+  "The speech model couldn’t be removed. Try again.":
+    "无法移除语音模型。请重试。",
+  Remove: "移除",
 };
 
 const traditionalChinese = {
@@ -3836,6 +3872,24 @@ const traditionalChinese = {
     "此 AI 不支援。請選擇使用 API 金鑰的 AI。",
   "Model for the second check": "二次檢查使用的模型",
   "The same as your AI": "與你的 AI 相同",
+  "Speech recognition": "語音辨識",
+  "Understand speech with": "用於理解語音的模型",
+  "The one that comes with Jarvis": "Jarvis 內建的模型",
+  "In use": "使用中",
+  "Recommended. Accurate and quick, 25 European languages.":
+    "推薦。準確且快速，支援 25 種歐洲語言。",
+  "Fastest, but misses more words. English, French, German or Spanish.":
+    "最快，但漏字較多。支援英文、法文、德文或西班牙文。",
+  "Smallest, 99 languages. Weak on single words.":
+    "最小，支援 99 種語言。辨識單一字詞較弱。",
+  "Accurate, 99 languages. Slow without a recent computer.":
+    "準確，支援 99 種語言。電腦較舊時會很慢。",
+  "There isn’t enough free space for it.": "可用空間不足。",
+  "Downloads come from Hugging Face. Your voice stays on this computer. A model that doesn’t know your language is left out for the one that comes with Jarvis.":
+    "模型從 Hugging Face 下載。你的聲音不會離開這台電腦。如果模型不支援你的語言，則使用 Jarvis 內建的模型。",
+  "The speech model couldn’t be removed. Try again.":
+    "無法移除語音模型。請再試一次。",
+  Remove: "移除",
 };
 
 const translations = {

@@ -162,12 +162,14 @@
     },
     "artifactName": "Jarvis-${version}-${os}-${arch}.${ext}",
     "extraResources": [
-      "LICENSE"
+      "LICENSE",
+      "NOTICE.md",
+      {
+        "from": "packaging/licenses",
+        "to": "licenses"
+      }
     ],
     "compression": "normal",
-    "toolsets": {
-      "nsis": "1.2.1"
-    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -186,6 +188,7 @@
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "koffi": "^3.5.0",
+    "sherpa-onnx-node": "2.0.4",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
   },

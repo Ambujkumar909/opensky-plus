@@ -1,5 +1,11 @@
 // Cross-packaging needs the destination's optional Koffi dependency too.
-const { existsSync, openSync, readSync, closeSync } = require("node:fs");
+const {
+  existsSync,
+  openSync,
+  readSync,
+  readdirSync,
+  closeSync,
+} = require("node:fs");
 const { join } = require("node:path");
 const { verifySources, verifyReleaseIdentity } = require("./verify-sources");
 const { verifyPrograms, verifyMachine } = require("./verify-programs");
@@ -116,6 +122,20 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
         name +
         ". Install dependencies on the target platform before packaging.",
     );
+  // The speech models' library needs its companions next to it, unpacked.
+  const speech = join(
+    root,
+    "app.asar.unpacked",
+    "node_modules",
+    `sherpa-onnx-${electronPlatformName === "win32" ? "win" : electronPlatformName}-${cpu}`,
+  );
+  if (
+    !existsSync(join(speech, "sherpa-onnx.node")) ||
+    !readdirSync(speech).some((file) =>
+      /onnxruntime.*\.(?:dll|dylib)$/.test(file),
+    )
+  )
+    throw Error("Missing the speech library in " + speech + ".");
   if (electronPlatformName === "win32") {
     if (cpu === "x64" && ported.length < 2)
       console.warn(

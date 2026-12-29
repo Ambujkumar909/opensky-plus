@@ -470,6 +470,14 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     ? await ready("whisper", request, signal)
     : endpoint("whisper");
   const audio = Buffer.from(wav.split(",")[1], "base64");
+  if (server?.hear) {
+    const text = await server.hear(audio, token, signal).catch((error) => {
+      signal.throwIfAborted();
+      throw Error("Voice stopped unexpectedly. Try again.", { cause: error });
+    });
+    const trimmed = cleanTranscript(plain(text), language);
+    return wordless(trimmed) ? "" : trimmed;
+  }
   const limit = whisperTimeout * parts(audio);
   const frames = server && speechPositions(audio);
   if (frames && server.smallModel && onlyHiss(audio)) return "";

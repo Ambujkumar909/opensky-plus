@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld("sky", {
         "memory",
         "history",
         "box",
+        "ears",
       ].includes(name)
     )
       return ipc.invoke(name, ...args);

@@ -59,10 +59,10 @@ Keep the executable and its resources together. Add `~/.local/bin` to your deskt
 
 Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --print` to check for conflicts, then copy the [Jarvis shortcuts and window rules](../packaging/omarchy/opensky.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.
 
-| Shortcut | Terminal command | What it does |
-| --- | --- | --- |
-| Super + Alt + O | `opensky` | Open Jarvis or bring the bar back. |
-| Super + Alt + Esc | `opensky --stop` | End the session and hide the bar. |
+| Shortcut          | Terminal command | What it does                       |
+| ----------------- | ---------------- | ---------------------------------- |
+| Super + Alt + O   | `opensky`        | Open Jarvis or bring the bar back. |
+| Super + Alt + Esc | `opensky --stop` | End the session and hide the bar.  |
 
 If Jarvis is outside your `PATH`, use the absolute path in both bindings. Try the stop shortcut before asking a model to control your desktop.
 
@@ -142,12 +142,12 @@ The experimental niri and Sway mode skips login settings. If you use that mode, 
 
 For niri or Sway, use the four commands [above](#niri-and-sway). On other supported desktops, close private windows and open a blank document. Try these commands in the Jarvis bar.
 
-| Type in the bar | What to check |
-| --- | --- |
-| `label Hello` | A temporary label appears on the desktop. |
-| `screenshot` | Paste the captured image into a local image editor. |
-| `type Hello` | The word “Hello” appears in the document when focus returns. |
-| `scroll down` | Point at a scrollable page and check that it moves. |
+| Type in the bar | What to check                                                |
+| --------------- | ------------------------------------------------------------ |
+| `label Hello`   | A temporary label appears on the desktop.                    |
+| `screenshot`    | Paste the captured image into a local image editor.          |
+| `type Hello`    | The word “Hello” appears in the document when focus returns. |
+| `scroll down`   | Point at a scrollable page and check that it moves.          |
 
 If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Jarvis can’t reliably detect when you start typing. Press **Stop** or click the bar first.
 

@@ -77,6 +77,16 @@ jobs:
       - *node
       - *lockfile
       - *install
+      # The servers take 20 minutes, so a mistake in the installer shows first.
+      - name: Make an installer without the app in it
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/empty/resources"
+          cp node_modules/koffi/package.json "$RUNNER_TEMP/empty/resources/"
+          cp "$(command -v node)" "$RUNNER_TEMP/empty/Jarvis.exe"
+          npx electron-builder --win nsis --x64 --publish never \
+            --prepackaged "$(cygpath -w "$RUNNER_TEMP/empty")" \
+            -c.directories.output="$(cygpath -w "$RUNNER_TEMP/out")"
       - name: Build the speech and model servers and the installer
         run: npm run dist -- --win nsis --x64 --publish never
       - name: Recognise real speech with the packaged server
@@ -87,3 +97,13 @@ jobs:
           path: dist/*Setup.exe
           if-no-files-found: error
           retention-days: 14
+      - name: Add speech models and recognise real speech with them
+        shell: bash
+        env:
+          JARVIS_DATA_DIR: ${{ runner.temp }}/data
+          JARVIS_SPEECH_MODELS: ${{ runner.temp }}/data/speech
+        run: |
+          node bin/opensky-cli.js speech-model install parakeet | tail -1
+          node bin/opensky-cli.js speech-model install canary | tail -1
+          curl -sfL -o "$JARVIS_SPEECH_MODELS/en.wav" https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/test_wavs/en.wav
+          node --test test/ears.test.js

@@ -197,8 +197,19 @@ class PackagedServer {
 }
 
 class WhisperServer extends PackagedServer {
+  // `weights` is a model that somebody added, instead of the one it brings.
+  constructor(dir, { weights, ...options } = {}) {
+    super(dir, options);
+    this.settings = options;
+    this.weights = weights;
+  }
   get smallModel() {
-    return usesSmall(this.platform, this.arch);
+    return this.weights
+      ? this.weights.small
+      : usesSmall(this.platform, this.arch);
+  }
+  folder() {
+    return this.weights?.dir ?? this.dir;
   }
   available() {
     return files(this.platform, this.arch).every((name) =>
@@ -215,7 +226,7 @@ class WhisperServer extends PackagedServer {
         "--request-path",
         path,
         "--model",
-        modelFor(this.platform, this.arch).file,
+        this.weights?.file ?? modelFor(this.platform, this.arch).file,
       ],
     ].flat();
   }

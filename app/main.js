@@ -7,6 +7,7 @@ const {
   desktopCapturer,
   session,
   systemPreferences,
+  utilityProcess,
   safeStorage,
   clipboard,
   ClipboardItem,
@@ -85,6 +86,7 @@ const {
   WhisperUnavailable,
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
+const { Ears } = require("./ears");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
 const { OpenAI, Google } = require("./openai");
@@ -344,6 +346,43 @@ function packagedWhisper() {
   if (server.incomplete && !app.isPackaged) return;
   whisper = server;
   usePackagedWhisper(server);
+}
+// Speech models that somebody added in Settings.
+let ears = null;
+function openEars() {
+  if (waylandOnly || process.env.OPENSKY_WHISPER_PORT) return;
+  let told;
+  ears = new Ears({
+    folder: path.join(app.getPath("userData"), "speech"),
+    whisper,
+    fork: (file, args) =>
+      utilityProcess.fork(file, args, {
+        serviceName: "Jarvis speech",
+        stdio: "ignore",
+      }),
+    // Canary has to be told what it hears.
+    own: () =>
+      app
+        .getPreferredSystemLanguages()
+        .map((tag) => tag.split("-")[0])
+        .find((id) => ["en", "fr", "de", "es"].includes(id)) || "en",
+    changed: () => {
+      told ??= setTimeout(() => {
+        told = null;
+        refreshSettings();
+      }, 100);
+    },
+  });
+  applyEars();
+}
+// The chosen model, where it's here and knows the language. Otherwise the one
+// that comes with Jarvis.
+function applyEars() {
+  if (ears)
+    usePackagedWhisper(
+      ears.choose(config.speechModel, whisperLanguage(config.language)) ??
+        whisper,
+    );
 }
 let config = {},
   configPath,
@@ -1025,6 +1064,7 @@ function change(name, value) {
   if (name === "automaticUpdates") updates.schedule(value);
   if (name === "show") applyPresence();
   if (name === "outside") applyControl();
+  if (name === "speechModel" || name === "language") applyEars();
   // These shape a session, so the next request starts a new one.
   if (
     [
@@ -1032,6 +1072,7 @@ function change(name, value) {
       "preferences",
       "speed",
       "localVoice",
+      "speechModel",
       "voice",
       "shareControls",
       "oneWindow",
@@ -1114,10 +1155,12 @@ function settings() {
     startedAtLogin,
     voice: config.voice !== false,
     autoListen: listensOnOpen(config, {
-      voiceHere: !!whisper,
+      voiceHere: !!(whisper || ears?.active),
       direct: hearsDirectly(),
     }),
     packagedVoice: !!whisper,
+    speechModel: config.speechModel || "",
+    ears: ears?.state() || [],
     onboarded: !!config.onboarded,
     setupStep: config.setupStep || "",
     platform: process.platform,
@@ -1465,6 +1508,18 @@ handle("onDevice", async (action) => {
   if (action === "download") onDevice.download();
   else if (action === "cancel") await onDevice.cancel();
   return onDevice.state();
+});
+// Adds, stops adding or removes a speech model. One that arrives is used.
+handle("ears", async (action, id) => {
+  if (action === "cancel") ears?.cancel();
+  if (action === "install" && (await ears?.install(id)))
+    change("speechModel", id);
+  if (action === "remove") {
+    if (config.speechModel === id) change("speechModel", "");
+    await ears?.remove(id).catch(() => {
+      throw Error("The speech model couldn’t be removed. Try again.");
+    });
+  }
 });
 handle("shortcut", async (action, value, which = "shortcut") => {
   // The one for talking always exists. The others can be off.
@@ -4860,6 +4915,7 @@ function cleanup() {
   auth?.close();
   auth = null;
   whisper?.close();
+  ears?.close();
   onDevice?.close();
   setup?.close();
   hold?.close();
@@ -4913,6 +4969,7 @@ else
       history = new History(own("history.json"));
     }
     packagedWhisper();
+    openEars();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };

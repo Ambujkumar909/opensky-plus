@@ -220,6 +220,7 @@ test("an error somebody can read as written is translated", () => {
     "Incomplete AX search",
     "Give 1 to 12 questions with a name, a kind (predicate, choice or score) and instructions. A choice needs 2 to 20 options, a score 2 to 10 levels.",
     "Invalid pointer coordinates.",
+    "The speech model stopped.",
     "This AI can’t answer questions like these.",
     "Missing AX result",
     "Jarvis is closing.",

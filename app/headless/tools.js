@@ -1,8 +1,10 @@
-// The words that aren't requests: opensky-cli doctor, replay, bench and mcp.
+// The words that aren't requests: opensky-cli doctor, replay, bench,
+// speech-model and mcp.
 const { readFileSync } = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { parseArgs } = require("node:util");
+const { Ears } = require("../ears");
 const { folder, ask, serve, serveHttp } = require("./mcp");
 
 const usageError = (message) => Object.assign(Error(message), { exit: 2 });
@@ -107,6 +109,43 @@ const tools = {
         `slowest ${times.at(-1).toFixed(1)} ms`,
     );
     return 0;
+  },
+  // The models that Settings adds under Speech recognition.
+  async "speech-model"(args, { print, env, get }) {
+    const { positionals } = parseArgs({ args, allowPositionals: true });
+    const [action = "status", id] = positionals;
+    let shown;
+    const ears = new Ears({
+      folder: path.join(folder(env), "speech"),
+      // Whether they can run is the app's question.
+      has: () => true,
+      fork: () => {},
+      whisper: {},
+      get,
+      changed: () => {
+        if (!ears.job) return;
+        const { done, total } = ears.state().find((one) => one.id === id);
+        const share = Math.floor((100 * done) / total);
+        if (share !== shown) print("progress " + (shown = share) + "%");
+      },
+    });
+    const known = ears.state().map((one) => one.id);
+    if (action === "status" && !id) {
+      for (const one of ears.state())
+        print(`${one.id} ${one.phase} ${Math.round(one.total / 1e6)} MB`);
+      return 0;
+    }
+    if (!["install", "remove"].includes(action) || !known.includes(id))
+      throw usageError(
+        "Use speech-model status, or install or remove with one of: " +
+          known.join(", ") +
+          ".",
+      );
+    if (action === "remove") await ears.remove(id);
+    else if (!ears.complete(id)) await ears.install(id);
+    const { phase } = ears.state().find((one) => one.id === id);
+    print(id + " " + phase);
+    return phase === (action === "remove" ? "missing" : "ready") ? 0 : 1;
   },
   // For other programs. stdout belongs to the protocol.
   async mcp(args, { env, stdin, stdout, signals }) {
