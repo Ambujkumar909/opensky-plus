@@ -292,6 +292,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         carry: () => ipcMain.listeners("next")[0]({ sender: bar.webContents }, "carry"),
         next: (act) => ipcMain.listeners("next")[0]({ sender: bar.webContents }, act),
         set setup(value) { setup = value; },
+        set desk(value) { desk = value; },
         point: (text) => guard.point(text),
         shared: () => shared().id,
         cancel: () => cancel(),
@@ -1752,8 +1753,10 @@ test("opening Settings from the menu ends listening first", async (t) => {
   assert.equal(desk.api.voice, true);
   // Or the first sound would give the keyboard to another app, while somebody
   // is about to type a key into Settings.
+  const opened = [];
+  desk.api.desk = { open: (name) => opened.push([name, desk.api.voice]) };
   desk.api.choose("settings");
-  assert.equal(desk.api.voice, false);
+  assert.deepEqual(opened, [["settings", false]]);
 });
 
 test("opening setup from the bar ends listening first", async (t) => {

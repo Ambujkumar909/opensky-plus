@@ -201,11 +201,112 @@ function checkButton(label) {
   button.disabled = checking;
   return button;
 }
+// Rows that the bar and the Settings window both have.
+const showRow = () =>
+  prefs.platform !== "linux" &&
+  row(
+    tr("Show Jarvis in"),
+    "",
+    segments(
+      tr("Show Jarvis in"),
+      [
+        ["bar", tr(prefs.platform === "darwin" ? "Menu bar" : "Tray")],
+        ["dock", tr(prefs.platform === "darwin" ? "Dock" : "Taskbar")],
+        ["both", tr("Both")],
+      ],
+      prefs.show,
+      attempt((value) => set("show", value)),
+    ),
+  );
+const loginRow = () =>
+  prefs.startAtLoginAvailable &&
+  toggles(
+    tr("Open at login"),
+    "",
+    prefs.startAtLogin,
+    attempt((on) => sky.invoke("startAtLogin", on).then(applyPrefs)),
+  );
+const dailyRow = () =>
+  prefs.packaged &&
+  toggles(
+    tr("Check every day"),
+    "",
+    prefs.automaticUpdates,
+    attempt((on) => set("automaticUpdates", on)),
+  );
+const toleranceRow = () =>
+  row(
+    tr("Pause when I move the mouse"),
+    "",
+    segments(
+      tr("Pause when I move the mouse"),
+      [
+        ["sensitive", tr("Easily")],
+        ["standard", tr("Normal")],
+        ["controller", tr("Less")],
+      ],
+      prefs.pointerMode,
+      attempt((mode) => set("pointerMode", mode)),
+    ),
+  );
+const screenRows = () => [
+  prefs.screens?.length > 0 &&
+    h(".lab", null, tr("Screen to share until you quit")),
+  prefs.screens?.length > 0 &&
+    choices(
+      tr("Screen to share until you quit"),
+      prefs.screens.map(({ id, main, label, width, height }, i) =>
+        id === "auto"
+          ? {
+              value: id,
+              title: tr("The screen I’m using"),
+              detail: tr("Follows the window you work in"),
+            }
+          : {
+              value: id,
+              // The first one in the list is the choice above.
+              title: main
+                ? tr("Main screen")
+                : tr("Screen {number}", { number: i }),
+              detail: [label, width + " × " + height]
+                .filter(Boolean)
+                .join(" · "),
+            },
+      ),
+      prefs.screens.find((s) => s.selected)?.id,
+      attempt((id) => set("workScreen", id)),
+    ),
+];
+const sharingRows = () => [
+  (prefs.windowSupported || prefs.oneWindow) &&
+    toggles(
+      tr("One window only"),
+      prefs.oneWindow
+        ? tr(
+            "Focus the window, open the bar with your shortcut and type “use this window”.",
+          )
+        : tr("Keep other windows out of view."),
+      prefs.oneWindow,
+      attempt((on) => set("oneWindow", on)),
+    ),
+  prefs.canHideVaults &&
+    toggles(
+      tr("Hide password managers"),
+      tr("They’re painted black in every picture."),
+      prefs.hideVaults,
+      attempt((on) => set("hideVaults", on)),
+    ),
+  prefs.controlNames &&
+    toggles(
+      tr("Share button names"),
+      tr("Helps your AI find things. Names can include private text."),
+      prefs.shareControls,
+      attempt((on) => set("shareControls", on)),
+    ),
+];
 const pages = {
   main() {
     const off = accessRows().some((r) => r.off);
-    const places =
-      prefs.platform === "darwin" ? ["Menu bar", "Dock"] : ["Tray", "Taskbar"];
     return [
       section("ai", tr("Your AI"), aiLine()),
       section(
@@ -236,28 +337,8 @@ const pages = {
         prefs.shortcutKeys.join(" ") || tr("Not set"),
         { warn: !prefs.shortcutKeys.length && !prefs.shortcutFixed },
       ),
-      prefs.platform !== "linux" &&
-        row(
-          tr("Show Jarvis in"),
-          "",
-          segments(
-            tr("Show Jarvis in"),
-            [
-              ["bar", tr(places[0])],
-              ["dock", tr(places[1])],
-              ["both", tr("Both")],
-            ],
-            prefs.show,
-            attempt((value) => set("show", value)),
-          ),
-        ),
-      prefs.startAtLoginAvailable &&
-        toggles(
-          tr("Open at login"),
-          "",
-          prefs.startAtLogin,
-          attempt((on) => sky.invoke("startAtLogin", on).then(applyPrefs)),
-        ),
+      showRow(),
+      loginRow(),
       section("more", tr("More"), "", {
         value: tr("Version {version}", { version: prefs.version }),
       }),
@@ -774,73 +855,10 @@ const pages = {
         tr("Instructions"),
         tr("How Jarvis should work with you"),
       ),
-      prefs.screens?.length > 0 &&
-        h(".lab", null, tr("Screen to share until you quit")),
-      prefs.screens?.length > 0 &&
-        choices(
-          tr("Screen to share until you quit"),
-          prefs.screens.map(({ id, main, label, width, height }, i) =>
-            id === "auto"
-              ? {
-                  value: id,
-                  title: tr("The screen I’m using"),
-                  detail: tr("Follows the window you work in"),
-                }
-              : {
-                  value: id,
-                  // The first one in the list is the choice above.
-                  title: main
-                    ? tr("Main screen")
-                    : tr("Screen {number}", { number: i }),
-                  detail: [label, width + " × " + height]
-                    .filter(Boolean)
-                    .join(" · "),
-                },
-          ),
-          prefs.screens.find((s) => s.selected)?.id,
-          attempt((id) => set("workScreen", id)),
-        ),
+      ...screenRows(),
       // Where Jarvis moves the person's own pointer, a hand on it can pause.
-      (prefs.platform === "linux" || prefs.mode === "drive") &&
-        row(
-          tr("Pause when I move the mouse"),
-          "",
-          segments(
-            tr("Pause when I move the mouse"),
-            [
-              ["sensitive", tr("Easily")],
-              ["standard", tr("Normal")],
-              ["controller", tr("Less")],
-            ],
-            prefs.pointerMode,
-            attempt((mode) => set("pointerMode", mode)),
-          ),
-        ),
-      (prefs.windowSupported || prefs.oneWindow) &&
-        toggles(
-          tr("One window only"),
-          prefs.oneWindow
-            ? tr(
-                "Focus the window, open the bar with your shortcut and type “use this window”.",
-              )
-            : tr("Keep other windows out of view."),
-          prefs.oneWindow,
-          attempt((on) => set("oneWindow", on)),
-        ),
-      prefs.canHideVaults &&
-        toggles(
-          tr("Hide password managers"),
-          tr("They’re painted black in every picture."),
-          prefs.hideVaults,
-          attempt((on) => set("hideVaults", on)),
-        ),
-      prefs.controlNames &&
-        toggles(
-          tr("Share button names"),
-          tr("Helps your AI find things. Names can include private text."),
-          prefs.shareControls,
-          attempt((on) => set("shareControls", on)),
-        ),
+      (prefs.platform === "linux" || prefs.mode === "drive") && toleranceRow(),
+      ...sharingRows(),
       section("memory", tr("Memory"), tr(prefs.memory ? "On" : "Off")),
       section("history", tr("History"), tr(prefs.history ? "On" : "Off")),
       section("updates", tr("Updates"), ""),
@@ -1036,13 +1054,7 @@ const pages = {
   updates() {
     return [
       row("Jarvis " + prefs.version, prefs.updateProgress, ""),
-      prefs.packaged &&
-        toggles(
-          tr("Check every day"),
-          "",
-          prefs.automaticUpdates,
-          attempt((on) => set("automaticUpdates", on)),
-        ),
+      dailyRow(),
       two(
         btn(
           "sec",
@@ -1077,13 +1089,15 @@ const titles = {
   history: ["History", "more"],
 };
 
-let recording;
+let recording,
+  recorded = "shortcut";
 function stopRecording(action = "cancel") {
   if (!recording) return;
   recording = null;
   window.removeEventListener("keydown", onShortcutKey, true);
   // Leaving the page resumes the old shortcut. A change registers its own.
-  if (action === "cancel") sky.invoke("shortcut", "cancel").catch(fail);
+  if (action === "cancel")
+    sky.invoke("shortcut", "cancel", "", recorded).catch(fail);
 }
 // Electron's names for the keys. It finds a letter or a digit by what the key
 // types. Named by its place on a US keyboard, it would be another key on a
@@ -1128,7 +1142,7 @@ async function onShortcutKey(event) {
   ].filter(Boolean);
   stopRecording("change");
   const result = await sky
-    .invoke("shortcut", "change", [...held, key].join("+"))
+    .invoke("shortcut", "change", [...held, key].join("+"), recorded)
     .catch(() => ({ error: "unsaved" }));
   if (!result?.error) return go("shortcut");
   const owner =
@@ -1152,18 +1166,19 @@ async function onShortcutKey(event) {
     two(
       btn(
         "sec",
-        prefs.shortcutKeys.length
+        recorded === "shortcut" && prefs.shortcutKeys.length
           ? tr("Keep {keys}", { keys: prefs.shortcutKeys.join(" ") })
           : tr("Cancel"),
         () => go("shortcut"),
       ),
-      btn("pri", tr("Try again"), () => recordShortcut()),
+      btn("pri", tr("Try again"), () => recordShortcut(recorded)),
     ),
   );
 }
-async function recordShortcut() {
+async function recordShortcut(which = "shortcut") {
   if (recording) return;
-  const request = (recording = sky.invoke("shortcut", "record"));
+  recorded = which;
+  const request = (recording = sky.invoke("shortcut", "record", "", which));
   try {
     await request;
   } catch (error) {
@@ -1284,47 +1299,3 @@ function applyPrefs(next) {
   $("settings").scrollTop = top;
   list()[at]?.focus({ preventScroll: true });
 }
-
-$("gear").onclick = () =>
-  $("settings").hidden ? openSettings() : closeSettings();
-// Clicking anywhere else closes Settings, in the bar or in another app. Not
-// while that would lose something: text that isn't saved, keys being recorded
-// or a permission people are turning on in the system's own settings.
-function leaveSettings() {
-  if (
-    $("settings").hidden ||
-    recording ||
-    (checking && ["access", "checks"].includes(page))
-  )
-    return;
-  const area = $("settings").querySelector("textarea");
-  if (area && area.value !== prefs.preferences) return;
-  if (page === "access" && accessRows().some((r) => r.off)) return;
-  closeSettings();
-}
-window.addEventListener("blur", leaveSettings);
-panel.addEventListener("pointerdown", ({ target }) => {
-  if (!$("settings").contains(target) && !$("gear").contains(target))
-    leaveSettings();
-});
-sky
-  .invoke("settings")
-  .then(async (saved) => {
-    setPlatform(saved.platform);
-    setUiLanguage(saved.locale);
-    applyPrefs(saved);
-    // A login launch stays quiet: no microphone, screen or ChatGPT process
-    // until the bar is opened and the person asks.
-    if (
-      !saved.wayland &&
-      !saved.startedAtLogin &&
-      saved.onboarded &&
-      !saved.autoListen &&
-      saved.provider === "chatgpt"
-    )
-      sky.send("warm");
-    settled = true;
-    offer();
-    await listenOnOpen();
-  })
-  .catch(fail);

@@ -37,32 +37,37 @@ test("links in the documents work", () => {
 });
 
 test("text can be read", () => {
+  let theme;
   const parse = (name) => {
-    const hex = tokens.color[name].$value.slice(1);
+    const { $value, light = $value } = tokens.color[name];
+    const hex = (theme === "light" ? light : $value).slice(1);
     const [r, g, b, a = 255] = hex.match(/../g).map((n) => parseInt(n, 16));
     return { rgb: [r, g, b], alpha: a / 255 };
   };
-  const light = ([r, g, b]) =>
+  const bright = ([r, g, b]) =>
     [r, g, b]
       .map((n) => n / 255)
       .map((n) => (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4))
       .reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
   const over = ({ rgb, alpha }, below) =>
     rgb.map((n, i) => n * alpha + below[i] * (1 - alpha));
-  for (const [text, background, least] of tokens.contrast.pairs) {
+  for (const [text, background, least, look] of ["dark", "light"].flatMap(
+    (look) => tokens.contrast.pairs.map((pair) => [...pair, look]),
+  )) {
+    theme = look;
     // Surfaces are nearly solid. Whichever window is behind them, text must pass.
     for (const behind of [
       [255, 255, 255],
       [0, 0, 0],
     ]) {
       const back = over(parse(background), behind);
-      const [low, high] = [light(over(parse(text), back)), light(back)].sort(
+      const [low, high] = [bright(over(parse(text), back)), bright(back)].sort(
         (a, b) => a - b,
       );
       const ratio = (high + 0.05) / (low + 0.05);
       assert.ok(
         ratio >= least,
-        `${text} on ${background} is ${ratio.toFixed(2)}:1. It needs ${least}:1.`,
+        `${look}: ${text} on ${background} is ${ratio.toFixed(2)}:1. It needs ${least}:1.`,
       );
     }
   }

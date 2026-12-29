@@ -1,6 +1,6 @@
 /* Parts shared by every Jarvis window. See design/COMPONENTS.md. */
 :root {
-  color-scheme: dark;
+  color-scheme: dark light;
   --ui:
     -apple-system, BlinkMacSystemFont, "SF Pro Display",
     "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -88,7 +88,7 @@ button svg {
   transform: scale(0.97);
 }
 .btn.pri {
-  background: var(--color-primary);
+  background: linear-gradient(var(--color-key-face), var(--color-primary));
   color: var(--color-on-light);
 }
 .btn.pri:hover {
@@ -146,14 +146,15 @@ button svg {
 .rnd.mic {
   background: linear-gradient(
     160deg,
-    var(--color-ice),
-    var(--color-sky) 60%,
+    var(--color-key-face),
+    var(--color-primary) 60%,
     var(--color-indigo)
   );
+  color: var(--color-on-light);
 }
 .rnd.stop {
-  background: var(--color-primary);
-  color: var(--color-on-light);
+  background: var(--color-fill-hover);
+  color: var(--color-text);
 }
 
 /* Status circle. The shape carries the meaning, not only the color. */
@@ -278,7 +279,7 @@ button.ln:disabled {
   width: 36px;
 }
 .sw::after {
-  background: var(--color-primary);
+  background: var(--color-paper);
   border-radius: 50%;
   content: "";
   height: 17px;
@@ -525,10 +526,10 @@ button.ln:disabled {
   box-shadow: inset 0 0 0 2px var(--color-ice);
 }
 .caps b {
-  background: linear-gradient(var(--color-primary), var(--color-key-face));
+  background: var(--color-well);
   border-radius: var(--radius-control);
-  box-shadow: 0 4px 0 var(--color-key-side);
-  color: var(--color-on-light);
+  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  color: var(--color-text);
   display: grid;
   font-size: var(--size-body);
   font-weight: 600;

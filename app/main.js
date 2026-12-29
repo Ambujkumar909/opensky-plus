@@ -45,6 +45,7 @@ if (needsX11Relaunch(process.env, process.argv, process.platform))
 app.commandLine.appendSwitch("disable-renderer-backgrounding");
 
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
@@ -117,7 +118,12 @@ const { setOption } = require("./options");
 const { checkKey, inspectServer, localServer } = require("./connections");
 const { trouble, unanswered, unsure } = require("./trouble");
 const { serviceName, isLive } = require("./ai");
+const { isLoopback } = require("./gateway-url");
 const { Hotkey, labels } = require("./hotkey");
+const { Hold } = require("./held");
+const { Tracker } = require("./tracker");
+const { Desk } = require("./desk");
+const { Buddy } = require("./buddy");
 const { useConnectorFolder, installConnector } = require("./connector");
 const codex = require("./codex");
 const { OnDevice } = require("./on-device");
@@ -154,6 +160,7 @@ const {
 const browser = createBrowser();
 const {
   notes,
+  outline,
   paceName,
   paceOf,
   rehearse,
@@ -294,6 +301,11 @@ let bar,
   presence,
   setup,
   hotkey,
+  hold,
+  desk,
+  buddy,
+  boxShortcut,
+  stopShortcut,
   onDevice,
   live,
   voice = false,
@@ -334,7 +346,67 @@ let config = {},
   barReady = false,
   startedAtLogin = false;
 let toBar = (...message) => bar.webContents.send(...message);
-const ui = (name, data) => bar && !bar.isDestroyed() && toBar("ui", name, data);
+// The box, the buddy and the menu all follow what the bar is told.
+let drawing;
+const tracker = new Tracker({
+  tr: (text, values) => tr(text, values),
+  changed: () => {
+    drawing ??= setImmediate(() => {
+      drawing = undefined;
+      if (!bar || bar.isDestroyed()) return;
+      toBar("ui", "box", boxState());
+      showBuddy();
+    });
+  },
+});
+const ui = (name, data) => {
+  tracker.event(name, data);
+  if (name === "review") history?.waits(!!data);
+  return bar && !bar.isDestroyed() && toBar("ui", name, data);
+};
+// On Linux a picture of the screen can't leave a window out.
+function showBuddy() {
+  buddy?.update({
+    ...tracker.view(),
+    on: config.buddy !== false && !!config.onboarded,
+    follows: config.buddyFollows !== false,
+  });
+}
+const localServices = ["here", "ollama", "studio", "minicpm"];
+const staysHere = () => {
+  const root = config.customBaseUrl;
+  return provider() === "custom" && root
+    ? isLoopback(new URL(root).hostname)
+    : localServices.includes(provider());
+};
+function boxState() {
+  const service = serviceName(provider());
+  const active = busy || voice;
+  const leaves = configured() && !staysHere();
+  return {
+    ...tracker.view(),
+    leaves,
+    sending: !configured()
+      ? tr("No AI yet. Nothing leaves this computer.")
+      : !leaves
+        ? tr("Your screen, voice and words stay on this computer")
+        : hearsDirectly()
+          ? active
+            ? tr("Sending your screen and voice to {service}", { service })
+            : tr("Shared with {service} when you ask: your screen and voice", {
+                service,
+              })
+          : active
+            ? tr("Sending your screen and words to {service}", { service })
+            : tr("Shared with {service} when you ask: your screen and words", {
+                service,
+              }),
+    talk: labels(shortcut),
+    recent: (history?.list ?? [])
+      .slice(0, 3)
+      .map(({ text, how, ms, at }) => ({ text, how, ms, at })),
+  };
+}
 // What the menu says while something happens.
 let doingNow = "";
 const status = (text) => {
@@ -396,6 +468,7 @@ function toMemory(text) {
 }
 function rememberRequest(text) {
   if (config.history !== false) history?.begin(text, workMode(config.mode));
+  tracker.begin(text);
   request = {
     text,
     number: numberCommand(text, numbers.active, config.language),
@@ -960,6 +1033,12 @@ function settings() {
     preferences: config.preferences || "",
     memory: config.memory !== false,
     history: config.history !== false,
+    buddy: config.buddy !== false,
+    buddyFollows: config.buddyFollows !== false,
+    canBuddy: !linux,
+    draws: config.draws !== false,
+    drawingsSeen: config.drawingsSeen !== false,
+    pointerPace: config.pointerPace || "normal",
     hideVaults: config.hideVaults !== false,
     canHideVaults: !linux,
     speakReplies: config.speakReplies === true,
@@ -978,6 +1057,8 @@ function settings() {
     shortcut,
     shortcutKeys: labels(shortcut),
     shortcutFixed: !!driver.gnome,
+    boxKeys: labels(boxShortcut?.current),
+    stopKeys: labels(stopShortcut?.current),
     show: config.show || "both",
     screens: manyScreens && !windowOnly.active ? workScreen.options() : [],
     oneWindow: windowOnly.active,
@@ -1024,6 +1105,8 @@ function refreshSettings() {
   const data = settings();
   ui("prefs", data);
   setup?.send("prefs", data);
+  desk?.send("prefs", data);
+  showBuddy();
 }
 // Handlers answer only Jarvis's own bar and setup window, never a frame
 // inside them.
@@ -1032,7 +1115,8 @@ const fromBar = (event) =>
   !bar.isDestroyed() &&
   event.sender === bar.webContents &&
   event.senderFrame === bar.webContents.mainFrame;
-const ours = (event) => setup?.owns(event) || fromBar(event);
+const ours = (event) =>
+  setup?.owns(event) || desk?.owns(event) || fromBar(event);
 function handle(name, fn) {
   setupHandler(name, (event, ...args) => {
     if (!ours(event)) throw Error("Unknown window.");
@@ -1042,7 +1126,8 @@ function handle(name, fn) {
 setupHandler("set", (event, name, value) => {
   if (
     !ours(event) ||
-    (name === "oneWindow" && (!fromBar(event) || (value && !windowSupported)))
+    (name === "oneWindow" &&
+      ((!fromBar(event) && !desk?.owns(event)) || (value && !windowSupported)))
   )
     throw Error("That setting couldn’t be changed.");
   return change(name, value);
@@ -1065,10 +1150,44 @@ handle("history", (action, value) => {
     const task = history.list.find(({ at }) => at === value);
     if (!task) return;
     change("mode", "rehearse");
+    show({ listen: false });
     return ui("draft", task.text);
   }
-  return history.find(action === "find" ? value : "");
+  return history.find(action === "find" ? value : "").map((task) => ({
+    ...task,
+    steps: task.steps.map((step) => ({ ...step, words: outline(step, tr) })),
+  }));
 });
+// What the box around the field asks for.
+handle("box", (action, plain) => {
+  const { answer } = tracker;
+  if (action === "settings") return choose("settings");
+  if (action === "history") return desk.open("history");
+  if (action === "about")
+    return clipboard.writeText(problemReport({ text: "none" }));
+  if (action === "dismiss") return tracker.dismiss();
+  if (action === "copy" && answer) return clipboard.writeText(answer.text);
+  if (action === "report" && answer)
+    return clipboard.writeText(problemReport(answer));
+  if (action !== "insert" || !answer || answer.problem) return;
+  if (typeof plain !== "string" || !plain.trim()) return;
+  tracker.dismiss();
+  request = { text: "" };
+  return run("", undefined, { action: "type", text: plain });
+});
+// For a bug report: what ran, never what was said, typed or on the screen.
+const problemReport = ({ title, text }) =>
+  [
+    "Jarvis " +
+      app.getVersion() +
+      " · " +
+      process.platform +
+      " " +
+      process.arch,
+    "System: " + os.release() + " · Electron " + process.versions.electron,
+    "AI: " + provider() + " · Mode: " + workMode(config.mode),
+    "Problem: " + (title ? title + ". " : "") + text,
+  ].join("\n");
 handle("account", (login) => account(login === true));
 handle("checkUpdates", checkForUpdates);
 handle("startAtLogin", (enabled) => {
@@ -1162,17 +1281,22 @@ handle("onDevice", async (action) => {
   else if (action === "cancel") await onDevice.cancel();
   return onDevice.state();
 });
-handle("shortcut", async (action, value) => {
-  if (action === "record") return hotkey.pause();
+handle("shortcut", async (action, value, which = "shortcut") => {
+  // The one for talking always exists. The others can be off.
+  const key = { shortcut: hotkey, boxShortcut, stopShortcut }[which];
+  if (!key) return;
+  if (action === "record") return key.pause();
+  const before = key.current;
+  const save = (next) => {
+    if (next !== config[which]) write({ ...config, [which]: next });
+  };
   let result;
-  if (action === "cancel") hotkey.resume();
-  else if (action === "change") {
-    result = await hotkey.change(value, (next) => {
-      if (next !== config.shortcut) write({ ...config, shortcut: next });
-    });
-  } else return;
+  if (action === "cancel") key.resume();
+  else if (action === "clear" && key !== hotkey) key.clear(save);
+  else if (action === "change") result = await key.change(value, save);
+  else return;
   // A failed change or cancellation may also lose the original registration.
-  if (shortcut !== hotkey.current) {
+  if (before !== key.current || shortcut !== hotkey.current) {
     shortcut = hotkey.current;
     refreshSettings();
   }
@@ -1537,12 +1661,15 @@ function choose(id) {
   if (id === "access") return setup.open("access");
   if (id === "mic") return openMicrophone();
   if (id === "show") return open();
+  if (id === "box") return show({ listen: false }).then(() => ui("boxed"));
   // Settings has boxes to type in, such as for a key. While Jarvis listens,
   // the bar would give the keyboard back to another app at the first sound.
-  if (id === "settings" && voice) stop();
+  if (id === "settings") {
+    if (voice) stop();
+    return waylandOnly ? undefined : desk.open("settings");
+  }
   show({ listen: false });
   if (id === "listen") ui("listen");
-  if (id === "settings") ui("open", "main");
 }
 // Opening the bar starts listening. Coming back to one that was only out of
 // the way, or opening it for something else, doesn't.
@@ -1843,8 +1970,8 @@ function clearOverlay() {
   clearTimeout(pointerTimer);
   if (overlay && !overlay.isDestroyed()) {
     overlay.hide();
-    if (pointing) overlay.setContentProtection(false);
-    pointing = false;
+    if (pointing || veiled) overlay.setContentProtection(false);
+    pointing = veiled = false;
     overlay.webContents.send("clear");
   }
 }
@@ -2061,6 +2188,7 @@ const ranHere = (request) =>
 function finish(message, kind = "done") {
   driven = null;
   history?.end(["reply", "note"].includes(kind) ? "done" : kind);
+  desk?.send("history");
   clearThinkingBar();
   const here =
     lesson || request === null || (!request && voice) || ranHere(request);
@@ -2103,15 +2231,31 @@ function finish(message, kind = "done") {
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
   ui("busy", false);
-  if (!voice) {
-    if (!numbers.active) globalShortcut.unregister("Escape");
-    releaseScreen();
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => {
-      live?.close();
-      live = null;
-    }, 90000);
-  }
+  if (!voice) rest();
+}
+// Nothing runs and nobody talks. The conversation stays for a follow-up.
+function rest() {
+  if (!numbers.active) globalShortcut.unregister("Escape");
+  releaseScreen();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    live?.close();
+    live = null;
+  }, 90000);
+}
+// The history says how long a picture of the screen took.
+async function looking(picture) {
+  const began = performance.now();
+  const frame = await picture;
+  history?.looking(performance.now() - began);
+  return frame;
+}
+// They let go of the talk keys and have their answer, so the microphone is off.
+function hush() {
+  if (!voice) return;
+  voice = waiting = false;
+  presence?.setToolTip("Jarvis");
+  if (!busy) rest();
 }
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
@@ -2442,6 +2586,12 @@ function mark(s, center) {
   if (!overlay || overlay.isDestroyed()) return;
   redraw?.leave();
   coverScreen();
+  // Kept out of the AI's pictures, like the pointer.
+  if (config.drawingsSeen === false && s.action !== "numbers") {
+    veiled = true;
+    overlay.setContentProtection(true);
+    unseen?.show();
+  }
   overlay.showInactive();
   if (windows && s.action === "label") {
     const bounds = monitorPixels(shared());
@@ -2454,6 +2604,7 @@ function mark(s, center) {
 // Jarvis's own pointer glides to where it's about to act. It's kept out of
 // screenshots, or the check that nothing changed there would see it.
 let pointing = false,
+  veiled = false,
   pointerTimer,
   redraw,
   unseen;
@@ -2468,9 +2619,10 @@ async function showPointer({ x, y }, point, bounds) {
   overlay.setContentProtection(true);
   unseen?.show();
   overlay.showInactive();
-  const pace = paceName(config);
+  const pace =
+    { slow: "careful", fast: "fast" }[config.pointerPace] || paceName(config);
   sendMark({ action: "pointer", x, y, pace }, windows && point, bounds);
-  await delay(paceOf(config).glide);
+  await delay(paceOf({ pace }).glide);
 }
 function tapPointer() {
   if (!pointing) return;
@@ -2896,7 +3048,13 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   };
   for (const [index, step] of steps.entries()) {
     progress.logged?.();
-    Object.assign(progress, { index, result, logged: history?.step(step) });
+    const kept = history?.step(step);
+    const drawn = tracker.step(step);
+    const logged = (worked) => {
+      kept?.(worked);
+      drawn(worked);
+    };
+    Object.assign(progress, { index, result, logged });
     await soundsClear(signal);
     away = background = physical = false;
     if (steering) watchPointer(last);
@@ -3099,6 +3257,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       continue;
     }
     if (marks.includes(a)) {
+      if (config.draws === false)
+        throw Error("Drawing on the screen is off in Settings.");
       mark(s);
       continue;
     }
@@ -3718,7 +3878,7 @@ function connect() {
         background !== true &&
         guard.takeFrame()) || {
         hands: guard.hands(),
-        frame: await media("frame", phase),
+        frame: await looking(media("frame", phase)),
       };
       if (version !== displayVersion) return "";
       if (token === epoch && (background !== true || working))
@@ -3765,6 +3925,7 @@ ipcMain.on("resize", (event, width, height) => {
 ipcMain.on("stop", (event, reason) => {
   if (setup?.trial)
     return setup.failedTrial(microphoneOff() ? "microphone" : "");
+  if (event.sender === bar?.webContents && reason === "said") return hush();
   if (event.sender === bar?.webContents && reason === "microphone")
     return stop("Voice stopped. Check your microphone and try again.");
   stop();
@@ -4318,7 +4479,8 @@ ipcMain.on("next", (event, act, updateRequest) => {
     number,
   );
 });
-async function run(input, command) {
+// `given` is a step that Jarvis's own box asked for, not words to understand.
+async function run(input, command, given) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
   if (windowOnly.active && !windowOnly.pin) {
@@ -4329,8 +4491,9 @@ async function run(input, command) {
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
   if (command === undefined) numbers.clear();
-  const step =
-    command === undefined
+  const step = given
+    ? given
+    : command === undefined
       ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
@@ -4488,6 +4651,9 @@ function cleanup() {
   whisper?.close();
   onDevice?.close();
   setup?.close();
+  hold?.close();
+  desk?.close();
+  buddy?.close();
 }
 if (
   !app.requestSingleInstanceLock({ waylandOnly }) ||
@@ -4552,7 +4718,7 @@ else
       unseen = new Unseen({
         win: overlay,
         leftOut: () => driver.leftOut(overlay.getNativeWindowHandle()),
-        showing: () => pointing,
+        showing: () => pointing || veiled,
       });
     if (mac) redraw = new Redraw(overlay, coverScreen);
     bar = windowFor("bar", compact);
@@ -4639,13 +4805,51 @@ else
         open();
       }
     };
-    hotkey = new Hotkey(globalShortcut, toggle, {
+    if (!waylandOnly) desk = new Desk({ tr });
+    if (!linux)
+      buddy = new Buddy({
+        cursor: () => screen.getCursorScreenPoint(),
+        hidden: (win) =>
+          !windows || driver.leftOut(win.getNativeWindowHandle()),
+      });
+    // A press opens and closes the bar. Held down, it talks until they let go.
+    hold = new Hold();
+    const talk = () => {
+      if (hold.repeating) return;
+      if (!bar.isVisible() && setup?.pressed()) return;
+      toggle();
+      hold.watch(
+        shortcut,
+        async () => {
+          if (config.voice === false || setup?.active) return;
+          if (!bar.isVisible()) await show({ listen: false });
+          if (busy) stop();
+          ui("held", true);
+        },
+        () => ui("held", false),
+      );
+    };
+    hotkey = new Hotkey(globalShortcut, talk, {
       needsShift: driver.needsShift,
     });
     // GNOME and the Wayland-only mode set their shortcut in the desktop.
+    boxShortcut = new Hotkey(
+      globalShortcut,
+      () => {
+        if (bar.isVisible() && bar.isFocused()) return hideBar();
+        if (setup?.active) return setup.returnToWindow();
+        choose("box");
+      },
+      { usual: [mac ? "Command+Shift+Space" : "Control+Shift+Space"] },
+    );
+    stopShortcut = new Hotkey(globalShortcut, () => stop(), { usual: [] });
     if (!driver.gnome && !waylandOnly)
-      hotkey.start(config.shortcut).then((value) => {
+      hotkey.start(config.shortcut).then(async (value) => {
         shortcut = value;
+        // An empty one was turned off on purpose.
+        if (config.boxShortcut !== "")
+          await boxShortcut.start(config.boxShortcut);
+        if (config.stopShortcut) await stopShortcut.start(config.stopShortcut);
         refreshSettings();
         presence.refresh();
       });

@@ -22,6 +22,14 @@ const paceName = ({ pace, slow } = {}) =>
 const paceOf = (config) => paces[paceName(config)];
 
 // What a note says about one step, with the button's own name if it's known.
+// The same for a list of steps. Typed text can be a password, so it's only
+// counted, as the history does.
+function outline({ action, text, what }, tr) {
+  if (action !== "type")
+    return describe({ action, text: text ?? what }, null, tr);
+  const count = text == null ? parseInt(what) || 0 : [...text].length;
+  return tr("Type {count} characters", { count });
+}
 function describe({ action, text, dy, seconds }, item, tr, { secret } = {}) {
   const name = item?.name && visible(item.name);
   const short = (value) => {
@@ -132,6 +140,7 @@ module.exports = {
   describe,
   modes,
   notes,
+  outline,
   paceName,
   paceOf,
   paces,

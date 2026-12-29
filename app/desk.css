@@ -1,0 +1,302 @@
+/* The Settings and History windows. See design/DESIGN.md. */
+.desk {
+  background: var(--color-surface-solid);
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+.past {
+  grid-template-columns: 230px 1fr;
+}
+#side {
+  background: var(--color-well);
+  border-right: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 14px 10px;
+}
+.mac #side {
+  -webkit-app-region: drag;
+  padding-top: 44px;
+}
+.mac #side > * {
+  -webkit-app-region: no-drag;
+}
+#side > button {
+  align-items: center;
+  border-radius: var(--radius-control);
+  display: flex;
+  gap: 8px;
+  padding: 5px 8px;
+  text-align: left;
+}
+#side button:hover {
+  background: var(--color-fill);
+}
+#side button[aria-current="true"] {
+  background: var(--color-fill-hover);
+}
+#side > button i {
+  background: var(--color-text-3);
+  border-radius: var(--radius-small);
+  color: var(--color-paper);
+  display: grid;
+  height: 20px;
+  place-items: center;
+  width: 20px;
+}
+#side > button svg {
+  height: 13px;
+  width: 13px;
+}
+#side i.primary {
+  background: var(--color-primary);
+}
+#side i.sky {
+  background: var(--color-sky);
+}
+#side i.warn {
+  background: var(--color-warn);
+}
+#side i.ok {
+  background: var(--color-ok);
+}
+#bar,
+#detail {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 24px 24px;
+}
+.head {
+  align-items: center;
+  background: var(--color-surface-solid);
+  display: flex;
+  font-size: var(--size-heading);
+  font-weight: 600;
+  gap: 8px;
+  margin: 0 -24px;
+  padding: 0 24px 8px;
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+}
+.head .rnd:last-child,
+#bar:not(.sub) .head .rnd {
+  display: none;
+}
+.head [role="heading"]:focus {
+  outline: none;
+}
+.desk h1 {
+  font-size: var(--size-heading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.desk h2 {
+  color: var(--color-text-3);
+  font-size: var(--size-caption);
+  font-weight: 600;
+  margin: 20px 0 4px;
+}
+.head + h2 {
+  margin-top: 4px;
+}
+.keyrow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+.keyrow .btn {
+  min-height: 28px;
+  padding: 3px 12px;
+}
+kbd {
+  background: var(--color-surface-solid);
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  color: var(--color-text);
+  font: var(--size-system) var(--mono);
+  padding: 3px 7px;
+}
+.who {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding: 8px 0 14px;
+}
+.who img {
+  border-radius: var(--radius-control);
+  height: 48px;
+  width: 48px;
+}
+.who div {
+  color: var(--color-text-2);
+}
+.who b {
+  color: var(--color-text);
+  display: block;
+  font-size: var(--size-heading);
+}
+.problem {
+  color: var(--color-warn);
+  font-size: var(--size-caption);
+  padding: 8px 0;
+}
+.cmds > div {
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+.cmds span,
+.note,
+.none {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+}
+.cmds span {
+  margin-left: auto;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-fill-hover);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+/* History */
+.past .find {
+  margin: 0 0 6px;
+}
+.list {
+  margin: 0 -10px;
+  overflow: auto;
+  padding: 0 10px;
+}
+.list h2 {
+  margin: 10px 8px 4px;
+}
+.task {
+  align-items: center;
+  border-radius: var(--radius-control);
+  display: flex;
+  gap: 8px;
+  padding: 5px 8px;
+  text-align: left;
+  width: 100%;
+}
+.task > span {
+  flex: 1;
+  min-width: 0;
+}
+.task b {
+  display: block;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task small {
+  color: var(--color-text-3);
+  font-size: var(--size-system);
+}
+.mono {
+  color: var(--color-text-3);
+  font: var(--size-system) var(--mono);
+}
+.gl {
+  border-radius: 50%;
+  display: grid;
+  flex: none;
+  font-size: var(--size-system);
+  font-style: normal;
+  height: 16px;
+  line-height: 1;
+  place-items: center;
+  width: 16px;
+}
+.gl.done {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-ice);
+}
+.gl.failed {
+  background: color-mix(in srgb, var(--color-stop) 16%, transparent);
+  color: var(--color-stop);
+}
+.gl.waiting {
+  box-shadow: inset 0 0 0 2px var(--color-warn);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--size-caption);
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.legend span {
+  align-items: center;
+  color: var(--color-text-2);
+  display: flex;
+  gap: 5px;
+}
+.legend i {
+  height: 8px;
+  width: 8px;
+}
+.line {
+  align-items: center;
+  border-top: 1px solid var(--color-line);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 16px minmax(0, 1fr) 16px 170px 58px;
+  padding: 9px 0;
+}
+.line > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line b {
+  color: var(--color-text);
+  text-align: end;
+}
+.bar {
+  display: flex;
+  gap: 1px;
+}
+.bar i {
+  height: 10px;
+  min-width: 2px;
+}
+i.see {
+  background: var(--color-text-3);
+}
+i.think {
+  background: var(--color-primary);
+}
+i.act {
+  background: var(--color-sky);
+}
+i.waited {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-warn) 0 2px,
+    color-mix(in srgb, var(--color-warn) 25%, transparent) 2px 4px
+  );
+}
+.keys {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.keys .btn {
+  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+}

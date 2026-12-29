@@ -54,6 +54,8 @@ class History {
   }
   begin(text, mode) {
     this.end("stopped");
+    this.last = performance.now();
+    this.looked = 0;
     this.current = { at: this.now(), text: cut(text, 500), mode, steps: [] };
   }
   // Call the answer when the step is over, with false if it failed.
@@ -62,11 +64,28 @@ class History {
     if (!steps || steps.length >= 200) return () => {};
     const entry = stepOf(step, sent);
     const began = performance.now();
+    // Before a step comes the picture, and the AI that thinks about it.
+    entry.think = Math.round(began - this.last);
+    if (this.looked) entry.see = Math.round(this.looked);
+    this.looked = 0;
     steps.push(entry);
     return (worked = true) => {
+      if (!entry.ms) this.last = performance.now();
       entry.ms ||= Math.round(performance.now() - began);
       if (!worked) entry.failed = true;
     };
+  }
+  looking(ms) {
+    this.looked += ms;
+  }
+  // A question is open, or it was answered.
+  waits(on) {
+    const now = performance.now();
+    const step = this.current?.steps.at(-1);
+    if (on) this.asked = now;
+    else if (this.asked && step)
+      step.waited = Math.round((step.waited || 0) + now - this.asked);
+    if (!on) this.asked = 0;
   }
   end(how) {
     const { current } = this;

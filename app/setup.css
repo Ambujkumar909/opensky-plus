@@ -84,7 +84,7 @@
   width: 20px;
 }
 #rail i {
-  background: var(--color-primary);
+  background: var(--color-paper);
   height: 1.5px;
   left: 0;
   opacity: 0.3;
@@ -242,8 +242,8 @@ h1 {
   animation: call 2.2s ease-out infinite;
   background: linear-gradient(
     160deg,
-    var(--color-ice),
-    var(--color-sky) 55%,
+    var(--color-key-face),
+    var(--color-primary) 55%,
     var(--color-indigo)
   );
   border-radius: 50%;
@@ -275,7 +275,7 @@ h1 {
   box-shadow: 0 0 0 12px var(--color-fill);
 }
 .micbig.no::after {
-  background: var(--color-primary);
+  background: var(--color-paper);
   border-radius: var(--radius-small);
   box-shadow: 0 0 0 4px var(--color-off);
   content: "";
@@ -287,7 +287,7 @@ h1 {
 
 /* Things to say */
 .paper {
-  background: var(--color-primary);
+  background: var(--color-paper);
   border-radius: var(--radius-tile);
   box-shadow: 0 30px 60px -20px var(--color-shadow);
   color: var(--color-on-light);
@@ -384,7 +384,7 @@ h1 {
   align-items: flex-start;
   background: linear-gradient(
     165deg,
-    var(--color-sky),
+    var(--color-key-face),
     var(--color-accent) 55%,
     var(--color-indigo)
   );
@@ -491,7 +491,7 @@ h1 {
 .kc {
   background: linear-gradient(
     175deg,
-    var(--color-primary),
+    var(--color-paper),
     var(--color-key-face)
   );
   border-radius: var(--radius-sheet);
@@ -555,7 +555,7 @@ h1 {
 }
 .sum > * {
   align-items: center;
-  background: color-mix(in srgb, var(--color-primary) 76%, transparent);
+  background: color-mix(in srgb, var(--color-paper) 76%, transparent);
   border-radius: var(--radius-card);
   color: var(--color-on-light);
   display: flex;
@@ -566,7 +566,7 @@ h1 {
   padding: 7px 16px 7px 11px;
 }
 .sum button {
-  background: color-mix(in srgb, var(--color-warn) 30%, var(--color-primary));
+  background: color-mix(in srgb, var(--color-warn) 30%, var(--color-paper));
 }
 .sum u {
   text-underline-offset: 3px;
@@ -593,7 +593,7 @@ h1 {
   width: 7px;
 }
 .pips .now {
-  background: var(--color-primary);
+  background: var(--color-paper);
 }
 
 /* The tile to drag into System Settings */

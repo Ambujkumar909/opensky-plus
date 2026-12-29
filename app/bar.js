@@ -60,6 +60,7 @@ let size = { width: 240, height: 42 },
   shrink;
 const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
+  if (globalThis.wantsBox?.()) return 360;
   if (!$("sheet").hidden || !$("settings").hidden) return 352;
   // Pointing at the bar shows Settings in the field's room. Growing from the
   // center would move the microphone out from under the pointer.
@@ -167,6 +168,7 @@ function refresh() {
   $("go").setAttribute("aria-label", $("go").title);
   if (mode === "listening") wave.start();
   else wave.stop();
+  globalThis.drawBox?.();
   // The button that had the keyboard may just have gone.
   const at = document.activeElement;
   if (
@@ -353,6 +355,7 @@ function fail(e) {
 }
 function finish({ kind, text, notice: problem }) {
   clearTimeout(startErrorTimer);
+  endHold();
   if (kind === "notice") return notice(problem);
   if (kind === "paused") return show("paused", text);
   if (kind === "missed" && !text) return show(voice ? "listening" : "idle");
@@ -411,15 +414,20 @@ function releaseDisplay() {
   frameCanvas.width = 0;
   current?.getTracks().forEach((t) => t.stop());
 }
-function reset() {
-  speaker.stop();
-  version++;
-  releaseDisplay();
+function closeMicrophone() {
   clearTimeout(audioTimer);
   context?.close();
   context = null;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
+}
+function reset() {
+  speaker.stop();
+  version++;
+  releaseDisplay();
+  closeMicrophone();
+  released = false;
+  clearTimeout(releaseTimer);
   voice = audioReady = busy = waiting = false;
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
@@ -430,6 +438,36 @@ function stopListening() {
   if (!voice && starting !== version) return;
   reset();
   sky.send("stop");
+}
+// They held the talk keys and let go. What comes now is silence, so the end of
+// the sentence is found as if they had stopped talking.
+let released = false,
+  releaseTimer;
+function hold(down) {
+  if (lesson) return;
+  clearTimeout(releaseTimer);
+  released = !down;
+  if (down) {
+    globalThis.openBox?.(false);
+    if (!voice) beginVoice();
+    else show("listening");
+  } else if (voice || starting === version)
+    // Nothing was said, or nobody understood it.
+    releaseTimer = setTimeout(() => {
+      if (released && mode === "listening") endHold();
+      if (mode === "listening") show("idle");
+    }, 8000);
+}
+// The microphone goes off, and the answer stays.
+function endHold() {
+  if (!released) return;
+  released = false;
+  clearTimeout(releaseTimer);
+  if (!voice) return;
+  version++;
+  closeMicrophone();
+  voice = audioReady = waiting = false;
+  sky.send("stop", "said");
 }
 let silent = false;
 async function startVoice(automatic, trialId) {
@@ -496,7 +534,8 @@ async function startVoice(automatic, trialId) {
       audioReady = true;
       refresh();
     }
-    const heard = speaker.speaking() ? new ArrayBuffer(data.byteLength) : data;
+    const heard =
+      released || speaker.speaking() ? new ArrayBuffer(data.byteLength) : data;
     wave.set(loudness(heard));
     sky.send("audio", heard);
   };
@@ -521,6 +560,7 @@ $("command").onsubmit = async (e) => {
   if (input.value.trim()) {
     clearTimeout(startErrorTimer);
     closeSheet();
+    globalThis.openBox?.(false);
     // Keep a rejected edit in place. Only the main process can end review.
     if (lesson?.editor) sky.send("command", input.value, lesson.editor);
     else {
@@ -540,6 +580,7 @@ let starting;
 // request may replace that error.
 let startErrorTimer;
 async function beginVoice(automatic = false, trialId) {
+  if (!automatic) globalThis.openBox?.(false);
   if (lesson || starting === version) return;
   clearTimeout(startErrorTimer);
   if ($("sheet").dataset.kind === "offer") closeSheet();
@@ -911,8 +952,20 @@ sky.on("ui", async (name, data) => {
     case "opened":
       // Opening the bar again starts something new.
       if (mode === "paused") show("idle");
+      globalThis.openBox?.(true);
       opened = true;
       listenOnOpen();
+      break;
+    case "held":
+      hold(data);
+      break;
+    case "boxed":
+      if (mode !== "listening" && mode !== "working") show("idle");
+      globalThis.openBox?.(true);
+      break;
+    case "box":
+      box = data;
+      if (!$("box").hidden) refresh();
       break;
     case "draft":
       input.value = data;

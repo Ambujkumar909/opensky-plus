@@ -1293,7 +1293,11 @@ app
     );
     await until(() => !bar.isVisible(), "Esc to close the reply, then hide");
     secondLaunch([], false);
-    await check(`$("sheet").hidden && ${near("innerHeight", 42)}`);
+    // Opened from anywhere, it comes with the box around it.
+    await check(`$("sheet").hidden && ${near("innerWidth", 360)}`);
+    assert(await run('!$("box").hidden && $("state").textContent !== ""'));
+    await run("openBox(false)");
+    await check(near("innerHeight", 42));
     await run('finish({ kind: "reply", text: "Over budget. ".repeat(200) })');
     await check(`${reply}.scrollHeight > ${reply}.clientHeight`);
     await run(`${reply}.scrollTop = ${reply}.scrollHeight`);
@@ -1303,12 +1307,15 @@ app
     await run('$("close-reply").click()');
     await until(() => !bar.isVisible(), "Close to hide the reply and bar");
     secondLaunch([], false);
-    await check(`$("sheet").hidden && ${small}`);
+    await check(`$("sheet").hidden && ${near("innerWidth", 360)}`);
+    await run("openBox(false)");
+    await check(small);
     await run('$("gear").click()');
     await check(`${near("innerWidth", 352)} && page === "main"`);
     await run('$("gear").click()');
     await check(`${small} && document.activeElement === input`);
     console.log("Compact bar, long reply and settings round trip passed");
+    await require("./smoke-windows")({ app, BrowserWindow, run, until });
     await send("label مرحبًا");
     await check('said === "Done"');
     await waitForLabel("مرحبًا");

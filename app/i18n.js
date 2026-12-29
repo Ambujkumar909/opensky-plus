@@ -1202,6 +1202,101 @@ const korean = {
   "Dry run": "연습 실행",
   "Dry run: shows each step, does nothing":
     "연습 실행: 단계만 보여 주고 실행하지 않음",
+  "{minutes} min": "{minutes}분",
+  "{hours} h": "{hours}시간",
+  "Shows what it would do. Nothing is clicked.":
+    "무엇을 할지 보여 주기만 하고 아무것도 클릭하지 않습니다.",
+  "Acts in your apps while you keep working. Your pointer stays put.":
+    "계속 작업하는 동안 앱에서 대신 움직입니다. 포인터는 그대로 있습니다.",
+  "Uses your real mouse and keyboard. Move to take over.":
+    "실제 마우스와 키보드를 사용합니다. 마우스를 움직이면 직접 이어받습니다.",
+  "Explains, points and draws. You do the clicking; it never acts.":
+    "설명하고 가리키고 그려 줍니다. 클릭은 직접 하며, 대신 움직이지 않습니다.",
+  Live: "실시간",
+  "Listening and watching": "듣고 보는 중",
+  "Talk while it watches and acts": "보고 움직이는 동안 말하기",
+  Dismiss: "닫기",
+  Copy: "복사",
+  Insert: "입력",
+  "Types the answer into the field you were in.":
+    "사용하던 입력란에 답을 입력합니다.",
+  "Copy a report": "보고서 복사",
+  "Versions, settings and the problem. No keys and no text.":
+    "버전, 설정과 문제만 담습니다. 키와 입력한 글은 없습니다.",
+  Now: "지금",
+  "Hold {keys} to talk from any app": "어느 앱에서든 {keys}를 누른 채 말하세요",
+  "Instant: “scroll down”": "바로 실행: “아래로 스크롤”",
+  Recent: "최근",
+  "See all": "모두 보기",
+  "Nothing yet. Ask for something above.":
+    "아직 없습니다. 위에서 요청해 보세요.",
+  Quit: "종료",
+  "Jarvis History": "Jarvis 기록",
+  "Jarvis Settings": "Jarvis 설정",
+  "No AI yet. Nothing leaves this computer.":
+    "아직 AI가 없습니다. 이 컴퓨터에서 아무것도 나가지 않습니다.",
+  "Your screen, voice and words stay on this computer":
+    "화면, 음성과 말은 이 컴퓨터에만 있습니다",
+  "Sending your screen and voice to {service}":
+    "화면과 음성을 {service}에 보내는 중",
+  "Shared with {service} when you ask: your screen and voice":
+    "요청할 때 {service}와 공유: 화면과 음성",
+  "Sending your screen and words to {service}":
+    "화면과 말을 {service}에 보내는 중",
+  "Shared with {service} when you ask: your screen and words":
+    "요청할 때 {service}와 공유: 화면과 말",
+  Clear: "지우기",
+  General: "일반",
+  Models: "모델",
+  Safety: "안전",
+  Shortcuts: "단축키",
+  Privacy: "개인정보 보호",
+  About: "정보",
+  Behaviour: "동작",
+  "Show the buddy": "도우미 표시",
+  "A small helper beside your pointer": "포인터 옆의 작은 도우미",
+  "Follow my cursor when idle": "쉴 때도 커서 따라다니기",
+  "Drawing on screen": "화면에 그리기",
+  "Let Jarvis draw on my screen": "Jarvis가 내 화면에 그리도록 허용",
+  "Boxes, arrows, numbers and notes. Esc clears them.":
+    "상자, 화살표, 번호와 메모입니다. Esc를 누르면 지워집니다.",
+  "Let the AI see its drawings": "AI가 자신이 그린 것을 보도록 허용",
+  "On: it can check where it drew.": "켜면 어디에 그렸는지 확인할 수 있습니다.",
+  "Pointer speed": "포인터 속도",
+  Startup: "시작",
+  Setup: "설정 과정",
+  Stopping: "중지",
+  "Esc, always on": "Esc, 항상 켜짐",
+  Keys: "키",
+  Talk: "말하기",
+  "Hold to talk. A short press opens and hides Jarvis.":
+    "누르고 있으면 말할 수 있습니다. 짧게 누르면 Jarvis를 열거나 숨깁니다.",
+  "Open the command box": "명령 상자 열기",
+  "Stop everything": "모두 중지",
+  "Also stop with": "다음 키로도 중지",
+  "Yes and no": "예와 아니요",
+  Enter: "Enter",
+  "Esc always stops everything. That can’t be changed.":
+    "Esc는 항상 모든 것을 중지합니다. 바꿀 수 없습니다.",
+  "What the AI sees": "AI가 보는 것",
+  "Open history": "기록 열기",
+  "Versions and settings, for a bug report": "버그 신고에 쓸 버전과 설정",
+  "Built on Opensky and Freefall, both under the MIT License. Their notices are in NOTICE.md.":
+    "MIT 라이선스인 Opensky와 Freefall을 바탕으로 만들었습니다. 고지는 NOTICE.md에 있습니다.",
+  Today: "오늘",
+  Yesterday: "어제",
+  Earlier: "이전",
+  Look: "보기",
+  Think: "생각",
+  Do: "실행",
+  "Wait for you": "답 기다림",
+  "Nothing matches your search.": "검색 결과가 없습니다.",
+  "No tasks yet": "아직 작업이 없습니다",
+  "{seconds} s of it waiting for you": "그중 {seconds}초는 답을 기다림",
+  "Replay as a dry run": "연습 실행으로 다시 보기",
+  "Type {count} characters": "글자 {count}개 입력",
+  "Drawing on the screen is off in Settings.":
+    "화면에 그리기가 설정에서 꺼져 있습니다.",
 };
 
 const simplifiedChinese = {
@@ -2353,6 +2448,99 @@ const simplifiedChinese = {
     "移动你自己的鼠标。碰一下鼠标，Jarvis 就会暂停。",
   "Dry run": "试运行",
   "Dry run: shows each step, does nothing": "试运行：只展示步骤，不执行",
+  "{minutes} min": "{minutes} 分钟",
+  "{hours} h": "{hours} 小时",
+  "Shows what it would do. Nothing is clicked.":
+    "只显示会做什么，不会点击任何内容。",
+  "Acts in your apps while you keep working. Your pointer stays put.":
+    "在你继续工作时操作你的应用。你的指针不会动。",
+  "Uses your real mouse and keyboard. Move to take over.":
+    "使用你真正的鼠标和键盘。动一下鼠标即可接手。",
+  "Explains, points and draws. You do the clicking; it never acts.":
+    "讲解、指示和标注。由你来点击，它从不操作。",
+  Live: "实时",
+  "Listening and watching": "正在聆听和观看",
+  "Talk while it watches and acts": "边说边让它观看和操作",
+  Dismiss: "关闭",
+  Copy: "复制",
+  Insert: "插入",
+  "Types the answer into the field you were in.":
+    "把回答输入到你刚才所在的输入框。",
+  "Copy a report": "复制报告",
+  "Versions, settings and the problem. No keys and no text.":
+    "包含版本、设置和问题，不含密钥和文字。",
+  Now: "现在",
+  "Hold {keys} to talk from any app": "在任何应用中按住 {keys} 说话",
+  "Instant: “scroll down”": "即时：“向下滚动”",
+  Recent: "最近",
+  "See all": "查看全部",
+  "Nothing yet. Ask for something above.": "还没有。在上面提出请求吧。",
+  Quit: "退出",
+  "Jarvis History": "Jarvis 历史记录",
+  "Jarvis Settings": "Jarvis 设置",
+  "No AI yet. Nothing leaves this computer.":
+    "还没有 AI。没有任何内容离开这台电脑。",
+  "Your screen, voice and words stay on this computer":
+    "你的屏幕、声音和文字都留在这台电脑上",
+  "Sending your screen and voice to {service}":
+    "正在把你的屏幕和声音发送给 {service}",
+  "Shared with {service} when you ask: your screen and voice":
+    "你提出请求时与 {service} 共享：屏幕和声音",
+  "Sending your screen and words to {service}":
+    "正在把你的屏幕和文字发送给 {service}",
+  "Shared with {service} when you ask: your screen and words":
+    "你提出请求时与 {service} 共享：屏幕和文字",
+  Clear: "清除",
+  General: "通用",
+  Models: "模型",
+  Safety: "安全",
+  Shortcuts: "快捷键",
+  Privacy: "隐私",
+  About: "关于",
+  Behaviour: "行为",
+  "Show the buddy": "显示小助手",
+  "A small helper beside your pointer": "指针旁边的小助手",
+  "Follow my cursor when idle": "空闲时跟随我的光标",
+  "Drawing on screen": "在屏幕上绘制",
+  "Let Jarvis draw on my screen": "允许 Jarvis 在我的屏幕上绘制",
+  "Boxes, arrows, numbers and notes. Esc clears them.":
+    "方框、箭头、编号和注释。按 Esc 清除。",
+  "Let the AI see its drawings": "让 AI 看到自己的标注",
+  "On: it can check where it drew.": "打开后，它可以检查标注的位置。",
+  "Pointer speed": "指针速度",
+  Startup: "启动",
+  Setup: "设置向导",
+  Stopping: "停止",
+  "Esc, always on": "Esc，始终有效",
+  Keys: "按键",
+  Talk: "说话",
+  "Hold to talk. A short press opens and hides Jarvis.":
+    "按住说话。短按可打开或隐藏 Jarvis。",
+  "Open the command box": "打开命令框",
+  "Stop everything": "全部停止",
+  "Also stop with": "也可用此键停止",
+  "Yes and no": "是与否",
+  Enter: "Enter",
+  "Esc always stops everything. That can’t be changed.":
+    "Esc 始终会停止一切，无法更改。",
+  "What the AI sees": "AI 能看到什么",
+  "Open history": "打开历史记录",
+  "Versions and settings, for a bug report": "用于错误报告的版本和设置",
+  "Built on Opensky and Freefall, both under the MIT License. Their notices are in NOTICE.md.":
+    "基于 Opensky 和 Freefall 构建，两者均采用 MIT 许可证。声明见 NOTICE.md。",
+  Today: "今天",
+  Yesterday: "昨天",
+  Earlier: "更早",
+  Look: "查看",
+  Think: "思考",
+  Do: "执行",
+  "Wait for you": "等待你",
+  "Nothing matches your search.": "没有匹配的结果。",
+  "No tasks yet": "还没有任务",
+  "{seconds} s of it waiting for you": "其中 {seconds} 秒在等待你",
+  "Replay as a dry run": "以试运行方式重放",
+  "Type {count} characters": "输入 {count} 个字符",
+  "Drawing on the screen is off in Settings.": "已在设置中关闭屏幕绘制。",
 };
 
 const traditionalChinese = {
@@ -3505,6 +3693,99 @@ const traditionalChinese = {
     "移動你自己的滑鼠。碰一下滑鼠，Jarvis 就會暫停。",
   "Dry run": "試運行",
   "Dry run: shows each step, does nothing": "試運行：只顯示步驟，不執行",
+  "{minutes} min": "{minutes} 分鐘",
+  "{hours} h": "{hours} 小時",
+  "Shows what it would do. Nothing is clicked.":
+    "只顯示會做什麼，不會點按任何內容。",
+  "Acts in your apps while you keep working. Your pointer stays put.":
+    "在你繼續工作時操作你的 App。你的指標不會動。",
+  "Uses your real mouse and keyboard. Move to take over.":
+    "使用你真正的滑鼠和鍵盤。動一下滑鼠即可接手。",
+  "Explains, points and draws. You do the clicking; it never acts.":
+    "講解、指示和標註。由你來點按，它從不操作。",
+  Live: "即時",
+  "Listening and watching": "正在聆聽和觀看",
+  "Talk while it watches and acts": "邊說邊讓它觀看和操作",
+  Dismiss: "關閉",
+  Copy: "複製",
+  Insert: "插入",
+  "Types the answer into the field you were in.":
+    "把回答輸入到你剛才所在的輸入框。",
+  "Copy a report": "複製報告",
+  "Versions, settings and the problem. No keys and no text.":
+    "包含版本、設定和問題，不含金鑰和文字。",
+  Now: "現在",
+  "Hold {keys} to talk from any app": "在任何 App 中按住 {keys} 說話",
+  "Instant: “scroll down”": "即時：「向下捲動」",
+  Recent: "最近",
+  "See all": "查看全部",
+  "Nothing yet. Ask for something above.": "還沒有。在上面提出請求吧。",
+  Quit: "結束",
+  "Jarvis History": "Jarvis 歷史記錄",
+  "Jarvis Settings": "Jarvis 設定",
+  "No AI yet. Nothing leaves this computer.":
+    "還沒有 AI。沒有任何內容離開這部電腦。",
+  "Your screen, voice and words stay on this computer":
+    "你的螢幕、聲音和文字都留在這部電腦上",
+  "Sending your screen and voice to {service}":
+    "正在把你的螢幕和聲音傳送給 {service}",
+  "Shared with {service} when you ask: your screen and voice":
+    "你提出請求時與 {service} 分享：螢幕和聲音",
+  "Sending your screen and words to {service}":
+    "正在把你的螢幕和文字傳送給 {service}",
+  "Shared with {service} when you ask: your screen and words":
+    "你提出請求時與 {service} 分享：螢幕和文字",
+  Clear: "清除",
+  General: "一般",
+  Models: "模型",
+  Safety: "安全",
+  Shortcuts: "快速鍵",
+  Privacy: "隱私",
+  About: "關於",
+  Behaviour: "行為",
+  "Show the buddy": "顯示小幫手",
+  "A small helper beside your pointer": "指標旁邊的小幫手",
+  "Follow my cursor when idle": "閒置時跟隨我的游標",
+  "Drawing on screen": "在螢幕上繪製",
+  "Let Jarvis draw on my screen": "允許 Jarvis 在我的螢幕上繪製",
+  "Boxes, arrows, numbers and notes. Esc clears them.":
+    "方框、箭頭、編號和註解。按 Esc 清除。",
+  "Let the AI see its drawings": "讓 AI 看到自己的標註",
+  "On: it can check where it drew.": "開啟後，它可以檢查標註的位置。",
+  "Pointer speed": "指標速度",
+  Startup: "啟動",
+  Setup: "設定精靈",
+  Stopping: "停止",
+  "Esc, always on": "Esc，一律有效",
+  Keys: "按鍵",
+  Talk: "說話",
+  "Hold to talk. A short press opens and hides Jarvis.":
+    "按住說話。短按可開啟或隱藏 Jarvis。",
+  "Open the command box": "開啟指令框",
+  "Stop everything": "全部停止",
+  "Also stop with": "也可用此鍵停止",
+  "Yes and no": "是與否",
+  Enter: "Enter",
+  "Esc always stops everything. That can’t be changed.":
+    "Esc 一律會停止一切，無法更改。",
+  "What the AI sees": "AI 能看到什麼",
+  "Open history": "開啟歷史記錄",
+  "Versions and settings, for a bug report": "用於錯誤回報的版本和設定",
+  "Built on Opensky and Freefall, both under the MIT License. Their notices are in NOTICE.md.":
+    "以 Opensky 和 Freefall 為基礎，兩者皆採用 MIT 授權。聲明見 NOTICE.md。",
+  Today: "今天",
+  Yesterday: "昨天",
+  Earlier: "更早",
+  Look: "查看",
+  Think: "思考",
+  Do: "執行",
+  "Wait for you": "等待你",
+  "Nothing matches your search.": "沒有相符的結果。",
+  "No tasks yet": "還沒有任務",
+  "{seconds} s of it waiting for you": "其中 {seconds} 秒在等待你",
+  "Replay as a dry run": "以試運行方式重播",
+  "Type {count} characters": "輸入 {count} 個字元",
+  "Drawing on the screen is off in Settings.": "已在設定中關閉螢幕繪製。",
 };
 
 const translations = {

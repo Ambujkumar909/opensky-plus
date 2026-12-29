@@ -34,6 +34,14 @@ const tree = (name) =>
   parsers.babel.parse(fs.readFileSync(path.join(app, name), "utf8"), {})
     .program;
 
+// Small builders that translate what they get, and lists of words to translate.
+const builders = { lab: [0], switches: [1, 2], keysRow: [1, 3] };
+const lists = {
+  "panes.js": ["panes"],
+  "past.js": ["how", "clocks", "modeNames"],
+  "box.js": ["modeWords"],
+  "tracker.js": ["words"],
+};
 // Passed to tr() as it is written, or shown when a new connection is refused.
 function translated() {
   const found = new Map();
@@ -45,6 +53,18 @@ function translated() {
         (node.type === "NewExpression" && ["Refused", "Busy"].includes(callee))
       )
         for (const value of text(node.arguments[0])) found.set(value, name);
+      if (node.type === "CallExpression" && name === "panes.js")
+        for (const at of builders[callee] || [])
+          for (const value of text(node.arguments[at])) found.set(value, name);
+      if (
+        node.type === "VariableDeclarator" &&
+        lists[name]?.includes(node.id.name)
+      )
+        // Words start with a capital. The rest are names of states and colors.
+        walk(node.init, (part) => {
+          for (const value of text(part))
+            if (/^\p{Lu}/u.test(value)) found.set(value, name);
+        });
     });
   return found;
 }

@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("sky", {
         "next",
         "warm",
         "spoken",
+        "quit",
       ].includes(name)
     )
       ipc.send(name, ...args);
@@ -37,6 +38,7 @@ contextBridge.exposeInMainWorld("sky", {
         "openSetup",
         "memory",
         "history",
+        "box",
       ].includes(name)
     )
       return ipc.invoke(name, ...args);

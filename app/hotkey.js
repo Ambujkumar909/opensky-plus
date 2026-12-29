@@ -93,8 +93,13 @@ async function conflict(value, platform = process.platform, run) {
 const standards = ["Control+Space", "Alt+Space", "Control+Alt+Space"];
 // Holds the one shortcut that opens Jarvis from any app.
 class Hotkey {
-  constructor(globalShortcut, toggle, { platform, run, needsShift } = {}) {
+  constructor(
+    globalShortcut,
+    toggle,
+    { platform, run, needsShift, usual = standards } = {},
+  ) {
     Object.assign(this, { globalShortcut, toggle, platform, run, needsShift });
+    this.usual = usual;
     this.platform ??= process.platform;
     this.current = null;
   }
@@ -107,7 +112,7 @@ class Hotkey {
   }
   async start(saved) {
     const wanted = parse(saved, this.platform) ? [saved] : [];
-    for (const value of [...new Set([...wanted, ...standards])]) {
+    for (const value of [...new Set([...wanted, ...this.usual])]) {
       if (value !== saved && (await conflict(value, this.platform, this.run)))
         continue;
       if (this.register(value)) {
@@ -130,6 +135,14 @@ class Hotkey {
       this.current = null;
       this.lost = true;
     }
+  }
+  // Only for a shortcut that Jarvis can do without.
+  clear(save) {
+    this.resume();
+    save("");
+    this.pause();
+    this.current = null;
+    this.lost = false;
   }
   async change(value, save) {
     const parsed = parse(value, this.platform);

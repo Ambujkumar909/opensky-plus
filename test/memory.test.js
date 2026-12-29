@@ -119,6 +119,38 @@ test("the history keeps lengths, never typed text, and forgets old tasks", (t) =
   assert.match(log, /3\. press enter .*did not finish/);
   assert.match(log, /4\. click at 10, 20 .*not sent/);
   assert.equal(history.log(1), "");
+  // Where the time went: a look, a thought, the step and a question.
+  let clock = 0;
+  t.mock.method(performance, "now", () => clock);
+  history.begin("Timed", "act");
+  history.looking(120);
+  clock += 2000;
+  const done = history.step({ action: "click", x: 1, y: 1 });
+  clock += 100;
+  history.waits(true);
+  clock += 3000;
+  history.waits(false);
+  clock += 50;
+  done();
+  clock += 700;
+  history.step({ action: "scroll", dy: 1 })();
+  history.waits(false);
+  history.end("done");
+  assert.deepEqual(
+    history.list[0].steps.map(({ think, see, ms, waited }) => ({
+      think,
+      see,
+      ms,
+      waited,
+    })),
+    [
+      { think: 2000, see: 120, ms: 3150, waited: 3000 },
+      { think: 700, see: undefined, ms: 0, waited: undefined },
+    ],
+  );
+  history.clear();
+  history.begin("Write to Sam", "act");
+  history.end("done");
   assert.equal(history.find("SAM").length, 1);
   assert.equal(history.find("nobody").length, 0);
   // A request that another one replaces ended there.

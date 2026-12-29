@@ -151,8 +151,10 @@ function loadBar(options = {}) {
     sandbox.window = new EventTarget();
     sandbox.document.addEventListener = () => {};
     get("bar").addEventListener = () => {};
-    const file = path.join(__dirname, "../app/settings.js");
-    vm.runInContext(fs.readFileSync(file, "utf8"), sandbox);
+    for (const name of ["settings.js", "bar-settings.js"]) {
+      const file = path.join(__dirname, "../app", name);
+      vm.runInContext(fs.readFileSync(file, "utf8"), sandbox);
+    }
     // Drawing a page needs everything in it. Opening one is enough here.
     vm.runInContext("go = (next) => (page = next)", sandbox);
   }
@@ -623,6 +625,65 @@ test("silent PCM keeps voice active until the audio stream stalls", async (t) =>
   await ui("reset");
   t.mock.timers.tick(10000);
   assert.equal(sent.length, 2);
+});
+
+test("letting go of the talk keys ends the sentence, then the microphone", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  let stopped = 0;
+  const { ui, processors, sent, submit, get } = loadBar({
+    invoke: async () => ({ rate: 16000, capture: false }),
+    getUserMedia: async () => ({
+      getAudioTracks: () => [{ onended: null }],
+      getTracks: () => [{ stop: () => stopped++ }],
+    }),
+  });
+  t.after(() => ui("reset"));
+  const loud = () => new Int16Array(320).fill(9000).buffer;
+  const speak = () => {
+    processors.at(-1).port.onmessage({ data: loud() });
+    return new Int16Array(sent.at(-1)[1]).some(Boolean);
+  };
+  const settle = () => new Promise(setImmediate);
+  await ui("held", true);
+  await settle();
+  assert.equal(processors.length, 1);
+  assert.equal(speak(), true);
+  // From here on, whatever the microphone hears stays here.
+  await ui("held", false);
+  assert.equal(speak(), false);
+  await ui("status", "Working");
+  await ui("end", { kind: "reply", text: "It’s 3 PM." });
+  assert.equal(stopped, 1);
+  assert.deepEqual(sent.at(-1), ["stop", "said"]);
+  // The answer stays, and nothing listens any more.
+  assert.equal(get("sheet").hidden, false);
+  assert.equal(get("stop").hidden, true);
+  const before = sent.length;
+  t.mock.timers.tick(60000);
+  assert.equal(sent.length, before);
+
+  // Nobody said anything.
+  await ui("held", true);
+  await settle();
+  await ui("held", false);
+  for (let i = 0; i < 9; i++) {
+    speak();
+    t.mock.timers.tick(1000);
+  }
+  assert.equal(stopped, 2);
+  assert.deepEqual(sent.at(-1), ["stop", "said"]);
+
+  // Pressed again in time, it goes on listening.
+  await ui("held", true);
+  await settle();
+  await ui("held", false);
+  await ui("held", true);
+  assert.equal(speak(), true);
+  t.mock.timers.tick(4000);
+  assert.equal(stopped, 2);
+  // A conversation that wasn't held keeps its microphone after an answer.
+  await ui("end", { kind: "done", text: "Done" });
+  assert.equal(stopped, 2);
 });
 
 test("only the current worklet can report audio or stop a restarted session", async (t) => {

@@ -23,6 +23,13 @@ const options = {
   hideVaults: flag,
   memory: flag,
   history: flag,
+  // The helper beside the pointer, also while nothing runs.
+  buddy: flag,
+  buddyFollows: flag,
+  // Marks on the screen, and whether the AI's pictures have them.
+  draws: flag,
+  drawingsSeen: flag,
+  pointerPace: (value) => ["slow", "normal", "fast"].includes(value),
   speakReplies: flag,
   speakVoice: (value) => typeof value === "string" && value.length <= 300,
   speakRate: (value) => [0.8, 1, 1.25].includes(value),

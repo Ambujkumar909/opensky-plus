@@ -13,6 +13,12 @@
   </head>
   <body>
     <main id="bar" class="surface">
+      <header id="top" hidden>
+        <img src="../assets/icon.svg" alt="" title="Drag to move Jarvis" />
+        <b>Jarvis</b>
+        <span id="state" role="status"></span>
+        <button id="open-settings" type="button" class="rnd"></button>
+      </header>
       <form id="command">
         <img src="../assets/icon.svg" alt="" title="Drag to move Jarvis" />
         <canvas id="wave" hidden></canvas>
@@ -60,6 +66,7 @@
           hidden
         ></button>
       </form>
+      <section id="box" hidden></section>
       <section id="sheet" hidden></section>
       <section id="settings" hidden></section>
     </main>
@@ -72,5 +79,7 @@
     <script src="screen-sample.js"></script>
     <script src="bar.js"></script>
     <script src="settings.js"></script>
+    <script src="bar-settings.js"></script>
+    <script src="box.js"></script>
   </body>
 </html>
