@@ -4,7 +4,6 @@ const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 const {
   discover,
-  localSetup,
   endpoint,
   ready,
   WhisperUnavailable,
@@ -54,99 +53,6 @@ test("Whisper health checks distinguish connection, timeout and readiness failur
       },
     );
   }
-});
-
-test("setup verifies local vision metadata and prefers the tested small model", async () => {
-  const checked = [];
-  const result = await localSetup(async (url, options) => {
-    assert.equal(new URL(url).hostname, "127.0.0.1");
-    assert.equal(options.redirect, "error");
-    if (url.endsWith("/health")) return ok({ status: "ok" });
-    if (url.endsWith("/v1/models")) return studio();
-    if (url.endsWith("/api/tags"))
-      return ok({
-        models: [
-          { name: "text" },
-          { name: "vision:cloud" },
-          { name: "qwen3-vl:4b-instruct" },
-          { name: "qwen3-vl:2b-instruct" },
-        ],
-      });
-    assert(url.endsWith("/api/show"));
-    const { model } = JSON.parse(options.body);
-    checked.push(model);
-    return ok({ capabilities: model === "text" ? [] : ["vision"] });
-  });
-  assert.equal(checked.length, 3);
-  assert(!checked.includes("vision:cloud"));
-  assert.deepEqual(result, {
-    speech: true,
-    ollama: "qwen3-vl:2b-instruct",
-    studio: "Qwen 4+test",
-  });
-});
-
-test("setup finds the fifth Ollama model and stops after its batch", async () => {
-  const models = Array.from({ length: 100 }, (_, i) => ({
-    name: "model-" + i,
-  }));
-  let active = 0,
-    peak = 0;
-  const checked = [];
-  const result = await localSetup(async (url, options) => {
-    if (url.endsWith("/api/tags")) return ok({ models });
-    if (!url.endsWith("/api/show")) throw Error("offline");
-    const { model } = JSON.parse(options.body);
-    checked.push(model);
-    peak = Math.max(peak, ++active);
-    await tick();
-    active--;
-    if (model === "model-0") throw Error("unavailable");
-    if (model === "model-1")
-      return ok({ capabilities: ["vision"], remote_model: "remote" });
-    return ok({
-      capabilities: model === "model-4" ? ["vision"] : ["completion"],
-    });
-  });
-  assert.equal(result.ollama, "model-4");
-  assert(peak <= 4);
-  assert.deepEqual(
-    checked,
-    models.slice(0, 8).map((m) => m.name),
-  );
-});
-
-test("setup stops checking Ollama models when the metadata deadline expires", async (t) => {
-  const deadline = new AbortController();
-  t.mock.method(AbortSignal, "timeout", () => deadline.signal);
-  let checked = 0;
-  const result = await localSetup(async (url) => {
-    if (url.endsWith("/api/tags"))
-      return ok({ models: Array.from("abcdefgh", (name) => ({ name })) });
-    if (!url.endsWith("/api/show")) throw Error("offline");
-    checked++;
-    await tick();
-    deadline.abort();
-    throw Error("timeout");
-  });
-  assert.equal(result.ollama, "");
-  assert.equal(checked, 4);
-});
-
-test("setup never suggests remote Ollama tags or a text-only model", async () => {
-  const result = await localSetup(async (url, options) => {
-    if (url.endsWith("/v1/models")) return studio(false);
-    if (url.endsWith("/api/tags"))
-      return ok({ models: [{ name: "proxy" }, { name: "plain" }] });
-    if (url.endsWith("/api/show"))
-      return ok(
-        JSON.parse(options.body).model === "proxy"
-          ? { capabilities: ["vision"], remote_host: "https://example.org" }
-          : { capabilities: ["completion"] },
-      );
-    throw Error("offline");
-  });
-  assert.deepEqual(result, { speech: false, ollama: "", studio: "" });
 });
 
 function callbacks(events) {

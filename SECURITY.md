@@ -151,7 +151,7 @@ Windows of common password managers and the system’s password prompts are pain
 
 Jarvis decides on this computer, using:
 
-- the name of the button or link, in 16 languages
+- the name of the button or link, in 16 languages, also when it’s written with lookalike letters, symbols or hidden marks. A name that isn’t shared with an AI, such as one with a mail address in it, still counts here: only “pay” or “send” is kept, not the name. Where two controls overlap, either of them can make it ask
 - the app in front. Return runs a command in a terminal, or in an editor that has one, and sends a message in a chat app. If Jarvis can’t tell which app it is, as with a Mac program that has no app ID, it asks before Return
 - the key, such as Delete in File Explorer or Command + Delete. Return and Space press the button that has the keyboard, so its name counts too
 - whether the box that gets the text is a password box, if the app says so. The question then shows only how many characters there are

@@ -145,39 +145,6 @@ async function ready(name, request = fetch, signal) {
     );
   }
 }
-// Only probe metadata when someone asks for a local recommendation. Listing
-// tags alone cannot tell us whether a model is installed and vision-capable.
-async function localSetup(request = fetch) {
-  const [ollama, studio, speech] = await Promise.all([
-    discover("ollama", request, false),
-    discover("studio", request, false),
-    whisperReady(request),
-  ]);
-  const preferred = ["qwen3-vl:2b-instruct", "qwen3-vl:4b-instruct"];
-  const tags = [
-    ...new Set([
-      ...preferred.filter((id) => ollama.models.includes(id)),
-      ...ollama.models,
-    ]),
-  ];
-  // Keep the original concurrency and time budget across all batches.
-  const deadline = AbortSignal.timeout(probeTimeout);
-  const batchSize = 4;
-  let model;
-  for (let i = 0; i < tags.length && !deadline.aborted; i += batchSize) {
-    const batch = tags.slice(i, i + batchSize);
-    const checked = await Promise.allSettled(
-      batch.map((id) => verifyOllama(id, request, deadline)),
-    );
-    model = batch.find((_, i) => checked[i].status === "fulfilled");
-    if (model) break;
-  }
-  return {
-    speech,
-    ollama: model || "",
-    studio: studio.models[0] || "",
-  };
-}
 function whisperReady(request) {
   return ready("whisper", request).then(
     () => true,
@@ -818,7 +785,6 @@ module.exports = {
   ready,
   whisperReady,
   discover,
-  localSetup,
   studioModel,
   verifyOllama,
   transcribe,

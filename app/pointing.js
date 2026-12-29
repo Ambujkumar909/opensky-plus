@@ -245,17 +245,9 @@ function closeLabelWorker() {
   pool = null;
 }
 
-// Find one target on a frame. The demo recorder uses this directly.
-function readLabel(frame, target, signal, read = readWords) {
-  return read(frame, signal).then(
-    (r) => r && matchLabel(r.words, target, r.width, r.height),
-  );
-}
-
 module.exports = {
   matchLabel,
   readWords,
-  readLabel,
   LabelPool,
   closeLabelWorker,
 };

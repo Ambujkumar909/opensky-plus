@@ -1045,29 +1045,6 @@ test("Google pointing fragments read the frame's words once", async (t) => {
   assert.equal(reads, 3);
   assert.equal(bot.ocr, undefined);
 });
-test("readLabel matches one target on a frame's words", async () => {
-  const { readLabel } = require("../app/pointing");
-  const words = [
-    {
-      text: "Play",
-      confidence: 0.9,
-      flags: 3,
-      rect: { left: 0, right: 30, top: 30, bottom: 50 },
-    },
-  ];
-  const read = async (frame, signal) => {
-    assert.equal(frame, blue);
-    assert.equal(signal, "signal");
-    return { words, width: 100, height: 200 };
-  };
-  assert.deepEqual(await readLabel(blue, "the play button", "signal", read), {
-    x: 150,
-    y: 200,
-  });
-  assert.equal(await readLabel(blue, "pause", "signal", read), null);
-  assert.equal(await readLabel(blue, "play", "signal", async () => null), null);
-  assert.equal(await readLabel("", "play"), null);
-});
 test("OpenRouter uses its existing key and Google uses a separate key", () => {
   const storage = {
     isEncryptionAvailable: () => true,

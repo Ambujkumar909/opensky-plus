@@ -48,22 +48,11 @@ Each feature has the same parts, so you can jump to the one you need.
 | ------------------ | ---------------------------------------------------------------------- |
 | The opening        | What it’s for and how it works, in plain words                         |
 | **Rules**          | What must stay true. Each rule has a short name, such as **ASK-3**     |
-| **Screens**        | What people see. The word below each picture is its name in the design |
 | **Code and tests** | Where to look when you change it                                       |
 
 **Use the rule names.** “This breaks ASK-3” in a bug report or a review is quicker than explaining the whole thing again. A name never changes its meaning. If a rule goes away, its number isn’t used again.
 
-The pictures come from the design prototype, which the app follows. They use sample data.
-
-Some topics have their own document, and this guide links to it instead of repeating it:
-
-| If you want                                       | Read                                       |
-| ------------------------------------------------- | ------------------------------------------ |
-| How things should look and sound                  | DESIGN.md and the parts they’re built from |
-| Every single step, including what happens on “no” | FLOWS.md                                   |
-| Exactly what leaves the computer                  | [SECURITY.md](SECURITY.md)                 |
-| What we’re working on next                        | ROADMAP.md                                 |
-| How to run, change and package it                 | CONTRIBUTING.md                            |
+[SECURITY.md](SECURITY.md) says exactly what leaves the computer, and [GAPS.md](GAPS.md) compares Jarvis with Freefall.
 
 ## Everything at a glance
 
