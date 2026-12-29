@@ -260,3 +260,32 @@ test("a picture doesn't wait where Windows leaves the pointer out", async () => 
   await unseen.read(read);
   assert.deepEqual(log, ["wait", "read"]);
 });
+
+test("in Drive the person's own pointer glides there, clicks and stays", async () => {
+  const d = desk();
+  let moves = 0;
+  d.pointer.drives = () => 4;
+  d.pointer.moved = () => moves++;
+  await d.pointer.borrow(target, fine, () => d.log.push(["click"]));
+  assert.deepEqual(d.at, target);
+  assert.deepEqual(d.log[0], ["move", 133, 90]);
+  assert.deepEqual(d.log.at(-1), ["click"]);
+  assert.equal(moves, 5);
+});
+
+test("in Drive a hand on the mouse on the way stops the click and keeps its place", async () => {
+  const d = desk({
+    hand: (state, count) => count === 2 && (state.at = { x: 0, y: 0 }),
+  });
+  d.pointer.drives = () => 4;
+  let expected = null;
+  d.pointer.moved = () => (expected = { ...d.at });
+  const check = async () => {
+    if (expected && expected.x !== d.at.x) throw Error("Paused");
+  };
+  await assert.rejects(
+    d.pointer.borrow(target, check, () => assert.fail("clicked")),
+    /Paused/,
+  );
+  assert.deepEqual(d.at, { x: 0, y: 0 });
+});

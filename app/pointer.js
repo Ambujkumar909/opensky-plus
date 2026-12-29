@@ -9,8 +9,31 @@ const { setTimeout: wait } = require("node:timers/promises");
 const wheelRest = 100;
 
 class Pointer {
-  constructor({ driver, cursor, toScreen = (p) => p, delay = wait }) {
-    Object.assign(this, { driver, cursor, toScreen, delay });
+  // `drives` says whether Jarvis uses the person's own pointer in the open: it
+  // glides there and stays. `moved` hears about each of these moves.
+  constructor({
+    driver,
+    cursor,
+    toScreen = (p) => p,
+    delay = wait,
+    drives = () => 0,
+    moved = () => {},
+  }) {
+    Object.assign(this, { driver, cursor, toScreen, delay, drives, moved });
+  }
+  async glide(target, check, steps) {
+    const { x, y } = this.cursor();
+    for (let i = 1; i <= steps; i++) {
+      await check();
+      await this.driver.move(
+        this.toScreen({
+          x: Math.round(x + ((target.x - x) * i) / steps),
+          y: Math.round(y + ((target.y - y) * i) / steps),
+        }),
+      );
+      this.moved();
+      await this.delay(12);
+    }
   }
   // Never click in the middle of somebody's drag.
   async free(check) {
@@ -28,7 +51,9 @@ class Pointer {
     const { driver } = this;
     if (!driver.hold) throw Error("Dragging isn’t available on this desktop.");
     await this.free(check);
-    const home = this.toScreen(this.cursor());
+    const steps = this.drives();
+    const home = this.toScreen(steps ? to : this.cursor());
+    if (steps) await this.glide(from, check, steps);
     const [start, end] = [this.toScreen(from), this.toScreen(to)];
     let held = false;
     await driver.move(start);
@@ -45,6 +70,7 @@ class Pointer {
           x: Math.round(start.x + ((end.x - start.x) * i) / count),
           y: Math.round(start.y + ((end.y - start.y) * i) / count),
         });
+        this.moved();
         await this.delay(18);
         await check();
       }
@@ -59,7 +85,8 @@ class Pointer {
         if (held) await driver.haul(start);
       } finally {
         if (held) await driver.drop(start);
-        await driver.move(home);
+        await driver.move(steps && held ? start : home);
+        this.moved();
       }
     }
   }
@@ -67,6 +94,8 @@ class Pointer {
   // `rest` is how long the pointer stays there first.
   async borrow(target, check, act, rest = 15) {
     await this.free(check);
+    const steps = this.drives();
+    if (steps) await this.glide(target, check, steps);
     const home = this.cursor();
     const place = this.toScreen(target);
     // If a drag starts during the loan, let go immediately. Waiting for a
@@ -89,6 +118,7 @@ class Pointer {
         await this.driver.move(place);
         await ready();
       }
+      this.moved();
       await act(place);
       await this.delay(30);
     } finally {
@@ -103,12 +133,13 @@ class Pointer {
       )
         hand.x = hand.y = 0;
       try {
-        await this.driver.move(
-          this.toScreen({
-            x: Math.round(home.x + hand.x),
-            y: Math.round(home.y + hand.y),
-          }),
-        );
+        if (!steps)
+          await this.driver.move(
+            this.toScreen({
+              x: Math.round(home.x + hand.x),
+              y: Math.round(home.y + hand.y),
+            }),
+          );
       } catch {
         // Windows moves it for nobody while an app that runs as administrator
         // is in front, and the click can have opened one. The step still worked.

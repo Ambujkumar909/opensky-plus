@@ -1778,3 +1778,25 @@ test("practice and guide mode send nothing, whatever a model asks for", async ()
         assert.deepEqual(desk[list], [], platform + mode + list);
     }
 });
+
+test("in Drive the pointer stays where Jarvis clicked, and a hand on it pauses", async () => {
+  const go = { ...click, effect: "none" };
+  for (const platform of ["darwin", "win32"]) {
+    const desk = desktop(platform);
+    Object.assign(desk.config, { mode: "drive", reviewMode: "never" });
+    desk.x = 100;
+    await desk.act([go]);
+    assert.equal(desk.clicks.length, 1, platform);
+    // It glided there and didn't go back.
+    assert.ok(desk.moves.length > 5);
+    assert.deepEqual(desk.moves.at(-1), [500, 500]);
+    // Later a hand moves it away, so the next step waits for a new request.
+    desk.x = 540;
+    await assert.rejects(desk.act([go]), /took control/);
+    assert.equal(desk.clicks.length, 1);
+    // Behind the scenes, the same hand changes nothing.
+    desk.config.mode = "act";
+    await desk.act([go]);
+    assert.equal(desk.clicks.length, 2);
+  }
+});

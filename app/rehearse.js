@@ -4,7 +4,10 @@ const { keyNames, visible } = require("./controls/question");
 const { cost } = require("./controls/cost");
 const { marks } = require("./commands");
 
-const modes = ["act", "rehearse", "guide"];
+// “drive” does the same as “act”, but with the person's own pointer in the open.
+// Their hand on the mouse then takes over.
+const modes = ["act", "drive", "rehearse", "guide"];
+const works = (mode) => mode === "act" || mode === "drive";
 const workMode = (value) => (modes.includes(value) ? value : "act");
 
 // How long things take. Only the show, never a safety check.
@@ -115,6 +118,7 @@ async function rehearse(
 // The AI hears this before its first step.
 const rules = {
   act: "",
+  drive: "",
   rehearse:
     "Practice mode is on. Every step you ask for is shown to the person and never sent. The screen will not change. Plan the whole request in one batch as far as you can see it, then finish with a short list of the steps. Never claim that something was done.",
   guide:
@@ -134,4 +138,5 @@ module.exports = {
   rehearse,
   rules,
   workMode,
+  works,
 };

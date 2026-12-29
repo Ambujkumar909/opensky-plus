@@ -1109,12 +1109,7 @@ const korean = {
   "Practice mode · Ask Jarvis…": "연습 모드 · Jarvis에게 물어보기…",
   "Guide mode · Ask Jarvis…": "안내 모드 · Jarvis에게 물어보기…",
   "What it does": "하는 일",
-  "Does what you ask": "요청한 일을 합니다",
-  "Practice: shows each step, does nothing":
-    "연습: 단계만 보여 주고 아무것도 하지 않음",
   "Guide: points, and you do it": "안내: 가리키면 직접 합니다",
-  "Clicks, types and opens things for you.": "대신 클릭하고 입력하고 엽니다.",
-  Practice: "연습",
   Guide: "안내",
   "Shows each step on screen and does nothing.":
     "각 단계를 화면에 보여 주기만 합니다.",
@@ -1198,6 +1193,15 @@ const korean = {
   "Anthropic’s most capable everyday model.":
     "Anthropic의 일상용 모델 중 가장 뛰어난 모델입니다.",
   "Quicker than Opus, and costs less.": "Opus보다 빠르고 비용이 적게 듭니다.",
+  Background: "백그라운드",
+  "Clicks and types for you. Your pointer stays yours.":
+    "대신 클릭하고 입력합니다. 포인터는 그대로 쓸 수 있습니다.",
+  Drive: "직접 조작",
+  "Moves your own mouse. Touch it and Jarvis pauses.":
+    "사용자의 마우스를 직접 움직입니다. 마우스를 건드리면 Jarvis가 멈춥니다.",
+  "Dry run": "연습 실행",
+  "Dry run: shows each step, does nothing":
+    "연습 실행: 단계만 보여 주고 실행하지 않음",
 };
 
 const simplifiedChinese = {
@@ -2259,11 +2263,7 @@ const simplifiedChinese = {
   "Practice mode · Ask Jarvis…": "练习模式 · 问 Jarvis…",
   "Guide mode · Ask Jarvis…": "引导模式 · 问 Jarvis…",
   "What it does": "它做什么",
-  "Does what you ask": "照你说的做",
-  "Practice: shows each step, does nothing": "练习：只展示步骤，不实际操作",
   "Guide: points, and you do it": "引导：它指出，你来做",
-  "Clicks, types and opens things for you.": "替你点击、输入和打开。",
-  Practice: "练习",
   Guide: "引导",
   "Shows each step on screen and does nothing.":
     "在屏幕上展示每一步，但什么都不做。",
@@ -2345,6 +2345,14 @@ const simplifiedChinese = {
   "Anthropic’s most capable everyday model.":
     "Anthropic 日常使用中能力最强的模型。",
   "Quicker than Opus, and costs less.": "比 Opus 更快，费用更低。",
+  Background: "后台",
+  "Clicks and types for you. Your pointer stays yours.":
+    "替你点击和输入，指针仍归你使用。",
+  Drive: "接管",
+  "Moves your own mouse. Touch it and Jarvis pauses.":
+    "移动你自己的鼠标。碰一下鼠标，Jarvis 就会暂停。",
+  "Dry run": "试运行",
+  "Dry run: shows each step, does nothing": "试运行：只展示步骤，不执行",
 };
 
 const traditionalChinese = {
@@ -3407,11 +3415,7 @@ const traditionalChinese = {
   "Practice mode · Ask Jarvis…": "練習模式 · 問 Jarvis…",
   "Guide mode · Ask Jarvis…": "引導模式 · 問 Jarvis…",
   "What it does": "它做什麼",
-  "Does what you ask": "照你說的做",
-  "Practice: shows each step, does nothing": "練習：只展示步驟，不實際操作",
   "Guide: points, and you do it": "引導：它指出，你來做",
-  "Clicks, types and opens things for you.": "替你點按、輸入和打開。",
-  Practice: "練習",
   Guide: "引導",
   "Shows each step on screen and does nothing.":
     "在螢幕上展示每一步，但什麼都不做。",
@@ -3493,6 +3497,14 @@ const traditionalChinese = {
   "Anthropic’s most capable everyday model.":
     "Anthropic 日常使用中能力最強的模型。",
   "Quicker than Opus, and costs less.": "比 Opus 更快，費用更低。",
+  Background: "背景",
+  "Clicks and types for you. Your pointer stays yours.":
+    "替你點擊和輸入，指標仍由你使用。",
+  Drive: "接管",
+  "Moves your own mouse. Touch it and Jarvis pauses.":
+    "移動你自己的滑鼠。碰一下滑鼠，Jarvis 就會暫停。",
+  "Dry run": "試運行",
+  "Dry run: shows each step, does nothing": "試運行：只顯示步驟，不執行",
 };
 
 const translations = {

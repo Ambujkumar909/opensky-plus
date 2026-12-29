@@ -158,6 +158,7 @@ const {
   paceOf,
   rehearse,
   rules,
+  works,
   workMode,
 } = require("./rehearse");
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
@@ -739,6 +740,7 @@ const guard = new Guard({
         signal: proposal.signal,
       });
     // The click on Allow belongs to the review. Subsequent input still pauses.
+    driven = null;
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();
     return allowed && { clicks: +clicked, strokes: pressed };
@@ -2004,6 +2006,7 @@ async function followedStep(action, { hand, atApp }) {
   return false;
 }
 function cancel({ keepWarm = true } = {}) {
+  driven = null;
   clearThinkingBar();
   browser.cancel();
   // Words can interrupt before we know the whole command.
@@ -2056,6 +2059,7 @@ function listeningTip() {
 const ranHere = (request) =>
   !!request && (request.number !== undefined || isWorkflow(request.text));
 function finish(message, kind = "done") {
+  driven = null;
   history?.end(["reply", "note"].includes(kind) ? "done" : kind);
   clearThinkingBar();
   const here =
@@ -2122,7 +2126,20 @@ const pointer = new Pointer({
     windows ? driver.cursorPixels() : screen.getCursorScreenPoint(),
   toScreen:
     linux && !compositor ? (p) => screen.dipToScreenPoint(p) : undefined,
+  drives: () =>
+    ownPointer && workMode(config.mode) === "drive"
+      ? { careful: 40, normal: 16, fast: 8 }[paceName(config)]
+      : 0,
+  moved() {
+    if (!pointer.drives()) return;
+    driven = watchMovement(config.pointerMode);
+    driven(screen.getCursorScreenPoint());
+  },
 });
+// In Drive, a hand on the mouse takes over once Jarvis has moved it.
+let driven = null;
+const tookWheel = () =>
+  !!pointer.drives() && !!driven?.(screen.getCursorScreenPoint());
 const tookMouse = (from, to) =>
   !ownPointer && movedDuringAction(config.pointerMode, from, to);
 // When the person last moved the shared pointer, as far as we saw.
@@ -2199,7 +2216,7 @@ function arm() {
         }
         if (bar.isDestroyed()) return disarm();
         typing = driver.typing() || typedDuringVoice();
-        if (typing && ownPointer && !bar.isFocused()) {
+        if (typing && !pointer.drives() && ownPointer && !bar.isFocused()) {
           // Keep following the request, but reserve the keyboard for the
           // person until the turn ends, including gaps between keystrokes.
           const separate =
@@ -2221,7 +2238,7 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      if (failed || typing || bar.isFocused()) {
+      if (failed || typing || tookWheel() || bar.isFocused()) {
         // A local lookup can still be waiting before a client exists.
         if (live) live.interrupt();
         else cancel();
@@ -2719,7 +2736,7 @@ async function screenForInput(signal) {
   )
     throw Error("Paused · You took control");
   if (now.strokes !== before.strokes || driver.typing()) {
-    if (!voice) throw Error("Paused · You took control");
+    if (!voice || pointer.drives()) throw Error("Paused · You took control");
     guard.concurrent = true;
   }
   return away;
@@ -2762,7 +2779,10 @@ async function rehearsal(steps, mode, signal, token) {
 async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
   checkCapture?.();
   if (windowOnly.active) scopedBatch(steps);
-  if (typedDuringVoice()) guard.concurrent = true;
+  if (typedDuringVoice()) {
+    if (pointer.drives()) throw Error("Paused · You took control");
+    guard.concurrent = true;
+  }
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -2773,7 +2793,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     if (!ready) throw Error("Paused · You took control");
   }
   const mode = workMode(config.mode);
-  if (mode !== "act") {
+  if (!works(mode)) {
     acted = false;
     // Nothing it saved was ever tried.
     if (lesson && !lesson.editor) lesson.failed = true;
@@ -2856,6 +2876,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     if (token !== epoch) throw Error("Cancelled");
     if (
       (steering && tookMouse(last, current)) ||
+      tookWheel() ||
       bar.isFocused() ||
       (driver.typing() && !background && (physical || !guard.concurrent))
     )
@@ -2894,7 +2915,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const pointerInput = a.includes("click") || a === "scroll";
     physical =
       pointerInput || ["press", "type", "move", "open", "drag"].includes(a);
-    if (voice && ownPointer && driver.typing()) guard.concurrent = true;
+    if (voice && ownPointer && !pointer.drives() && driver.typing())
+      guard.concurrent = true;
     // Without a place, it means where the person is pointing.
     if (!ownPointer && pointerInput && s.x == null) {
       await pointerRests(check);
@@ -3919,7 +3941,7 @@ function runWorkflow(input, voice, failed) {
   })
     .then((said) => {
       const mode = workMode(config.mode);
-      return mode === "act" ? said : tr(notes[mode]);
+      return works(mode) ? said : tr(notes[mode]);
     })
     .catch((error) => {
       failed?.();
@@ -4023,7 +4045,7 @@ async function runBrowser(command) {
     if (command.action === "invalid")
       return finish(tr(browserMessage("refused")), "reply");
     const mode = workMode(config.mode);
-    if (mode !== "act" && command.action !== "close")
+    if (!works(mode) && command.action !== "close")
       return finish(tr(notes[mode]), "note");
     if (command.action === "open") await browser.open(command.url, { signal });
     else if (command.action === "close") browser.close();

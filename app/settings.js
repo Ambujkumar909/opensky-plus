@@ -30,8 +30,9 @@ const languageName = (id) => {
   return entry?.native || entry?.label || tr("Automatic");
 };
 const modeNames = {
-  act: "Does what you ask",
-  rehearse: "Practice: shows each step, does nothing",
+  act: "Background",
+  drive: "Drive",
+  rehearse: "Dry run: shows each step, does nothing",
   guide: "Guide: points, and you do it",
 };
 const askNames = {
@@ -627,12 +628,18 @@ const pages = {
         [
           {
             value: "act",
-            title: tr("Does what you ask"),
-            detail: tr("Clicks, types and opens things for you."),
+            title: tr("Background"),
+            detail: tr("Clicks and types for you. Your pointer stays yours."),
+          },
+          // Linux has one pointer, which Jarvis always moves in the open.
+          prefs.platform !== "linux" && {
+            value: "drive",
+            title: tr("Drive"),
+            detail: tr("Moves your own mouse. Touch it and Jarvis pauses."),
           },
           {
             value: "rehearse",
-            title: tr("Practice"),
+            title: tr("Dry run"),
             detail: tr("Shows each step on screen and does nothing."),
           },
           {
@@ -640,7 +647,7 @@ const pages = {
             title: tr("Guide"),
             detail: tr("Points at the next thing. You do the clicking."),
           },
-        ],
+        ].filter(Boolean),
         prefs.mode,
         attempt((mode) => set("mode", mode)),
       ),
@@ -793,8 +800,8 @@ const pages = {
           prefs.screens.find((s) => s.selected)?.id,
           attempt((id) => set("workScreen", id)),
         ),
-      // Linux shares the pointer, so movement there can pause a task.
-      prefs.platform === "linux" &&
+      // Where Jarvis moves the person's own pointer, a hand on it can pause.
+      (prefs.platform === "linux" || prefs.mode === "drive") &&
         row(
           tr("Pause when I move the mouse"),
           "",
