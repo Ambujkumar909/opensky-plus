@@ -787,6 +787,8 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
+      section("memory", tr("Memory"), tr(prefs.memory ? "On" : "Off")),
+      section("history", tr("History"), tr(prefs.history ? "On" : "Off")),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
@@ -845,6 +847,138 @@ const pages = {
       ),
     ];
   },
+  memory() {
+    const list = h("div");
+    const add = h("input.find", {
+      placeholder: tr("For example: I use metric units."),
+      "aria-label": tr("Something to remember"),
+      maxlength: 200,
+      dir: "auto",
+    });
+    const line = (text, name, id) =>
+      row(
+        text,
+        name,
+        btn(
+          "sec",
+          tr("Forget"),
+          quietly(async () =>
+            show(await sky.invoke("memory", "remove", text, id)),
+          ),
+          { "aria-label": tr("Forget “{text}”", { text }) },
+        ),
+      );
+    const show = ({ facts, apps }) => {
+      const lines = [
+        ...facts.map((text) => line(text, "")),
+        ...Object.entries(apps).flatMap(([id, { name, notes }]) =>
+          notes.map((text) => line(text, name, id)),
+        ),
+      ];
+      list.replaceChildren(
+        ...(lines.length ? lines : [tip(tr("Nothing yet."))]),
+      );
+    };
+    const save = quietly(async () => {
+      show(await sky.invoke("memory", "add", add.value));
+      add.value = "";
+    });
+    add.onkeydown = (e) => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      save();
+    };
+    sky.invoke("memory").then(show, fail);
+    return [
+      toggles(
+        tr("Memory"),
+        tr("Say “Remember that…” or “Remember for this app that…”"),
+        prefs.memory,
+        attempt((on) => set("memory", on)),
+      ),
+      add,
+      list,
+      two(
+        btn("pri", tr("Remember"), save),
+        btn(
+          "sec",
+          tr("Forget everything"),
+          quietly(async () => show(await sky.invoke("memory", "clear"))),
+        ),
+      ),
+      tip(
+        tr("Kept on {computer}, and sent to {service} with your requests.", {
+          computer: here(),
+          service: tr(serviceName(prefs.provider)),
+        }),
+      ),
+    ];
+  },
+  history() {
+    const list = h("div");
+    const find = h("input.find", {
+      placeholder: tr("Search what you asked"),
+      "aria-label": tr("Search what you asked"),
+      dir: "auto",
+    });
+    const show = (tasks) =>
+      list.replaceChildren(
+        ...(tasks.length
+          ? tasks.map((task) =>
+              row(
+                task.text,
+                new Date(task.at).toLocaleString() +
+                  " · " +
+                  tr("{count} steps", { count: task.steps.length }),
+                h(
+                  "div",
+                  null,
+                  btn(
+                    "sec",
+                    tr("Copy log"),
+                    quietly(() => sky.invoke("history", "copy", task.at)),
+                  ),
+                  btn(
+                    "sec",
+                    tr("Practise"),
+                    quietly(async () => {
+                      await sky.invoke("history", "practice", task.at);
+                      closeSettings();
+                    }),
+                  ),
+                ),
+              ),
+            )
+          : [tip(tr("Nothing yet."))]),
+      );
+    const look = () =>
+      sky.invoke("history", "find", find.value).then(show, fail);
+    find.oninput = look;
+    look();
+    return [
+      toggles(
+        tr("History"),
+        tr("What you asked and which steps followed"),
+        prefs.history,
+        attempt((on) => set("history", on)),
+      ),
+      find,
+      list,
+      two(
+        btn(
+          "sec",
+          tr("Clear history"),
+          quietly(async () => show(await sky.invoke("history", "clear"))),
+        ),
+      ),
+      tip(
+        tr(
+          "Stays on {computer} for 30 days. Typed text is never kept, only its length.",
+          { computer: here() },
+        ),
+      ),
+    ];
+  },
   updates() {
     return [
       row("Deskling " + prefs.version, prefs.updateProgress, ""),
@@ -884,6 +1018,8 @@ const titles = {
   commands: ["What you can say", "more"],
   instructions: ["Instructions", "more"],
   updates: ["Updates", "more"],
+  memory: ["Memory", "more"],
+  history: ["History", "more"],
 };
 
 let recording;
@@ -1082,7 +1218,7 @@ function applyPrefs(next) {
   if (
     !page ||
     recording ||
-    ["instructions", "models", "language"].includes(page)
+    ["instructions", "models", "language", "memory", "history"].includes(page)
   )
     return;
   const top = $("settings").scrollTop;

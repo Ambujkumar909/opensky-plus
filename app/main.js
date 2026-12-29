@@ -171,6 +171,8 @@ const {
   settledWindow,
 } = require("./controls/front");
 const { askedFor, isAddress, shown } = require("./address");
+const { History } = require("./history");
+const { Memory, memoryCommand } = require("./memory");
 const { isVault, paint, takeCovered, vaultAreas } = require("./vaults");
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
@@ -373,7 +375,25 @@ const trace = (text, values) => {
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
   acted = false;
+// Both are set once the app knows its folder.
+let memory, history;
+// Words for the memory, from the person's own typing or voice. Null if it was
+// something else.
+function toMemory(text) {
+  const command = memory && memoryCommand(text);
+  if (!command) return null;
+  if (command.action === "show") return ui("open", "memory") ?? "";
+  if (config.memory === false) return tr("Memory is off in Settings.");
+  const app = command.app ? frontApp() : null;
+  if (command.app && !app?.id) return tr("I can’t tell which app you mean.");
+  return memory.add(command.text, app)
+    ? app
+      ? tr("Remembered for {app}.", { app: app.name })
+      : tr("Remembered.")
+    : tr("That looks like a password or a number, so I didn’t keep it.");
+}
 function rememberRequest(text) {
+  if (config.history !== false) history?.begin(text, workMode(config.mode));
   request = {
     text,
     number: numberCommand(text, numbers.active, config.language),
@@ -934,6 +954,8 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    memory: config.memory !== false,
+    history: config.history !== false,
     hideVaults: config.hideVaults !== false,
     canHideVaults: !linux,
     speakReplies: config.speakReplies === true,
@@ -1018,6 +1040,28 @@ setupHandler("set", (event, name, value) => {
   )
     throw Error("That setting couldn’t be changed.");
   return change(name, value);
+});
+handle("memory", (action, text, id) => {
+  if (action === "add") {
+    if (typeof text !== "string" || !memory.add(text))
+      throw Error(
+        "That looks like a password or a number, so I didn’t keep it.",
+      );
+  } else if (action === "remove") memory.remove(text, id);
+  else if (action === "clear") memory.clear();
+  return memory.data;
+});
+handle("history", (action, value) => {
+  if (action === "copy") return clipboard.writeText(history.log(value));
+  if (action === "clear") history.clear();
+  // Shown in the bar for the person to send, never sent by itself.
+  if (action === "practice") {
+    const task = history.list.find(({ at }) => at === value);
+    if (!task) return;
+    change("mode", "rehearse");
+    return ui("draft", task.text);
+  }
+  return history.find(action === "find" ? value : "");
 });
 handle("account", (login) => account(login === true));
 handle("checkUpdates", checkForUpdates);
@@ -1966,6 +2010,7 @@ function cancel({ keepWarm = true } = {}) {
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
+  history?.end("stopped");
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
   candidate = undefined;
@@ -2005,6 +2050,7 @@ function listeningTip() {
 const ranHere = (request) =>
   !!request && (request.number !== undefined || isWorkflow(request.text));
 function finish(message, kind = "done") {
+  history?.end(["reply", "note"].includes(kind) ? "done" : kind);
   clearThinkingBar();
   const here =
     lesson || request === null || (!request && voice) || ranHere(request);
@@ -2573,12 +2619,13 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
   const token = (executing = epoch);
+  const progress = { index: 0, result: "" };
+  const logged = () => progress.logged?.();
   countInput();
   try {
     const hiding = hideThinkingBar();
     if (hiding) await hiding;
     if (token !== epoch || reviewing()) throw Error("Cancelled");
-    const progress = { index: 0, result: "" };
     try {
       return await execute(
         steps,
@@ -2589,6 +2636,7 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
       );
     } catch (error) {
       // Only an AI that looks at the result can decide again.
+      progress.logged?.(false);
       const ai = !localOnly && !resolveStep && checkCapture;
       const again = ai && token === epoch && !reviewing();
       const ran = steps.slice(0, progress.index);
@@ -2598,6 +2646,7 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
       return [progress.result, said].filter(Boolean).join(" ");
     }
   } finally {
+    logged();
     if (executing === token) executing = undefined;
   }
 }
@@ -2690,6 +2739,7 @@ async function rehearsal(steps, mode, signal, token) {
     tr,
     front: () => guard.front(),
     field: () => field,
+    log: (step) => history?.step(step, false),
     find: ({ x, y }) => hit(items, x, y),
     show: async (step, alone) => {
       still();
@@ -2818,7 +2868,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     return true;
   };
   for (const [index, step] of steps.entries()) {
-    Object.assign(progress, { index, result });
+    progress.logged?.();
+    Object.assign(progress, { index, result, logged: history?.step(step) });
     await soundsClear(signal);
     away = background = physical = false;
     if (steering) watchPointer(last);
@@ -3433,6 +3484,18 @@ function connect() {
         beforeNextStep = showStop();
     }, 600);
   }
+  // Read again for each request, because the app in front can be another one.
+  const wishes = () =>
+    [
+      languageInstructions(config.language),
+      config.preferences,
+      rules[workMode(config.mode)],
+      config.memory !== false && memory?.context(frontApp()),
+      windowOnly.active &&
+        "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
+    ]
+      .filter(Boolean)
+      .join("\n");
   const client = new Client(key, {
     prepare,
     tr: trace,
@@ -3457,15 +3520,7 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
-    preferences: [
-      languageInstructions(config.language),
-      config.preferences,
-      rules[workMode(config.mode)],
-      windowOnly.active &&
-        "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    preferences: wishes(),
     cancel,
     working: () => busy,
     shortcuts,
@@ -3487,6 +3542,11 @@ function connect() {
       if (browserCommand(text)) {
         request = undefined;
         return tr("Type browser commands in the bar.");
+      }
+      const kept = toMemory(text);
+      if (kept != null) {
+        request = undefined;
+        return kept || tr("Done");
       }
       rememberRequest(text);
       acted = false;
@@ -3641,6 +3701,7 @@ function connect() {
     },
     arm,
   });
+  Object.defineProperty(client, "preferences", { get: wishes });
   return (live = client);
 }
 ipcMain.handle("settings", (event) => {
@@ -4145,6 +4206,11 @@ ipcMain.on("command", (event, input, editor) => {
   if (waylandOnly) return waylandCommand(event, input);
   const handled = manageLearning(input, editor);
   if (handled) return handled;
+  if (memory && memoryCommand(input))
+    // The bar has the keyboard now. The app it's about is the one behind it.
+    return release()
+      .then(() => toMemory(input))
+      .then((kept) => kept && end("note", kept));
   const task = desktopCommand(input);
   if (task) return computerCommand(task);
   const command = browserCommand(input);
@@ -4431,6 +4497,11 @@ else
       } catch {
         console.warn("Could not read preferences. Using defaults.");
       }
+    }
+    if (!waylandOnly) {
+      const own = (name) => path.join(app.getPath("userData"), name);
+      memory = new Memory(own("memory.json"));
+      history = new History(own("history.json"));
     }
     packagedWhisper();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));

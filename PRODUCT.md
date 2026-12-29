@@ -424,6 +424,19 @@ Type `open browser https://example.org/` to open a site in its own window. Type 
 
 **Code and tests.** [Commands](app/browser-commands.js), [browser](app/browser/index.js), [page controls](app/browser/control.js), [approval tests](test/browser-commands.test.js), [browser tests](test/browser.test.js) and [Chromium smoke test](scripts/browser-smoke.js).
 
+## Memory and history
+
+Say or type **“Remember that I use metric units”** or **“Remember for this app that tabs are wide”**. Settings → More → **Memory** shows every line, adds one and forgets one or all of them. Settings → More → **History** lists what you asked in the last 30 days, finds a task by its words, copies its steps, and puts it back in the bar in practice mode.
+
+### Rules
+
+| Rule | What must stay true |
+| --- | --- |
+| **MEM-1** | Only your own command or Settings can add to the memory. An AI, a page and a file can’t. |
+| **MEM-2** | Passwords, codes, keys and long numbers aren’t kept. |
+| **MEM-3** | What is remembered goes to your AI with each request, and notes for an app only while that app is in front. It never approves anything. |
+| **MEM-4** | The history stays on this computer. It never holds typed text, only its length, and of a web address only the site. |
+
 ## Seeing the screen
 
 Your AI needs to see the screen to help with it. Deskling takes a picture of the shared screen when you ask for something and another after each batch of steps. Pictures are reduced to at most 1,440 pixels on the longest side.

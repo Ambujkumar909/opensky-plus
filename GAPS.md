@@ -1,6 +1,6 @@
 # Freefall's features, and where each stands here
 
-Compared from code: Freefall 0.4.0 (its Mac app and its engine, commit `e2644207`) against Opensky 0.9.19, the base of this app. **Seen** means read in Freefall's source. **Inferred** means the source points to it, but nobody here ran it on a Mac. Freefall's look, name and artwork are not copied.
+Compared from code: Freefall 0.4.0 (its Mac app and its engine, commit `e2644207`) against Opensky 0.9.19, the base of this app. **Seen** means read in Freefall's source. **Inferred** means the source points to it, but nobody here ran it on a Mac. The aim is a full match, screens and settings included, on Windows and Mac. Its MIT licence allows that with its notice kept. Two things stay different: this app has its own name, icon and logo, and where it is already safer than Freefall, it stays safer.
 
 State: **there** (Opensky already had it), **built** (added here, with tests), **partial**, **missing**, **left out** (with the reason).
 
@@ -50,9 +50,9 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 | Freefall | Evidence | State | Notes |
 | --- | --- | --- | --- |
 | Custom instructions | seen | there | |
-| Memory: “remember that…” | seen | missing | |
-| Notes for one app | seen | missing | |
-| History, search, copy, replay as a dry run | seen | missing | |
+| Memory: “remember that…” | seen | built | Only the person’s own words are kept |
+| Notes for one app | seen | built | |
+| History, search, copy, replay as a dry run | seen | built | |
 
 ## Models and other programs
 

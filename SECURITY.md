@@ -137,6 +137,10 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), Deskling
 
 Each list gets a new random prefix. The system’s window and control identifiers stay on your computer. Your AI can use one reference for a single click, subject to the usual approvals. Stop, a new view or using that view invalidates the list. Close-ups include no references. Deskling checks the exact control again before sending input. If it can’t confirm the target or activate a referenced button directly, it pauses without trying a coordinate click.
 
+### Memory and history
+
+`memory.json` and `history.json` lie in the app’s data folder, readable only by you. The memory holds up to 12 lines and notes for 10 apps in your own words, and goes to your AI with each request. The history holds up to 200 requests of the last 30 days with their steps, never the typed text, and is never sent. Turn either off or empty it under **Settings → More**.
+
 ### Password managers
 
 Windows of common password managers and the system’s password prompts are painted black in every picture before it is compared, shown or sent. Deskling recognises them by the program’s file name or bundle ID. It reads the list of windows on this computer and keeps nothing. If that list can’t be read, it refuses a picture while a password manager is in front. See [the tests](test/vaults.test.js). A password manager that runs as a browser extension isn’t recognised.

@@ -1157,6 +1157,33 @@ const korean = {
   Dragging: "끄는 중",
   "Dragging isn’t available on this desktop.":
     "이 데스크톱에서는 끌기를 쓸 수 없습니다.",
+  "Memory is off in Settings.": "설정에서 기억이 꺼져 있습니다.",
+  "I can’t tell which app you mean.": "어떤 앱인지 알 수 없습니다.",
+  "Remembered for {app}.": "{app}에 대해 기억했습니다.",
+  "Remembered.": "기억했습니다.",
+  "That looks like a password or a number, so I didn’t keep it.":
+    "암호나 번호처럼 보여서 저장하지 않았습니다.",
+  Memory: "기억",
+  History: "기록",
+  "For example: I use metric units.": "예: 저는 미터법을 씁니다.",
+  "Something to remember": "기억할 내용",
+  Forget: "잊기",
+  "Forget “{text}”": "“{text}” 잊기",
+  "Nothing yet.": "아직 없습니다.",
+  "Say “Remember that…” or “Remember for this app that…”":
+    "“Remember that…” 또는 “Remember for this app that…”이라고 말하세요",
+  Remember: "기억하기",
+  "Forget everything": "모두 잊기",
+  "Kept on {computer}, and sent to {service} with your requests.":
+    "{computer}에 보관하고, 요청과 함께 {service}에 보냅니다.",
+  "Search what you asked": "요청한 내용 검색",
+  "{count} steps": "{count}단계",
+  "Copy log": "로그 복사",
+  Practise: "연습하기",
+  "What you asked and which steps followed": "요청한 내용과 이어진 단계",
+  "Clear history": "기록 지우기",
+  "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
+    "{computer}에 30일간 보관합니다. 입력한 글은 저장하지 않고 길이만 남깁니다.",
 };
 
 const simplifiedChinese = {
@@ -2264,6 +2291,33 @@ const simplifiedChinese = {
   "Drag this": "拖动它",
   Dragging: "正在拖动",
   "Dragging isn’t available on this desktop.": "此桌面不支持拖动。",
+  "Memory is off in Settings.": "记忆已在设置中关闭。",
+  "I can’t tell which app you mean.": "我不确定你指的是哪个应用。",
+  "Remembered for {app}.": "已为 {app} 记住。",
+  "Remembered.": "已记住。",
+  "That looks like a password or a number, so I didn’t keep it.":
+    "这看起来像密码或号码，所以我没有保存。",
+  Memory: "记忆",
+  History: "历史记录",
+  "For example: I use metric units.": "例如：我使用公制单位。",
+  "Something to remember": "要记住的内容",
+  Forget: "忘记",
+  "Forget “{text}”": "忘记“{text}”",
+  "Nothing yet.": "暂无内容。",
+  "Say “Remember that…” or “Remember for this app that…”":
+    "说“Remember that…”或“Remember for this app that…”",
+  Remember: "记住",
+  "Forget everything": "全部忘记",
+  "Kept on {computer}, and sent to {service} with your requests.":
+    "保存在{computer}上，并随你的请求发送给 {service}。",
+  "Search what you asked": "搜索你的请求",
+  "{count} steps": "{count} 个步骤",
+  "Copy log": "复制日志",
+  Practise: "练习",
+  "What you asked and which steps followed": "你的请求及其执行步骤",
+  "Clear history": "清除历史记录",
+  "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
+    "在{computer}上保留 30 天。输入的文字不会保存，只记录长度。",
 };
 
 const traditionalChinese = {
@@ -3372,6 +3426,33 @@ const traditionalChinese = {
   "Drag this": "拖曳它",
   Dragging: "正在拖曳",
   "Dragging isn’t available on this desktop.": "此桌面不支援拖曳。",
+  "Memory is off in Settings.": "記憶已在設定中關閉。",
+  "I can’t tell which app you mean.": "我不確定你指的是哪個 App。",
+  "Remembered for {app}.": "已為 {app} 記住。",
+  "Remembered.": "已記住。",
+  "That looks like a password or a number, so I didn’t keep it.":
+    "這看起來像密碼或號碼，所以我沒有保存。",
+  Memory: "記憶",
+  History: "歷史記錄",
+  "For example: I use metric units.": "例如：我使用公制單位。",
+  "Something to remember": "要記住的內容",
+  Forget: "忘記",
+  "Forget “{text}”": "忘記「{text}」",
+  "Nothing yet.": "尚無內容。",
+  "Say “Remember that…” or “Remember for this app that…”":
+    "說「Remember that…」或「Remember for this app that…」",
+  Remember: "記住",
+  "Forget everything": "全部忘記",
+  "Kept on {computer}, and sent to {service} with your requests.":
+    "保存在{computer}上，並隨你的請求傳送給 {service}。",
+  "Search what you asked": "搜尋你的請求",
+  "{count} steps": "{count} 個步驟",
+  "Copy log": "複製記錄",
+  Practise: "練習",
+  "What you asked and which steps followed": "你的請求及其執行步驟",
+  "Clear history": "清除歷史記錄",
+  "Stays on {computer} for 30 days. Typed text is never kept, only its length.":
+    "在{computer}上保留 30 天。輸入的文字不會保存，只記錄長度。",
 };
 
 const translations = {

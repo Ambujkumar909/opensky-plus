@@ -132,6 +132,20 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     assert.deepEqual(scrolls, [-600, -600]);
     console.log("Learning stops for review and only saves an explicit edit");
 
+    // Memory and history, through the bar and Settings as people use them.
+    const own = (name) => path.join(app.getPath("userData"), name);
+    await send("remember that I use metric units");
+    await check('hint === "Remembered."');
+    await send("remember that my password is hunter2");
+    await check('hint.startsWith("That looks like a password")');
+    assert.match(fs.readFileSync(own("memory.json"), "utf8"), /metric units/);
+    const past = JSON.parse(fs.readFileSync(own("history.json"), "utf8"));
+    assert.ok(
+      past.some(({ steps }) => steps.some((s) => s.action === "scroll")),
+    );
+    assert.ok(!JSON.stringify(past).includes("hunter2"));
+    console.log("Memory keeps what was asked and history keeps the steps");
+
     // Outside its usual mode, no built-in command and no workflow may reach the
     // computer by any route.
     const run = (code) => bar.webContents.executeJavaScript(code);

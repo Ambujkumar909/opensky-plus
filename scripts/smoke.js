@@ -346,6 +346,8 @@ app
       "more",
       "commands",
       "instructions",
+      "memory",
+      "history",
       "updates",
     ]) {
       await open(page);

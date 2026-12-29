@@ -61,7 +61,11 @@ function describe({ action, text, dy, seconds }, item, tr, { secret } = {}) {
 
 // Shows the steps in order and says what became of them. `show` draws a note,
 // `find` names the control at a place and `pause` ends early on Stop.
-async function rehearse(steps, mode, { show, find, pause, tr, front, field }) {
+async function rehearse(
+  steps,
+  mode,
+  { show, find, pause, tr, front, field, log },
+) {
   let shown = 0;
   for (const step of steps) {
     if (/^(?:wait|expect)/.test(step.action)) continue;
@@ -87,6 +91,7 @@ async function rehearse(steps, mode, { show, find, pause, tr, front, field }) {
           ? { x: at.x + at.w / 2, y: at.y + at.h / 2 }
           : { x: 500, y: 400 };
     shown++;
+    log?.(step);
     const note = {
       action: "label",
       x: Math.max(0, Math.min(1000, place.x)),
