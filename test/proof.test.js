@@ -6,6 +6,8 @@ const { join } = require("node:path");
 const { split, quoted, onScreen } = require("../app/proof");
 const { usageOf, meter } = require("../app/usage");
 const { History } = require("../app/history");
+const { run } = require("../app/label-worker");
+const { textsOf } = require("../app/pointing");
 
 test("the last line of an answer is the proof, and only that line", () => {
   for (const [answer, text, seen] of [
@@ -42,9 +44,9 @@ test("a quote has to stand on the screen in one piece", () => {
 
 test("Jarvis looks at names first, then reads the picture, and admits it can't", async () => {
   let reads = 0;
-  const screen = (names, text) => ({
+  const screen = (names, text, closer = null) => ({
     names: async () => names,
-    read: async () => (reads++, text),
+    read: async (near) => (reads++, near ? closer : text && [text]),
   });
   assert.equal(await onScreen("Priya", screen(["Priya Sharma"], "")), true);
   assert.equal(reads, 0);
@@ -52,6 +54,14 @@ test("Jarvis looks at names first, then reads the picture, and admits it can't",
   assert.equal(await onScreen("Priya", screen([], "Chat with Prya")), false);
   assert.equal(!!(await onScreen("Priya", screen([], null))), false);
   assert.equal(await onScreen("", screen(["a"], "a")), false);
+  // A number that stands alone needs a closer look. A sentence doesn't.
+  const alone = screen([], "Calculator 12 x 8 =", ["12 x 8", "96", "7 8 9"]);
+  assert.equal(await onScreen("96", alone), true);
+  assert.equal(await onScreen("97", alone), false);
+  assert.equal(await onScreen("8 96", alone), false);
+  reads = 0;
+  await onScreen("Total of all rows", alone);
+  assert.equal(reads, 1);
 });
 
 test("each service's own numbers add up, and missing ones stay missing", () => {
@@ -122,4 +132,35 @@ test("a paused task goes on as one task, and a late report still counts", (t) =>
   assert.equal(task.from, undefined);
   // Without a task there's nothing to add to.
   assert.doesNotThrow(() => history.spends()({ usage: {} }));
+});
+
+test("the reader looks at every part of a picture and drops what an edge cuts", async () => {
+  const seen = [];
+  const engine = {
+    loadImage: (image) => seen.push(image),
+    getTextBoxes: () => {
+      const { width } = seen.at(-1);
+      return [
+        { text: "96", confidence: 0.9, rect: { left: 50, right: 90 } },
+        {
+          text: "19",
+          confidence: 0.9,
+          rect: { left: width - 30, right: width },
+        },
+        { text: "x", confidence: 0.3, rect: { left: 50, right: 90 } },
+      ];
+    },
+    clearImage() {},
+  };
+  const [width, height] = [1280, 720];
+  const data = new Uint8ClampedArray(width * height * 4);
+  const words = await run(
+    { data, width, height, whole: true, closer: true },
+    async () => engine,
+  );
+  assert.equal(seen.length, 49);
+  // Together the parts cover all of it.
+  assert.equal(words.length, 49);
+  assert.deepEqual([...new Set(textsOf(words))], ["96"]);
+  assert.equal(textsOf(words).length, 49);
 });

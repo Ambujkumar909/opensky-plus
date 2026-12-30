@@ -108,12 +108,13 @@ async function run(job, get = getEngine) {
   let words = [];
   try {
     if (!job.whole) mask(job);
-    instance.loadImage({
-      data: job.data,
-      width: job.width,
-      height: job.height,
-    });
-    words = instance.getTextBoxes("word");
+    for (const part of job.closer ? partsOf(job) : [job]) {
+      const { data, width, height } = part;
+      instance.loadImage({ data, width, height });
+      const found = instance.getTextBoxes("word");
+      if (!job.closer) words = found;
+      else words.push(...found.filter((word) => inside(word, part)));
+    }
   } catch {
     resetEngine();
     words = [];
@@ -123,6 +124,35 @@ async function run(job, get = getEngine) {
     } catch {}
   }
   return words;
+}
+
+// Parts of a picture that overlap by half, so that every short word is whole
+// in one of them.
+const part = { width: 320, height: 180 };
+function* partsOf({ data, width, height }) {
+  const steps = (length, size) =>
+    Array.from(
+      { length: Math.max(1, Math.ceil((2 * length) / size) - 1) },
+      (_, i) => (i * size) / 2,
+    );
+  let number = 0;
+  for (const top of steps(height, part.height))
+    for (const left of steps(width, part.width)) {
+      const w = Math.min(part.width, width - left);
+      const h = Math.min(part.height, height - top);
+      const cut = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) {
+        const from = ((y + top) * width + left) * 4;
+        cut.set(data.subarray(from, from + w * 4), y * w * 4);
+      }
+      yield { data: cut, width: w, height: h, number: ++number };
+    }
+}
+// “96” at the edge can be the end of “1996”.
+function inside(word, { width, number }) {
+  word.part = number;
+  const { left, right } = word.rect;
+  return word.confidence >= 0.6 && left > 3 && right < width - 3;
 }
 
 async function handle(job) {

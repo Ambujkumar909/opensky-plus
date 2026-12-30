@@ -25,6 +25,7 @@ function missing(name, { like = [], complete = true }, tr) {
   if (like.length === 1)
     return new Halt(
       {
+        why: "close",
         title: tr("Did you mean {app}?", { app: like[0].name }),
         text: tr("I found no app called “{name}”, so nothing was opened.", {
           name,
@@ -37,6 +38,7 @@ function missing(name, { like = [], complete = true }, tr) {
   if (like.length)
     return new Halt(
       {
+        why: "close",
         title: tr("Which app do you mean?"),
         text:
           like.map((app) => app.name).join("\n") +
@@ -47,6 +49,7 @@ function missing(name, { like = [], complete = true }, tr) {
     );
   return new Halt(
     {
+      why: "missing",
       title: complete
         ? tr("{app} isn’t installed", { app: named(name) })
         : tr("Couldn’t find {app}", { app: named(name) }),
@@ -63,6 +66,7 @@ function missing(name, { like = [], complete = true }, tr) {
 const needsBrowser = (tr, opened = false) =>
   new Halt(
     {
+      why: "browser",
       title: opened ? tr("Your browser opened") : tr("This needs your browser"),
       text: tr(
         "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.",
@@ -92,7 +96,11 @@ function unasked({ action, text = "" }, { request, front, button }) {
     const here = isPage(text) && isBrowser(front) && !siteOf(text);
     return !here && !may(isPage(text) && text);
   }
-  if (isBrowser(front) || may()) return false;
+  if (may()) return false;
+  // The site of an app that isn't here, typed into the browser that is.
+  const typed = action === "type" && text.trim().replace(/^https?:\/\//i, "");
+  if (typed && siteOf("https://" + typed)) return true;
+  if (isBrowser(front)) return false;
   if (action.includes("click")) return isBrowserName(button);
   return (
     action === "type" &&

@@ -45,12 +45,16 @@ function aiUse({ ai, by }) {
   return [
     tr("{count} AI requests", { count: number(requests) }),
     reported > 0 &&
-      tr("{in} tokens sent, {out} back", {
-        in: number(ai.in ?? 0),
-        out: number(ai.out ?? 0),
-      }),
-    ai.cached > 0 &&
-      tr("{count} of them from the cache", { count: number(ai.cached) }),
+      tr(
+        ai.cached > 0
+          ? "{in} tokens sent ({cached} from the cache), {out} back"
+          : "{in} tokens sent, {out} back",
+        {
+          in: number(ai.in ?? 0),
+          cached: number(ai.cached ?? 0),
+          out: number(ai.out ?? 0),
+        },
+      ),
     cost !== undefined &&
       tr("${cost} charged", { cost: cost.toFixed(cost < 0.01 ? 5 : 3) }),
     reported < requests &&

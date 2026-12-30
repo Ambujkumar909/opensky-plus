@@ -269,3 +269,13 @@ test("a chat in a browser is known by its window title", () => {
   for (const title of ["WhatsApp help | Blog - Google Chrome", "", undefined])
     assert.equal(web.chatIn(title), false, title);
 });
+
+test("Enter in a chat asks before it sends, in the app and in a browser", () => {
+  const { cost } = require("../app/controls/cost");
+  const enter = { action: "press", text: "enter", effect: "none" };
+  const ask = (app) => cost(enter, { app, platform: "win32" });
+  assert.equal(ask({ id: "msedge.exe", chat: true }), "send");
+  assert.notEqual(ask({ id: "msedge.exe", chat: false }), "send");
+  // A search box in the same window is only a question too many.
+  assert.equal(ask({ id: "WhatsApp.exe" }), "send");
+});

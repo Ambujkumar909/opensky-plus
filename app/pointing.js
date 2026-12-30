@@ -164,6 +164,7 @@ class LabelPool {
           height: request.height,
           data: request.data,
           whole: request.whole,
+          closer: request.closer,
         });
       } catch {
         this.dropWorker(true);
@@ -196,8 +197,10 @@ class LabelPool {
     for (const id of [...this.pending.keys()]) this.finish(id, null);
   }
 
-  // A label is white on a colored button. With `whole`, all text is read.
-  read(frame, signal, { whole = false, timeout = this.timeout } = {}) {
+  // A label is white on a colored button. With `whole`, all text is read, and
+  // with `closer`, in small overlapping parts.
+  read(frame, signal, options = {}) {
+    const { whole = false, closer = false, timeout = this.timeout } = options;
     if (!frame || signal?.aborted) return Promise.resolve(null);
     let image;
     try {
@@ -211,7 +214,16 @@ class LabelPool {
       return Promise.resolve(null);
     return new Promise((resolve) => {
       const id = ++this.nextId;
-      const request = { id, resolve, width, height, data, signal, whole };
+      const request = {
+        id,
+        resolve,
+        width,
+        height,
+        data,
+        signal,
+        whole,
+        closer,
+      };
       request.abort = () => this.cancel(id);
       request.timer = setTimeout(() => this.cancel(id), timeout);
       this.pending.set(id, request);
@@ -247,7 +259,16 @@ function closeLabelWorker() {
   pool = null;
 }
 
+// The words of a picture as one text, or as one for each part of it.
+function textsOf(words) {
+  const parts = Map.groupBy(words, ({ part = 0 }) => part);
+  return [...parts.values()].map((all) =>
+    all.map(({ text }) => text).join(" "),
+  );
+}
+
 module.exports = {
+  textsOf,
   matchLabel,
   readWords,
   LabelPool,

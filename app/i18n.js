@@ -1431,10 +1431,38 @@ const korean = {
   "No AI used": "AI를 사용하지 않음",
   "{count} AI requests": "AI 요청 {count}회",
   "{in} tokens sent, {out} back": "보낸 토큰 {in}개, 받은 토큰 {out}개",
-  "{count} of them from the cache": "그중 {count}개는 캐시에서",
   "${cost} charged": "${cost} 청구됨",
   "The service sent no token numbers for {count} of the requests":
     "서비스가 요청 {count}회의 토큰 수를 보내지 않았습니다",
+  "Did it work?": "제대로 되었나요?",
+  Worked: "성공",
+  Failed: "실패",
+  "It worked": "성공했음",
+  Again: "다시",
+  Run: "실행",
+  "Run “{text}”": "“{text}” 실행",
+  "Hold your talk keys, say this, let go, and have people talk on.":
+    "말하기 키를 누른 채 이렇게 말하고 손을 뗀 뒤, 주변 사람들이 계속 이야기하게 하세요.",
+  "Press the microphone, say this, and have people talk on after it.":
+    "마이크를 누르고 이렇게 말한 뒤, 주변 사람들이 계속 이야기하게 하세요.",
+  "Needs the name of a person who knows it’s a test.":
+    "테스트임을 아는 사람의 이름이 필요합니다.",
+  "Name of a person to message": "메시지를 보낼 사람 이름",
+  "{worked} of {run} worked ({percent}%). {seconds} s each on average, {requests} AI requests in all. {left} not run yet.":
+    "{run}개 중 {worked}개 성공({percent}%). 평균 {seconds}초, AI 요청 총 {requests}회. {left}개는 아직 실행하지 않음.",
+  "Nothing was run yet, so there is no result.":
+    "아직 실행한 것이 없어 결과가 없습니다.",
+  "Copy the results": "결과 복사",
+  "Start over": "처음부터 다시",
+  "Run them in order": "순서대로 실행",
+  "Test everyday commands": "일상 명령 테스트",
+  "See how many work on your PC with your AI":
+    "내 PC와 내 AI에서 몇 개가 작동하는지 확인",
+  "Each command runs for real, in this order, with your AI and its limit. A message goes only to the person you name, and Jarvis still asks before it sends.":
+    "각 명령은 이 순서대로 실제로 실행되며 AI 사용 한도를 씁니다. 메시지는 지정한 사람에게만 가며, 보내기 전에 Jarvis가 묻습니다.",
+  Yes: "예",
+  "{in} tokens sent ({cached} from the cache), {out} back":
+    "보낸 토큰 {in}개(캐시에서 {cached}개), 받은 토큰 {out}개",
 };
 
 const simplifiedChinese = {
@@ -2809,10 +2837,37 @@ const simplifiedChinese = {
   "No AI used": "未使用 AI",
   "{count} AI requests": "{count} 次 AI 请求",
   "{in} tokens sent, {out} back": "发送 {in} 个 token，返回 {out} 个",
-  "{count} of them from the cache": "其中 {count} 个来自缓存",
   "${cost} charged": "已收费 ${cost}",
   "The service sent no token numbers for {count} of the requests":
     "服务未提供其中 {count} 次请求的 token 数",
+  "Did it work?": "成功了吗？",
+  Worked: "成功",
+  Failed: "失败",
+  "It worked": "其实成功了",
+  Again: "再次运行",
+  Run: "运行",
+  "Run “{text}”": "运行“{text}”",
+  "Hold your talk keys, say this, let go, and have people talk on.":
+    "按住说话键，说出这句话，松开，然后让旁人继续交谈。",
+  "Press the microphone, say this, and have people talk on after it.":
+    "按一下麦克风，说出这句话，然后让旁人继续交谈。",
+  "Needs the name of a person who knows it’s a test.":
+    "需要一位知道这是测试的人的姓名。",
+  "Name of a person to message": "要发消息的人的姓名",
+  "{worked} of {run} worked ({percent}%). {seconds} s each on average, {requests} AI requests in all. {left} not run yet.":
+    "{run} 个中有 {worked} 个成功（{percent}%）。平均每个 {seconds} 秒，共 {requests} 次 AI 请求。还有 {left} 个未运行。",
+  "Nothing was run yet, so there is no result.": "尚未运行，因此没有结果。",
+  "Copy the results": "复制结果",
+  "Start over": "重新开始",
+  "Run them in order": "按顺序运行",
+  "Test everyday commands": "测试日常命令",
+  "See how many work on your PC with your AI":
+    "看看在你的电脑和 AI 上有多少能成功",
+  "Each command runs for real, in this order, with your AI and its limit. A message goes only to the person you name, and Jarvis still asks before it sends.":
+    "每条命令都会按此顺序真实运行，并使用你的 AI 及其限额。消息只会发给你指定的人，发送前 Jarvis 仍会询问。",
+  Yes: "是",
+  "{in} tokens sent ({cached} from the cache), {out} back":
+    "发送 {in} 个 token（其中 {cached} 个来自缓存），返回 {out} 个",
 };
 
 const traditionalChinese = {
@@ -4188,10 +4243,37 @@ const traditionalChinese = {
   "No AI used": "未使用 AI",
   "{count} AI requests": "{count} 次 AI 請求",
   "{in} tokens sent, {out} back": "傳送 {in} 個 token，傳回 {out} 個",
-  "{count} of them from the cache": "其中 {count} 個來自快取",
   "${cost} charged": "已收費 ${cost}",
   "The service sent no token numbers for {count} of the requests":
     "服務未提供其中 {count} 次請求的 token 數",
+  "Did it work?": "成功了嗎？",
+  Worked: "成功",
+  Failed: "失敗",
+  "It worked": "其實成功了",
+  Again: "再次執行",
+  Run: "執行",
+  "Run “{text}”": "執行「{text}」",
+  "Hold your talk keys, say this, let go, and have people talk on.":
+    "按住說話鍵，說出這句話，放開，然後讓旁人繼續交談。",
+  "Press the microphone, say this, and have people talk on after it.":
+    "按一下麥克風，說出這句話，然後讓旁人繼續交談。",
+  "Needs the name of a person who knows it’s a test.":
+    "需要一位知道這是測試的人的姓名。",
+  "Name of a person to message": "要傳訊息的人的姓名",
+  "{worked} of {run} worked ({percent}%). {seconds} s each on average, {requests} AI requests in all. {left} not run yet.":
+    "{run} 個中有 {worked} 個成功（{percent}%）。平均每個 {seconds} 秒，共 {requests} 次 AI 請求。還有 {left} 個未執行。",
+  "Nothing was run yet, so there is no result.": "尚未執行，因此沒有結果。",
+  "Copy the results": "複製結果",
+  "Start over": "重新開始",
+  "Run them in order": "依序執行",
+  "Test everyday commands": "測試日常指令",
+  "See how many work on your PC with your AI":
+    "看看在您的電腦和 AI 上有多少能成功",
+  "Each command runs for real, in this order, with your AI and its limit. A message goes only to the person you name, and Jarvis still asks before it sends.":
+    "每個指令都會依此順序真實執行，並使用您的 AI 及其限額。訊息只會傳給您指定的人，傳送前 Jarvis 仍會詢問。",
+  Yes: "是",
+  "{in} tokens sent ({cached} from the cache), {out} back":
+    "傳送 {in} 個 token（其中 {cached} 個來自快取），傳回 {out} 個",
 };
 
 const translations = {

@@ -76,6 +76,14 @@ class Desk {
       query: { page: String(page) },
     });
   }
+  // Out of the way while something is tried in the other windows.
+  away(hidden) {
+    const win = this.windows.settings;
+    if (!win || win.isDestroyed()) return;
+    if (hidden) return win.minimize();
+    win.restore();
+    win.show();
+  }
   close() {
     for (const win of this.all()) win.destroy();
   }

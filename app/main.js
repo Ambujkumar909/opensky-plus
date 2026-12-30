@@ -214,14 +214,15 @@ const {
 } = require("./controls/front");
 const { askedFor, isAddress, shown } = require("./address");
 const { History } = require("./history");
+const { everyday, judge: judged, report, score } = require("./everyday");
 const { Memory, clean, memoryCommand } = require("./memory");
 const { isVault, paint, takeCovered, vaultAreas } = require("./vaults");
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { clickPatch, hit, pointTarget, pressedName } = require("./controls/map");
-const { closeLabelWorker, readWords } = require("./pointing");
-const { onScreen, quoted } = require("./proof");
+const { closeLabelWorker, readWords, textsOf } = require("./pointing");
+const { onScreen, pictured } = require("./proof");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
 const {
@@ -426,7 +427,10 @@ let toBar = (...message) => bar.webContents.send(...message);
 let drawing;
 const tracker = new Tracker({
   tr: (text, values) => tr(text, values),
-  ended: (task) => taskEnded(task),
+  ended(task) {
+    taskEnded(task);
+    tested?.ended(task);
+  },
   changed: () => {
     drawing ??= setImmediate(() => {
       drawing = undefined;
@@ -496,6 +500,8 @@ const status = (text) => {
   doingNow = text;
   ui("status", text);
 };
+// The last thing the bar said, for the test of everyday commands.
+let shownLast = {};
 // Show how a request ended: “done”, “reply”, “paused”, “missed” or “notice”.
 function end(kind, data, how) {
   // On a desktop that Jarvis doesn't support, its own dialogs look like the
@@ -512,6 +518,7 @@ function end(kind, data, how) {
       right: { label: tr("OK"), act: "dismiss" },
     };
   }
+  shownLast = kind === "notice" ? data : { text: data };
   ui("end", {
     kind,
     ...(how && { how }),
@@ -696,16 +703,19 @@ function soFar() {
 }
 // What's on the screen in words: first what the apps say about themselves, and
 // then what can be read in the picture. All of it stays on this computer.
-const reader = (frame) => ({
+// It must not take longer than asking the AI would.
+const reading = () =>
+  AbortSignal.any([guard.signal, AbortSignal.timeout(6000)]);
+const reader = (frame, signal = reading()) => ({
   names: async () => {
     const items = await guard.map().catch(() => []);
     const names = items.map(({ name }) => name);
     return [...names, frontApp()?.title].filter(Boolean);
   },
-  read: async () => {
-    const options = { whole: true, timeout: 4000 };
-    const found = await readWords(frame, guard.signal, options);
-    return found && found.words.map(({ text }) => text).join(" ");
+  read: async (closer) => {
+    const options = { whole: true, closer, timeout: 6000 };
+    const found = await readWords(frame, signal, options);
+    return found && textsOf(found.words);
   },
 });
 const primary = () => screen.getPrimaryDisplay();
@@ -1379,11 +1389,14 @@ handle("memory", (action, text, id) => {
 handle("apps", async (action, name) => {
   const own = config.apps ?? [];
   if (action === "add") {
-    const { filePaths } = await dialog.showOpenDialog(bar, {
-      defaultPath: process.env.ProgramFiles,
-      filters: [{ name: tr("Apps"), extensions: ["exe", "lnk"] }],
-      properties: ["openFile", "dontAddToRecent"],
-    });
+    const { filePaths } = await dialog.showOpenDialog(
+      BrowserWindow.getFocusedWindow() ?? bar,
+      {
+        defaultPath: process.env.ProgramFiles,
+        filters: [{ name: tr("Apps"), extensions: ["exe", "lnk"] }],
+        properties: ["openFile", "dontAddToRecent"],
+      },
+    );
     const [file] = filePaths;
     if (!file || !/\.(?:exe|lnk)$/i.test(file)) return null;
     const added = { name: await installed.describe(file), file };
@@ -1398,6 +1411,110 @@ handle("apps", async (action, name) => {
   if (action === "copy")
     clipboard.writeText(apps.map((app) => app.name).join("\n"));
   return { apps, complete: installed.complete };
+});
+// The test of everyday commands. It asks for the same things in the same way as
+// the person would, so every question still comes up.
+let results = {},
+  tested = null;
+const testFile = () => path.join(app.getPath("userData"), "everyday.json");
+function testState() {
+  const { person = "" } = results;
+  return {
+    person,
+    running: tested?.id ?? null,
+    score: score(results),
+    rows: everyday.map(({ id, text, voice }) => ({
+      id,
+      text: text.replace("{person}", person || "…"),
+      voice,
+      needsPerson: text.includes("{person}") && !person,
+      result: results[id] ?? null,
+    })),
+  };
+}
+function keepTest(id, result) {
+  results = { ...results, [id]: result };
+  saveFile(testFile(), JSON.stringify(results));
+  desk?.send("everyday", testState());
+}
+async function runTest(id) {
+  const item = everyday.find((one) => one.id === id);
+  const { person = "" } = results;
+  if (!item || (item.text.includes("{person}") && !person)) return;
+  if (busy || voice || tested || reviewing())
+    throw Error("Jarvis is busy. Ask again when it’s done.");
+  const ended = Promise.withResolvers();
+  // Without words to hear, a spoken one would wait forever.
+  const late = setTimeout(() => ended.resolve(null), 5 * 60000);
+  const test = (tested = { id, ended: ended.resolve });
+  desk.send("everyday", testState());
+  const began = performance.now();
+  clipboard.writeText("");
+  try {
+    // The commands are about the other windows, so this one makes room.
+    desk.away(true);
+    await delay(500);
+    if (!item.voice) {
+      await show({ listen: false });
+      const text = item.text.replace("{person}", person);
+      const last = resumes(text);
+      if (last) takeOffer(last);
+      else {
+        rememberRequest(text);
+        run(text, request.number);
+      }
+    }
+    const task = await ended.promise;
+    await delay(700);
+    const front = frontApp();
+    const picture = await guard.read().catch(() => null);
+    const words = [shownLast.title, shownLast.text].filter(Boolean).join(" ");
+    const ok = !task
+      ? false
+      : await judged(item, {
+          app: front?.id,
+          title: front?.title,
+          why: shownLast.why,
+          clipboard: clipboard.readText(),
+          picture: clipboard.availableFormats().some((f) => /^image/.test(f)),
+          onScreen: (seen) => picture && onScreen(seen, reader(picture)),
+        });
+    const kept = history?.list[0];
+    const same = kept && request && kept.at === request.at;
+    tested = null;
+    keepTest(id, {
+      ok,
+      by: "jarvis",
+      at: Date.now(),
+      ms: same ? kept.ms : Math.round(performance.now() - began),
+      requests: same && !kept.by ? kept.ai?.requests : null,
+      said: words.slice(0, 300),
+    });
+  } finally {
+    clearTimeout(late);
+    if (tested === test) tested = null;
+    desk.away(false);
+    desk.send("everyday", testState());
+  }
+}
+handle("everyday", async (action, value, more) => {
+  if (action === "run") await runTest(value);
+  else if (action === "mark" && results[value])
+    keepTest(value, { ...results[value], ok: more === true, by: "you" });
+  else if (action === "person")
+    keepTest("person", String(value).trim().slice(0, 60));
+  else if (action === "copy")
+    clipboard.writeText(
+      report(
+        results,
+        `Jarvis ${app.getVersion()}, ${serviceName(provider())} ${modelSettings(config, providerEnv)[provider()] ?? ""}`,
+      ),
+    );
+  else if (action === "clear") {
+    results = { person: results.person };
+    saveFile(testFile(), JSON.stringify(results));
+  }
+  return testState();
 });
 handle("history", (action, value) => {
   if (action === "copy") return clipboard.writeText(history.log(value));
@@ -4391,9 +4508,11 @@ function connect(Other) {
       const [before] = pictures;
       const now = await client.frame();
       if (!now || token !== epoch) return false;
+      const signal = reading();
       return (
-        (await onScreen(words, reader(now))) &&
-        !quoted(words, (await reader(before).read()) ?? "")
+        (await onScreen(words, reader(now, signal))) &&
+        !(await pictured(words, reader(before, signal).read)) &&
+        !signal.aborted
       );
     },
     done: (message, proof) => {
@@ -4426,7 +4545,7 @@ function connect(Other) {
         finish(
           tr(message) + "\n\n" + shown,
           "reply",
-          seen ? undefined : "unconfirmed",
+          found ? undefined : "unconfirmed",
         );
       };
       // A workflow stopped at the step it couldn't confirm. That stays so.
@@ -5431,6 +5550,11 @@ else
       const own = (name) => path.join(app.getPath("userData"), name);
       memory = new Memory(own("memory.json"));
       history = new History(own("history.json"));
+      try {
+        results = JSON.parse(fs.readFileSync(testFile(), "utf8"));
+      } catch {
+        // Nobody ran it yet.
+      }
     }
     packagedWhisper();
     openEars();

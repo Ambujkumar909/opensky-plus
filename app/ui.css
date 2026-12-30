@@ -135,6 +135,9 @@ button svg {
   padding: 4px 14px;
   place-items: center;
 }
+.find + .two {
+  margin-top: 10px;
+}
 .two {
   display: flex;
   gap: 10px;

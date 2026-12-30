@@ -142,6 +142,114 @@ function speechRows() {
     ),
   ];
 }
+// About thirty commands to try, one after the other. Each says whether it
+// worked, how long it took and how often it asked the AI.
+let test,
+  goesOn = false;
+const testing = (...args) =>
+  quietly(async () => drawTest(await sky.invoke("everyday", ...args)));
+function resultOf({ result }) {
+  if (!result) return "";
+  const { ok, ms, requests } = result;
+  return [
+    tr(ok == null ? "Did it work?" : ok ? "Worked" : "Failed"),
+    tr("{seconds} s", { seconds: (ms / 1000).toFixed(1) }),
+    requests === 0
+      ? tr("No AI used")
+      : requests && tr("{count} AI requests", { count: requests }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+const spokenHow = {
+  held: "Hold your talk keys, say this, let go, and have people talk on.",
+  pressed: "Press the microphone, say this, and have people talk on after it.",
+};
+function testRow(item) {
+  const { id, text, voice, needsPerson, result } = item;
+  const run = btn("sec", tr(result ? "Again" : "Run"), testing("run", id), {
+    disabled: needsPerson || !!test.running,
+    "aria-label": tr("Run “{text}”", { text }),
+  });
+  const mark = (ok, label) =>
+    btn("sec", tr(label), async () => {
+      await testing("mark", id, ok)();
+      if (goesOn) runNext();
+    });
+  const asks = result && result.ok == null;
+  return row(
+    text,
+    [
+      voice && tr(spokenHow[voice]),
+      needsPerson && tr("Needs the name of a person who knows it’s a test."),
+      test.running === id ? tr("Working") : resultOf(item),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    h(
+      "span.keyrow",
+      null,
+      ...(asks ? [mark(true, "Yes"), mark(false, "No")] : [run]),
+      // It looked in the wrong place, and the person saw it work.
+      !asks && result?.ok === false && mark(true, "It worked"),
+    ),
+    result && !asks && (result.ok ? "ok" : "no"),
+  );
+}
+// Goes on by itself until one needs an answer or somebody's voice.
+async function runNext() {
+  const next = test.rows.find((r) => !r.result && !r.needsPerson && !r.voice);
+  goesOn = !!next && page === "everyday";
+  if (!goesOn) return;
+  await testing("run", next.id)();
+  if (test.rows.find(({ id }) => id === next.id)?.result?.ok != null) runNext();
+}
+function drawTest(next) {
+  test = next;
+  if (page !== "everyday") return;
+  const { run, total, worked, percent, ms, requests } = test.score;
+  const person = h("input.find", {
+    placeholder: tr("Name of a person to message"),
+    "aria-label": tr("Name of a person to message"),
+    maxlength: 60,
+    dir: "auto",
+  });
+  person.value = test.person;
+  person.onchange = () => testing("person", person.value)();
+  $("test").replaceChildren(
+    ...[
+      tip(
+        run
+          ? tr(
+              "{worked} of {run} worked ({percent}%). {seconds} s each on average, {requests} AI requests in all. {left} not run yet.",
+              {
+                worked,
+                run,
+                percent,
+                seconds: (ms / 1000).toFixed(1),
+                requests,
+                left: total - run,
+              },
+            )
+          : tr("Nothing was run yet, so there is no result."),
+      ),
+      person,
+      two(
+        btn("sec", tr("Copy the results"), testing("copy")),
+        btn("sec", tr("Start over"), testing("clear")),
+        goesOn
+          ? btn("pri", tr("Stop"), () => {
+              goesOn = false;
+              drawTest(test);
+            })
+          : btn("pri", tr("Run them in order"), runNext, {
+              disabled: !!test.running,
+            }),
+      ),
+      ...test.rows.map(testRow),
+    ].filter(Boolean),
+  );
+}
 const barPages = { ...pages };
 Object.assign(pages, {
   general() {
@@ -187,10 +295,29 @@ Object.assign(pages, {
       lab("Setup"),
       section("commands", tr("What you can say"), ""),
       section("instructions", tr("Instructions"), ""),
+      prefs.platform === "win32" &&
+        section("apps", tr("Apps"), tr("What Jarvis can open by name")),
+      prefs.platform === "win32" &&
+        section(
+          "everyday",
+          tr("Test everyday commands"),
+          tr("See how many work on your PC with your AI"),
+        ),
       ...screenRows(),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
       ),
+    ];
+  },
+  everyday() {
+    testing()();
+    return [
+      tip(
+        tr(
+          "Each command runs for real, in this order, with your AI and its limit. A message goes only to the person you name, and Jarvis still asks before it sends.",
+        ),
+      ),
+      h("div", { id: "test" }),
     ];
   },
   voice() {
@@ -309,8 +436,9 @@ Object.assign(pages, {
   },
 });
 for (const [name, [title]] of Object.entries(panes)) titles[name] = [title];
-for (const name of ["commands", "instructions"])
+for (const name of ["commands", "instructions", "apps"])
   titles[name] = [titles[name][0], "general"];
+titles.everyday = ["Test everyday commands", "general"];
 titles.main = titles.general;
 pages.main = pages.general;
 // Shortcuts are recorded on their barPages page, for the bar too. Here a refused one
@@ -346,6 +474,7 @@ function drawSide() {
 sky.on("ui", (name, data) => {
   if (name === "prefs") applyPrefs(data);
   if (name === "open") go(data);
+  if (name === "everyday" && page === "everyday") drawTest(data);
 });
 sky
   .invoke("settings")

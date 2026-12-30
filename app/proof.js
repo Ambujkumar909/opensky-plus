@@ -44,13 +44,20 @@ function quoted(seen, text) {
     });
   });
 }
-// `names` has what the apps say about their buttons and boxes, and `read` turns
-// the picture into words. That takes longer, so it comes second.
+// Whether a picture shows these words. `read` gives its texts, or null when
+// nobody could read it. A short word or number that stands alone, such as the
+// result in a calculator, gets lost in a whole screen. So look closer for that.
+async function pictured(seen, read) {
+  if (!words(seen).length) return false;
+  for (const closer of words(seen).length > 2 ? [false] : [false, true])
+    if ((await read(closer))?.some((text) => quoted(seen, text))) return true;
+  return false;
+}
+// `names` has what the apps say about their buttons and boxes. Reading the
+// picture takes longer, so it comes second.
 async function onScreen(seen, { names, read }) {
   if (!seen) return false;
   if ((await names()).some((name) => quoted(seen, name))) return true;
-  const found = await read();
-  // Null means that nobody could read it, which says nothing about the quote.
-  return found && quoted(seen, found);
+  return pictured(seen, read);
 }
-module.exports = { rule, split, quoted, onScreen };
+module.exports = { rule, split, quoted, pictured, onScreen };

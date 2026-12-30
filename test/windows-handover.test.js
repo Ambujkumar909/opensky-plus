@@ -2,7 +2,9 @@
 Object.defineProperty(process, "platform", { value: "win32" });
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { join } = require("node:path");
 const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
@@ -26,6 +28,7 @@ const { InstalledApps, plain } = require("../app/installed-apps");
 const [ENTER, SHIFT, CTRL, A, N] = [13, 16, 17, 65, 78];
 function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const state = {
+    invoke: {},
     now: 0,
     gap, // How long Windows names no window while another one takes over.
     front: "bar",
@@ -150,6 +153,11 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
   };
   const ipcMain = new EventEmitter();
   ipcMain.handle = (name, handler) => {
+    state.invoke[name] = (...args) =>
+      handler(
+        { sender: bar.webContents, senderFrame: bar.webContents.mainFrame },
+        ...args,
+      );
     if (name === "voice")
       state.startVoice = (automatic) =>
         handler({ sender: bar.webContents }, automatic);
@@ -162,7 +170,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       app: {
         commandLine: { appendSwitch() {} },
         requestSingleInstanceLock: () => false,
-        getPath: () => "D:\\Desktop",
+        getPath: () => state.folder ?? "D:\\Desktop",
         quit() {},
         on() {},
       },
@@ -173,6 +181,11 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         },
       },
       ipcMain,
+      clipboard: {
+        writeText: (text) => (state.copied = text),
+        readText: () => state.copied ?? "",
+        availableFormats: () => [],
+      },
       systemPreferences: {
         getMediaAccessStatus: () => state.microphone ?? "granted",
       },
@@ -3147,6 +3160,13 @@ test("an AI can't reach the browser in another way either", async (t) => {
   const typed = await search.act({ action: "type", text: "edge" });
   assert.equal(typed.title, "This needs your browser");
   assert.deepEqual(search.desk.sent, []);
+  // The site of the app, typed into a browser that's open for something else.
+  const bar = await asked(t, "Message Priya on WhatsApp", {
+    front: "msedge.exe",
+  });
+  const url = await bar.act({ action: "type", text: "web.whatsapp.com" });
+  assert.equal(url.title, "This needs your browser");
+  assert.deepEqual(bar.desk.sent, []);
   // A link that nobody could tell from a button.
   const link = await asked(t, "Find cheap flights to Goa");
   link.desk.onClick = () => {
@@ -3183,7 +3203,11 @@ test("“done” needs something on the screen to show for it", async (t) => {
       "Opened the chat.",
       "Priya Sharma",
       false,
-      { kind: "reply", text: /Your AI read “Priya Sharma”/ },
+      {
+        kind: "reply",
+        how: "unconfirmed",
+        text: /Your AI read “Priya Sharma”/,
+      },
     ],
     [
       "I couldn’t find it.",
@@ -3255,4 +3279,44 @@ test("after a pause, the AI knows what was done and what it chose", async (t) =>
   desk.api.reconnect();
   await desk.api.command("Open the menu");
   assert.doesNotMatch(desk.question, /IndiGo|Finished steps/);
+});
+
+test("the everyday test runs a command like a person would, and judges only what it can see", async (t) => {
+  const desk = desktop(t);
+  desk.front = "notes";
+  desk.app = "notepad.exe";
+  desk.bar.show = desk.bar.focus = () => {};
+  desk.folder = mkdtempSync(join(tmpdir(), "jarvis-everyday-"));
+  t.after(() => rmSync(desk.folder, { recursive: true }));
+  const minimized = [];
+  desk.api.desk = {
+    owns: () => true,
+    send() {},
+    away: (hidden) => minimized.push(hidden),
+  };
+  const everyday = desk.invoke.everyday;
+  const row = (state, id) => state.rows.find((one) => one.id === id);
+  // Without WhatsApp, saying so is the right answer. No site opens.
+  let state = await everyday("run", "whatsapp");
+  assert.equal(row(state, "whatsapp").result.ok, true);
+  assert.deepEqual(desk.opened, []);
+  assert.deepEqual(minimized, [true, false]);
+  // Nobody was named, so nobody gets a message.
+  state = await everyday("run", "whatsapp-edge");
+  assert.equal(row(state, "whatsapp-edge").needsPerson, true);
+  assert.equal(row(state, "whatsapp-edge").result, null);
+  assert.equal(desk.question, undefined);
+  state = await everyday("person", " Priya ");
+  assert.match(
+    row(state, "whatsapp-edge").text,
+    /^Message Priya on WhatsApp in Edge/,
+  );
+  assert.deepEqual(
+    [state.score.run, state.score.worked, state.score.percent],
+    [1, 1, 100],
+  );
+  // The person's own eyes win.
+  state = await everyday("mark", "whatsapp", false);
+  assert.equal(state.score.percent, 0);
+  assert.equal(row(state, "whatsapp").result.by, "you");
 });
