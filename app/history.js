@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const { saveFile } = require("./save-file");
 const { isAddress, shown } = require("./address");
+const { meter } = require("./usage");
 
 const most = 200;
 const keep = 30 * 24 * 60 * 60 * 1000;
@@ -56,7 +57,35 @@ class History {
     this.end("stopped");
     this.last = performance.now();
     this.looked = 0;
-    this.current = { at: this.now(), text: cut(text, 500), mode, steps: [] };
+    this.current = {
+      at: this.now(),
+      text: cut(text, 500),
+      mode,
+      steps: [],
+      ai: { requests: 0 },
+    };
+  }
+  // The same request goes on after a pause, so its steps stay together.
+  resume(at) {
+    const task = this.list.find((one) => one.at === at);
+    if (!task || this.current) return;
+    this.list.splice(this.list.indexOf(task), 1);
+    this.last = task.from = performance.now();
+    this.looked = 0;
+    this.current = task;
+  }
+  // Counts a request to the AI. The numbers can arrive after the task's end.
+  spends() {
+    const task = this.current;
+    if (!task) return () => {};
+    return meter(
+      (task.ai ??= { requests: 0 }),
+      () => task !== this.current && this.save(),
+    );
+  }
+  // Which kind of AI looked at the screen, if it can't be counted.
+  uses(kind) {
+    if (this.current && kind) this.current.by = kind;
   }
   // Call the answer when the step is over, with false if it failed.
   step(step, sent = true) {
@@ -91,7 +120,13 @@ class History {
     const { current } = this;
     if (!current) return;
     this.current = null;
-    this.list.unshift({ ...current, how, ms: this.now() - current.at });
+    const { from, ...task } = current;
+    const ms = from
+      ? (task.ms ?? 0) + Math.round(performance.now() - from)
+      : this.now() - task.at;
+    // The same object, because a report about its AI can still come.
+    delete current.from;
+    this.list.unshift(Object.assign(current, { how, ms }));
     this.trim();
     this.save();
   }
@@ -107,6 +142,7 @@ class History {
     return [
       new Date(task.at).toISOString() + "  " + task.text,
       "Mode: " + task.mode + ". Ended: " + task.how + ".",
+      ...(task.ai ? ["AI: " + JSON.stringify(task.ai)] : []),
       ...task.steps.map(({ action, what, at, ms, sent, failed }, i) =>
         [
           i + 1 + ".",

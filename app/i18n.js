@@ -1416,6 +1416,25 @@ const korean = {
   "Add an app": "앱 추가",
   "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
     "“open”과 이름을 말하세요. 목록은 {computer}에만 남습니다. 빠진 앱이 있으면 파일을 한 번 추가하세요.",
+  "{count} steps are done. The last one: {step}":
+    "{count}단계를 마쳤습니다. 마지막 단계: {step}",
+  "On your screen: “{words}”": "화면에 표시됨: “{words}”",
+  "Your AI read “{words}” on the screen. Please check.":
+    "AI가 화면에서 “{words}”을(를) 읽었습니다. 확인해 주세요.",
+  "Not confirmed: nothing on the screen shows that it’s done.":
+    "확인되지 않음: 완료되었음을 보여 주는 내용이 화면에 없습니다.",
+  "Not confirmed": "확인되지 않음",
+  "Asked you": "질문함",
+  "AI on this computer, which costs nothing": "이 컴퓨터의 AI, 비용 없음",
+  "This connection doesn’t say what it used":
+    "이 연결은 사용량을 알려 주지 않습니다",
+  "No AI used": "AI를 사용하지 않음",
+  "{count} AI requests": "AI 요청 {count}회",
+  "{in} tokens sent, {out} back": "보낸 토큰 {in}개, 받은 토큰 {out}개",
+  "{count} of them from the cache": "그중 {count}개는 캐시에서",
+  "${cost} charged": "${cost} 청구됨",
+  "The service sent no token numbers for {count} of the requests":
+    "서비스가 요청 {count}회의 토큰 수를 보내지 않았습니다",
 };
 
 const simplifiedChinese = {
@@ -2776,6 +2795,24 @@ const simplifiedChinese = {
   "Add an app": "添加应用",
   "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
     "说“open”加名称。列表只保留在{computer}上。如果缺少某个应用，添加一次它的文件即可。",
+  "{count} steps are done. The last one: {step}":
+    "已完成 {count} 步。最后一步：{step}",
+  "On your screen: “{words}”": "你的屏幕上显示：“{words}”",
+  "Your AI read “{words}” on the screen. Please check.":
+    "你的 AI 在屏幕上读到“{words}”。请检查一下。",
+  "Not confirmed: nothing on the screen shows that it’s done.":
+    "未确认：屏幕上没有任何内容显示已完成。",
+  "Not confirmed": "未确认",
+  "Asked you": "向你提问",
+  "AI on this computer, which costs nothing": "本机 AI，不产生费用",
+  "This connection doesn’t say what it used": "此连接不提供用量信息",
+  "No AI used": "未使用 AI",
+  "{count} AI requests": "{count} 次 AI 请求",
+  "{in} tokens sent, {out} back": "发送 {in} 个 token，返回 {out} 个",
+  "{count} of them from the cache": "其中 {count} 个来自缓存",
+  "${cost} charged": "已收费 ${cost}",
+  "The service sent no token numbers for {count} of the requests":
+    "服务未提供其中 {count} 次请求的 token 数",
 };
 
 const traditionalChinese = {
@@ -4137,6 +4174,24 @@ const traditionalChinese = {
   "Add an app": "加入應用程式",
   "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
     "說「open」加上名稱。清單只保留在{computer}上。如果缺少某個應用程式，加入一次它的檔案即可。",
+  "{count} steps are done. The last one: {step}":
+    "已完成 {count} 個步驟。最後一步：{step}",
+  "On your screen: “{words}”": "您的螢幕上顯示：「{words}」",
+  "Your AI read “{words}” on the screen. Please check.":
+    "您的 AI 在螢幕上讀到「{words}」。請確認。",
+  "Not confirmed: nothing on the screen shows that it’s done.":
+    "未確認：螢幕上沒有任何內容顯示已完成。",
+  "Not confirmed": "未確認",
+  "Asked you": "向您提問",
+  "AI on this computer, which costs nothing": "本機 AI，不產生費用",
+  "This connection doesn’t say what it used": "此連線不提供用量資訊",
+  "No AI used": "未使用 AI",
+  "{count} AI requests": "{count} 次 AI 請求",
+  "{in} tokens sent, {out} back": "傳送 {in} 個 token，傳回 {out} 個",
+  "{count} of them from the cache": "其中 {count} 個來自快取",
+  "${cost} charged": "已收費 ${cost}",
+  "The service sent no token numbers for {count} of the requests":
+    "服務未提供其中 {count} 次請求的 token 數",
 };
 
 const translations = {

@@ -27,7 +27,11 @@ class DeepSeek extends WhisperGateway {
   static endpoint = base + "/chat/completions";
   // Thinking is on by default and would need reasoning_content round-trips.
   options() {
-    return { ...super.options?.(), thinking: { type: "disabled" } };
+    return {
+      ...super.options?.(),
+      thinking: { type: "disabled" },
+      stream_options: { include_usage: true },
+    };
   }
 }
 module.exports = { DeepSeek, deepseekModels };

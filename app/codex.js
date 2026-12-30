@@ -29,6 +29,7 @@ const { complete } = require("./complete");
 const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { quickInstructions: instructions } = require("./realtime");
+const { rule, split } = require("./proof");
 const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { proxyVariables } = require("./proxy");
@@ -429,7 +430,8 @@ class Subscription {
       environments: [],
       baseInstructions:
         instructions +
-        " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests." +
+        " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests.\n" +
+        rule +
         codeInstructions,
       // Without a text, Codex would use the one in the person's own settings.
       developerInstructions: this.preferences || "",
@@ -686,7 +688,7 @@ class Subscription {
       this.status("Thinking…");
     }
     if (method === "item/agentMessage/delta" && typeof p.delta === "string")
-      this.status((active.reply += p.delta));
+      this.status(split((active.reply += p.delta)).text);
     if (
       method === "item/completed" &&
       p.item?.type === "agentMessage" &&
@@ -706,7 +708,8 @@ class Subscription {
       Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
         throw active.replanned.error;
-      this.done(active.reply || "Done");
+      const proof = split(active.reply || "Done");
+      this.done(proof.text, active.rounds ? proof : undefined);
     }
   }
   abort(turnId) {

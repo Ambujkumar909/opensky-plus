@@ -533,3 +533,31 @@ for (const Provider of [OpenRouter, Vercel]) {
     },
   );
 }
+
+test("what a request used is read after the answer, and nobody waits for it", async () => {
+  const usage = { prompt_tokens: 1200, completion_tokens: 40, cost: 0.0021 };
+  for (const together of [true, false]) {
+    const stream = streaming();
+    const seen = [];
+    const reading = readMessage(
+      stream.response,
+      undefined,
+      undefined,
+      "x",
+      (e) => seen.push(e.usage),
+    );
+    const end = event({ choices: [], usage }) + "data: [DONE]\n\n";
+    stream.send(
+      delta({ content: "Hi" }) + delta({}, "stop") + (together ? end : ""),
+    );
+    assert.equal((await reading).content, "Hi");
+    if (!together) {
+      assert.deepEqual(seen.filter(Boolean), []);
+      assert.equal(stream.cancelled, 0);
+      stream.send(end);
+    }
+    for (let i = 0; i < 5; i++) await new Promise(setImmediate);
+    assert.deepEqual(seen.filter(Boolean), [usage]);
+    assert.equal(stream.cancelled, 1);
+  }
+});

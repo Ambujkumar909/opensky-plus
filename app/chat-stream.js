@@ -83,7 +83,9 @@ function readArguments(call) {
 
 // SSE events end on a blank line. A transport chunk can split a UTF-8
 // character, a CRLF, a field, or the middle of a tool argument.
-async function* events(body, signal) {
+// `used` gets each event that says how much was used. That comes after the
+// answer, so nobody waits for it.
+async function* events(body, signal, used) {
   if (!body?.getReader) invalid();
   const reader = body.getReader();
   const cancel = () => reader.cancel().catch(() => {});
@@ -92,6 +94,7 @@ async function* events(body, signal) {
   let size = 0,
     partial = "",
     data = "",
+    unread = "",
     failed = false,
     lastCR = false;
   try {
@@ -132,8 +135,11 @@ async function* events(body, signal) {
         } else if (!line && data) {
           signal?.throwIfAborted();
           if (data.trim() === "[DONE]") return;
-          yield parse(data);
+          const event = parse(data);
           data = "";
+          unread = text.slice(start);
+          used?.(event);
+          yield event;
         }
       }
       partial += text.slice(start);
@@ -143,9 +149,35 @@ async function* events(body, signal) {
   } finally {
     signal?.removeEventListener("abort", cancel);
     // Do not wait for accounting frames, [DONE], or a remote disconnect.
-    cancel();
-    reader.releaseLock();
+    if (used && !failed && !signal?.aborted) account(reader, unread, used);
+    else {
+      cancel();
+      reader.releaseLock();
+    }
   }
+}
+async function account(reader, text, used) {
+  const cancel = () => reader.cancel().catch(() => {});
+  const timer = setTimeout(cancel, 3000);
+  timer.unref?.();
+  const decoder = new TextDecoder();
+  try {
+    while (text.length < 65536 && !/^data: ?\[DONE\]/m.test(text)) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+    }
+  } catch {
+    // The numbers stay unknown.
+  }
+  clearTimeout(timer);
+  cancel();
+  reader.releaseLock();
+  for (const line of text.split(/\r\n?|\n/))
+    if (line.startsWith("data:") && line.includes('"usage"'))
+      try {
+        used(JSON.parse(line.slice(5)));
+      } catch {}
 }
 
 // A reply can hold several calls. Each piece names the call it belongs to.
@@ -224,7 +256,13 @@ function wholeMessage(result, label = "the model") {
   return message;
 }
 
-async function readMessage(response, signal, onText, label = "the model") {
+async function readMessage(
+  response,
+  signal,
+  onText,
+  label = "the model",
+  used,
+) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
     signal?.throwIfAborted();
@@ -236,13 +274,14 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
+    used?.(result);
     return wholeMessage(result, label);
   }
 
   const message = { role: "assistant", content: null };
   const calls = [];
   let generation;
-  for await (const chunk of events(response.body, signal)) {
+  for await (const chunk of events(response.body, signal, used)) {
     signal?.throwIfAborted();
     if (chunk?.error != null || chunk?.type === "error") {
       checkFailure(label, chunk.error ?? chunk);

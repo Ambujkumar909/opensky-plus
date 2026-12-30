@@ -70,10 +70,10 @@ const codes = {
   api_error: 500,
   timeout_error: 504,
 };
-async function readReply(response, signal, onText, label = "the model") {
+async function readReply(response, signal, onText, label = "the model", used) {
   let blocks = [];
   let open, reason;
-  for await (const event of events(response.body, signal)) {
+  for await (const event of events(response.body, signal, used)) {
     if (event.type === "error") {
       checkFailure(label, { code: codes[event.error?.type] });
       throw Error("The model stream failed.");

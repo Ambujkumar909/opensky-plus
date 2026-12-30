@@ -10,6 +10,7 @@ const {
   IncompleteResponseError,
 } = require("./chat-stream");
 const { quickInstructions: instructions } = require("./realtime");
+const { rule, split } = require("./proof");
 const {
   tool,
   validate,
@@ -107,6 +108,8 @@ function callsIn(message, seen, label) {
 class ChatCompletions {
   // The desktop tool offers “finish” only where this loop reads it.
   finishes = true;
+  // Its last answer quotes what on the screen shows the result.
+  proves = true;
   constructor(key, callbacks, request = fetch) {
     Object.assign(this, callbacks);
     this.shortcuts ??= new LocalCommands();
@@ -178,7 +181,12 @@ class ChatCompletions {
         this.history.at(-1)?.content !== interrupted &&
         conversation(text, this.history, this.preferences);
       const messages = dialogue || [
-        { role: "system", content: instructions + "\n" + this.preferences },
+        {
+          role: "system",
+          content: [instructions, this.proves && rule, this.preferences]
+            .filter((part) => part != null && part !== false)
+            .join("\n"),
+        },
         ...this.history,
       ];
       const prompt = audio
@@ -197,7 +205,7 @@ class ChatCompletions {
       const cannotTell = () => {
         this.unfinished = null;
         this.remember(text, unsure);
-        this.done(this.tr?.(unsure) ?? unsure);
+        this.done(this.tr?.(unsure) ?? unsure, { seen: "" });
       };
       for (let i = 0; i < maxRounds; i++) {
         // A correction keeps the original screen binding and input baseline.
@@ -220,12 +228,13 @@ class ChatCompletions {
           messages.push({ role: "user", content });
         }
         this.status("Thinking…");
-        let requestSignal, res;
+        let requestSignal, res, used;
         for (let waited = false; ; waited = true) {
           requestSignal = AbortSignal.any([
             turn.signal,
             AbortSignal.timeout(90000),
           ]);
+          used = this.spends?.();
           res = await this.post(messages, dialogue, requestSignal).catch(
             (e) => {
               throw Error(this.failure(e));
@@ -244,9 +253,10 @@ class ChatCompletions {
             res,
             requestSignal,
             (partial) => {
-              if (!turn.signal.aborted) this.status(partial);
+              if (!turn.signal.aborted) this.status(split(partial).text);
             },
             label,
+            used,
           );
           if (turn.signal.aborted) return;
           if (!message) throw Error("No response from " + label + ".");
@@ -292,17 +302,20 @@ class ChatCompletions {
         }
         if (answer) {
           this.unfinished = null;
+          const proof = split(answer);
+          if (this.proves) answer = proof.text;
           this.remember(text, answer, message.reasoning_content);
           if (!dialogue && desktopAsText(answer)) {
             const hint =
               "These steps came back as text and didn’t run. Choose a model that supports native tool calls.";
             answer += "\n\n" + (this.tr?.(hint) ?? hint);
           }
-          this.done(answer);
+          this.done(answer, acted && this.proves ? proof : undefined);
           return;
         }
         box = next.box;
-        const { finish } = readArguments(calls[0]);
+        const { finish, proof, note } = readArguments(calls[0]);
+        if (note) this.noted?.(note);
         const steps = view.forComparison(next.steps ?? []);
         const same = (before) => repeats(before, steps);
         const known = past.filter(same).length;
@@ -318,20 +331,24 @@ class ChatCompletions {
         if (!box && !view.unsent) acted = true;
         // Nothing more to see: the steps were only shown, or they were the last
         // ones and all of them worked. Another picture would only cost more.
-        const last =
+        const shown = !box && this.shown?.();
+        const ends =
           !box &&
-          (this.shown?.() ||
-            (typeof finish === "string" &&
-              finish.trim() &&
-              !view.unsent &&
-              nextLook(next.steps) === next.steps.length &&
-              next.steps.every(({ effect }) => effect === "none") &&
-              this.settled?.() &&
-              finish.trim()));
-        if (last) {
+          !shown &&
+          typeof finish === "string" &&
+          finish.trim() &&
+          !view.unsent &&
+          nextLook(next.steps) === next.steps.length &&
+          next.steps.every(({ effect }) => effect === "none") &&
+          this.settled?.() &&
+          // Without the words that prove it, the AI has to look again.
+          (await this.appeared?.(proof));
+        if (turn.signal.aborted) return;
+        if (shown || ends) {
           this.unfinished = null;
-          this.remember(text, last);
-          this.done(last);
+          this.remember(text, shown || finish.trim());
+          if (shown) this.done(shown);
+          else this.done(finish.trim(), { seen: proof, checked: true });
           return;
         }
         // Scrolling on is no sign of trouble. One more item in the cart is.
@@ -385,12 +402,13 @@ class ChatCompletions {
       { role: "system", content: system },
       { role: "user", content },
     ];
+    const used = this.spends?.();
     const res = await this.post(messages, true, signal);
     if (!res.ok)
       throw Object.assign(await this.refused(res, signal, label), {
         status: res.status,
       });
-    const message = await this.read(res, signal, () => {}, label).catch(
+    const message = await this.read(res, signal, () => {}, label, used).catch(
       (error) => {
         // It answered, but with nothing anybody can use.
         if (!signal.aborted) error.answered = true;

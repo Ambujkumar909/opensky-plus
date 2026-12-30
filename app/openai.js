@@ -39,18 +39,25 @@ function input(messages) {
 }
 
 // A reply in one piece is what the last event of a stream would hold.
-async function* wholeResponse(response, signal) {
+async function* wholeResponse(response, signal, used) {
   // Its text can be private, so only say later that it's invalid.
   const result = await response.json().catch(() => signal?.throwIfAborted());
+  used?.({ response: result });
   yield { type: "response." + result?.status, response: result };
 }
 
-async function readResponse(response, signal, onText, label = "the model") {
+async function readResponse(
+  response,
+  signal,
+  onText,
+  label = "the model",
+  used,
+) {
   let text = "";
   const type = response.headers.get("content-type") ?? "";
   const parts = /^application\/json\b/i.test(type)
-    ? wholeResponse(response, signal)
-    : events(response.body, signal);
+    ? wholeResponse(response, signal, used)
+    : events(response.body, signal, used);
   for await (const event of parts) {
     if (event?.type === "response.output_text.delta") {
       if (typeof event.delta !== "string") break;
@@ -143,7 +150,10 @@ class Google extends WhisperGateway {
   static endpoint =
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   options() {
-    return { reasoning_effort: "low" };
+    return {
+      reasoning_effort: "low",
+      stream_options: { include_usage: true },
+    };
   }
   // A wrong or expired key can get a 400, and a leaked one gets a 403.
   async refused(res, signal, label) {

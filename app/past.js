@@ -6,6 +6,8 @@ const how = {
   done: ["done", "Done"],
   reply: ["done", "Done"],
   note: ["done", "Done"],
+  unconfirmed: ["waiting", "Not confirmed"],
+  asked: ["waiting", "Asked you"],
   stopped: ["failed", "Stopped"],
   paused: ["waiting", "Paused"],
   notice: ["failed", "That didn’t work"],
@@ -32,6 +34,37 @@ function dayOf(at) {
   const before = new Date(midnight - 12 * 3600000).setHours(0, 0, 0, 0);
   return at >= before ? tr("Yesterday") : tr("Earlier");
 }
+const number = (value) => value.toLocaleString(prefs.locale);
+// Only what the service itself reported. A missing number is said, not guessed.
+function aiUse({ ai, by }) {
+  if (by === "here") return tr("AI on this computer, which costs nothing");
+  if (by === "uncounted") return tr("This connection doesn’t say what it used");
+  if (!ai) return null;
+  const { requests, reported = 0, cost } = ai;
+  if (!requests) return tr("No AI used");
+  return [
+    tr("{count} AI requests", { count: number(requests) }),
+    reported > 0 &&
+      tr("{in} tokens sent, {out} back", {
+        in: number(ai.in ?? 0),
+        out: number(ai.out ?? 0),
+      }),
+    ai.cached > 0 &&
+      tr("{count} of them from the cache", { count: number(ai.cached) }),
+    cost !== undefined &&
+      tr("${cost} charged", { cost: cost.toFixed(cost < 0.01 ? 5 : 3) }),
+    reported < requests &&
+      tr("The service sent no token numbers for {count} of the requests", {
+        count: number(requests - reported),
+      }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+const usedOn = (day) =>
+  tasks
+    .filter((task) => dayOf(task.at) === day)
+    .reduce((sum, { ai }) => sum + (ai?.requests ?? 0), 0);
 const glyph = (task) =>
   h(
     "i.gl." + stateOf(task)[0],
@@ -53,7 +86,13 @@ function drawList() {
   list.replaceChildren(
     ...tasks.flatMap((task) => {
       const next = dayOf(task.at);
-      const title = next !== day && h("h2", null, next);
+      // With a search, or a cut list, the sum would be too small.
+      const whole = !query && tasks.length < 50 && next !== tr("Earlier");
+      const requests = whole && next !== day && usedOn(next);
+      const count = requests
+        ? " · " + tr("{count} AI requests", { count: number(requests) })
+        : "";
+      const title = next !== day && h("h2", null, next + count);
       day = next;
       return [
         title,
@@ -135,6 +174,7 @@ function drawTask() {
           .filter(Boolean)
           .join(" · "),
       ),
+      aiUse(task) && h("p.note", null, aiUse(task)),
       task.steps.length > 0 &&
         h(
           "p.legend",

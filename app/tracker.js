@@ -87,14 +87,16 @@ class Tracker {
       return this.rest();
     }
     if (name !== "end") return;
-    const { kind, text, notice } = data;
+    const { kind, text, notice, how } = data;
     const said = kind === "notice" ? notice.text : text;
     this.close(
       !["done", "reply", "note"].includes(kind)
         ? "stopped"
         : /[?？]\s*$/.test(said || "")
           ? "needs_input"
-          : "completed",
+          : how === "unconfirmed"
+            ? how
+            : "completed",
       said,
     );
     if (kind === "reply") this.answer = { text };

@@ -7,6 +7,7 @@ const ChatCompletions = require("./chat-completions");
 const longest = 85000;
 class Outside extends ChatCompletions {
   static label = "The other program";
+  proves = false;
   constructor(key, callbacks, patience = longest) {
     super(key, callbacks);
     this.patience = patience;

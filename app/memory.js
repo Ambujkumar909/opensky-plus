@@ -125,4 +125,4 @@ class Memory {
     );
   }
 }
-module.exports = { Memory, limits, memoryCommand };
+module.exports = { Memory, clean, limits, memoryCommand };

@@ -27,16 +27,30 @@ function desktopTool(client) {
     typeof client.zoom === "function" ? zoomInstructions : "",
   );
   if (!client.finishes || !client.settled) return tool;
+  // It outlives the pause of a long task, and the pictures from before.
+  const note = {
+    type: "string",
+    description:
+      "Only for a task with several calls: one short line with the exact values that later steps need, such as the flight, the price or the name that was chosen. Never a password, a code or a card number.",
+  };
   const { properties } = tool.parameters;
   // Without it, every request ends with one more picture that only says “done”.
   const finish = {
     type: "string",
     description:
-      "Only if these steps complete the whole request and nothing has to be read or checked on the screen afterwards: a short answer for the user. Jarvis then checks the steps itself and ends the request. Leave it out if the answer is still to come on the screen.",
+      "Only if these steps complete the whole request and nothing has to be read or checked on the screen afterwards: a short answer for the user. Jarvis then checks the steps itself and ends the request. It needs proof. Leave it out if the answer is still to come on the screen.",
+  };
+  const proof = {
+    type: "string",
+    description:
+      "With finish: the exact words or numbers, at most 8, that these steps bring to the screen and that aren’t there yet. Jarvis looks for them. If they don’t appear, you get another picture.",
   };
   return {
     ...tool,
-    parameters: { ...tool.parameters, properties: { ...properties, finish } },
+    parameters: {
+      ...tool.parameters,
+      properties: { ...properties, note, finish, proof },
+    },
   };
 }
 

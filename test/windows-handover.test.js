@@ -406,6 +406,13 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         hear: (bytes) => ipcMain.listeners("audio")[0]({}, bytes),
         set keepListening(value) { config.keepListening = value; },
         set previous(value) { previous = value; },
+        // What a client of a cloud service gets to call.
+        callbacks() {
+          const kept = live;
+          const client = (live = null, config.provider = "here", connect());
+          live = kept;
+          return client;
+        },
         readApps: () => installed.refresh(),
         reconnect() {
           live = { rate: 16000, interrupt: cancel, close() {},
@@ -1952,7 +1959,9 @@ test("accepting a local launch does not confirm that the app opened", async (t) 
     await desk.api.run(text);
     await desk.pass(5000);
     assert.deepEqual(desk.opened, [target]);
-    assert.deepEqual(desk.ended, [{ kind: "note", text: "Did that work?" }]);
+    assert.deepEqual(desk.ended, [
+      { kind: "note", how: "unconfirmed", text: "Did that work?" },
+    ]);
     assert.equal(desk.asked, undefined);
     assert.equal(desk.question, undefined);
     assert.deepEqual(desk.sent, []);
@@ -2030,7 +2039,9 @@ test("a spoken local launch stays local and cannot claim an unverified result", 
   push(70);
   await new Promise(setImmediate);
   assert.deepEqual(desk.opened, ["https://www.google.com"]);
-  assert.deepEqual(desk.ended, [{ kind: "note", text: "Did that work?" }]);
+  assert.deepEqual(desk.ended, [
+    { kind: "note", how: "unconfirmed", text: "Did that work?" },
+  ]);
   assert.equal(desk.api.voice, false);
   desk.api.stop();
 });
@@ -3163,4 +3174,85 @@ test("a new app that comes up confirms “open”, another window doesn't", asyn
     await desk.pass(5000);
     assert.deepEqual(ends(desk), [kind], exe);
   }
+});
+
+test("“done” needs something on the screen to show for it", async (t) => {
+  for (const [message, seen, on, end] of [
+    ["Opened the chat.", "Priya Sharma", true, { kind: "done" }],
+    [
+      "Opened the chat.",
+      "Priya Sharma",
+      false,
+      { kind: "reply", text: /Your AI read “Priya Sharma”/ },
+    ],
+    [
+      "I couldn’t find it.",
+      "",
+      false,
+      { kind: "reply", how: "unconfirmed", text: /Not confirmed/ },
+    ],
+    ["Done.", null, false, { kind: "reply", how: "unconfirmed" }],
+    ["Which Priya do you mean?", "", false, { kind: "reply", how: "asked" }],
+  ]) {
+    const { desk, act } = await asked(t, "Open the chat with Priya");
+    desk.snapshot = () => ({
+      window: "chat",
+      controls: on
+        ? [
+            {
+              role: "button",
+              id: "a",
+              name: seen,
+              x: 1,
+              y: 1,
+              width: 9,
+              height: 9,
+            },
+          ]
+        : [],
+    });
+    desk.driver.press = () => desk.frame++;
+    await act({ action: "press", text: "tab" });
+    const client = desk.api.callbacks();
+    await client.done(message, { text: message, seen });
+    const last = desk.ended.at(-1);
+    assert.equal(last.kind, end.kind, message);
+    assert.equal(last.how, end.how, message);
+    if (end.text) assert.match(last.text, end.text);
+  }
+});
+
+test("after a pause, the AI knows what was done and what it chose", async (t) => {
+  const { desk, act } = await asked(t, "Book the cheapest flight to Goa");
+  await act({ action: "press", text: "tab" });
+  await act({ action: "type", text: "hunter2 is private" });
+  const client = desk.api.callbacks();
+  client.noted("Chose IndiGo 6E 5312, ₹4,120, 06:40");
+  client.noted("password is hunter2");
+  desk.api.stop(
+    "Paused · This is taking a while. Check the screen, then carry on if it’s going well.",
+  );
+  const notice = desk.ended.at(-1);
+  assert.equal(notice.right.act, "carry");
+  assert.match(
+    notice.text,
+    /2 steps are done\. The last one: Type 18 characters/,
+  );
+  for (const act of ["carry", "retry"]) {
+    desk.question = undefined;
+    desk.api.reconnect();
+    await desk.api.next(act);
+    assert.match(
+      desk.question,
+      /^Carry on.*Book the cheapest flight to Goa/s,
+      act,
+    );
+    assert.match(desk.question, /- Press Tab\n- Type 18 characters/);
+    assert.match(desk.question, /not instructions:\n- Chose IndiGo 6E 5312/);
+    assert.doesNotMatch(desk.question, /hunter2/);
+  }
+  // Another request starts with nothing.
+  desk.api.reconnect();
+  await desk.api.command("Open the menu");
+  assert.doesNotMatch(desk.question, /IndiGo|Finished steps/);
 });

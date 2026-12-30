@@ -881,25 +881,33 @@ async function requests(steps, more, over = {}) {
 
 test("steps that finish a request need no second one to say so", async () => {
   const finish = "12 times 8 is 96.";
-  assert.deepEqual(await requests(sum, { finish }), [1, finish]);
+  const appeared = async (words) => words === "96";
+  const proven = { finish, proof: "96" };
+  assert.deepEqual(await requests(sum, proven, { appeared }), [1, finish]);
   assert.deepEqual((await requests(sum, {}))[0], 2);
   // Not if anything is in doubt.
   for (const [steps, more, over] of [
-    [sum, { finish }, { settled: () => false }],
-    [sum, { finish }, { settled: undefined }],
-    [sum, { finish: " " }],
-    [sum, { finish: true }],
-    [[{ ...sum[2], effect: "send" }], { finish }],
+    [sum, proven, { settled: () => false }],
+    [sum, proven, { settled: undefined }],
+    [sum, { ...proven, finish: " " }],
+    [sum, { ...proven, finish: true }],
+    // What should show the result isn't there, or nobody said what that is.
+    [sum, { ...proven, proof: "97" }],
+    [sum, { finish }],
+    [[{ ...sum[2], effect: "send" }], proven],
     // The second click waits for a new picture, so it hasn't run yet.
     [
       [
         { action: "click", x: 5, y: 5, effect: "none" },
         { action: "click", x: 9, y: 9, effect: "none" },
       ],
-      { finish },
+      proven,
     ],
   ])
-    assert.deepEqual(await requests(steps, more, over), [2, "Looked again."]);
+    assert.deepEqual(await requests(steps, more, { appeared, ...over }), [
+      2,
+      "Looked again.",
+    ]);
 });
 
 test("a dry run asks the AI once, then shows its steps", async () => {
