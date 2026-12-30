@@ -436,7 +436,8 @@ const commands =
 function submits(step, app) {
   if (!app) return "unknown";
   if (terminals.test(app.id)) return "run";
-  if (messengers.test(app.id)) return "send";
+  // A chat in a browser sends with Return as well.
+  if (app.chat || messengers.test(app.id)) return "send";
   return step.effect === "none" ? null : "unknown";
 }
 function key(step, app, platform) {

@@ -443,14 +443,21 @@ function stopListening() {
   reset();
   sky.send("stop");
 }
-// They held the talk keys and let go. What comes now is silence, so the end of
-// the sentence is found as if they had stopped talking.
+// They held the talk keys and let go. What comes now is silence, so nobody else
+// in the room gets into the request. A quarter of a second still passes: the
+// last word is on its way from the microphone when the keys come up.
+const lastWord = 12;
+// This much silence, in 20 ms blocks, ends a sentence. It's sent at once,
+// because letting go already said that this was all.
+const sentenceEnd = 60;
 let released = false,
+  tail = 0,
   releaseTimer;
 function hold(down) {
   if (lesson) return;
   clearTimeout(releaseTimer);
   released = !down;
+  tail = lastWord;
   if (down) {
     globalThis.openBox?.(false);
     if (!voice) beginVoice();
@@ -542,10 +549,13 @@ async function startVoice(automatic, trialId) {
       audioReady = true;
       refresh();
     }
-    const heard =
-      released || speaker.speaking() ? new ArrayBuffer(data.byteLength) : data;
+    const silent = () => new ArrayBuffer(data.byteLength);
+    const over = released && tail-- <= 0;
+    const heard = over || speaker.speaking() ? silent() : data;
     wave.set(loudness(heard));
     sky.send("audio", heard);
+    if (over && tail === -1)
+      for (let i = 0; i < sentenceEnd; i++) sky.send("audio", silent());
   };
   context
     .createMediaStreamSource(stream)

@@ -10,6 +10,7 @@ const {
   utilityProcess,
   safeStorage,
   clipboard,
+  dialog,
   ClipboardItem,
   nativeImage,
   powerMonitor,
@@ -63,11 +64,35 @@ const {
   LocalCommands,
   folders,
   marks,
+  openName,
   programs,
   validate,
 } = require("./commands");
 const { saveFile } = require("./save-file");
-const { windowsApps, openWindowsApp } = require("./windows-apps");
+const {
+  windowsApps,
+  openWindowsApp,
+  openInstalled,
+  NotFound,
+} = require("./windows-apps");
+const { InstalledApps, plain } = require("./installed-apps");
+const {
+  webApps,
+  browserIn,
+  browserLabel,
+  ownWindow,
+  showsSite,
+} = require("./web-apps");
+const {
+  Halt,
+  answers,
+  meaning,
+  missing,
+  needsBrowser,
+  opensBrowser,
+  unasked,
+} = require("./halt");
+const { isBrowser } = require("./shortcuts");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -289,7 +314,11 @@ const localOnlyMessage = "Try scroll, screenshot, open or label.";
 function setupHandler(name, fn) {
   if (!waylandOnly) ipcMain.handle(name, fn);
 }
-const shortcuts = new LocalCommands(undefined, () => appBehind());
+const shortcuts = new LocalCommands(
+  undefined,
+  () => appBehind(),
+  (wanted) => windows && installed.answers(wanted),
+);
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
@@ -519,6 +548,7 @@ function toMemory(text) {
     : tr("That looks like a password or a number, so I didn’t keep it.");
 }
 function rememberRequest(text) {
+  offer = null;
   if (config.history !== false) history?.begin(text, workMode(config.mode));
   tracker.begin(text);
   request = {
@@ -578,6 +608,48 @@ function problem(message) {
       platform: process.platform,
       tr,
     }),
+  );
+}
+let offer = null;
+function halted({ notice, offer: next }) {
+  const kept = request;
+  stop();
+  request = kept;
+  offer = { ...next, text: kept?.text, at: performance.now() };
+  const right = { label: tr("OK"), act: "dismiss" };
+  end("notice", { right, ...notice });
+}
+const resumes = (input) => answers(input, offer, performance.now());
+function takeOffer(last) {
+  const { text, name, meant, browser } = last;
+  rememberRequest(text);
+  request.browser = browser;
+  const said = shortcuts.match(text, config.language);
+  const plain = said ? said.action === "open" : !!openName(text);
+  if (plain && (meant || webApps[name]))
+    return run(text, undefined, { action: "open", text: meant ?? name });
+  return run(carryOn + text + "\n" + meaning(last));
+}
+// The words of a live conversation never get here, and another program's aren't
+// the person's. Then the question on the screen decides.
+const knowsWords = () => !!request?.text && !(live instanceof Outside);
+const asksFirst = (step) =>
+  step.action === "open" && opensBrowser(step.text) && !knowsWords();
+function refuse(step, item) {
+  if (!knowsWords()) return;
+  const front = frontApp()?.id;
+  if (unasked(step, { request, front, button: item?.name }))
+    throw needsBrowser(tr);
+}
+// A link or a button can bring one forward as well. Then nothing more is done
+// there, unless it was in front when the request began.
+function wentToBrowser() {
+  const { id, title } = frontApp() ?? {};
+  return (
+    isBrowser(id) &&
+    !isBrowser(request.front) &&
+    !ownWindow(title) &&
+    unasked({ action: "open", text: "browser" }, { request })
   );
 }
 const primary = () => screen.getPrimaryDisplay();
@@ -879,6 +951,7 @@ const guard = new Guard({
   smallChange,
   movement,
   clipboard: () => clipboard.readText(),
+  refuse,
   wanted: (href) => askedFor(href, request?.text ?? ""),
   second: async ({ step, item, app, frame, signal }) =>
     config.secondCheck === true
@@ -1244,6 +1317,30 @@ handle("memory", (action, text, id) => {
   } else if (action === "remove") memory.remove(text, id);
   else if (action === "clear") memory.clear();
   return memory.data;
+});
+// The apps that “open” finds by name. The list stays on this computer.
+handle("apps", async (action, name) => {
+  const own = config.apps ?? [];
+  if (action === "add") {
+    const { filePaths } = await dialog.showOpenDialog(bar, {
+      defaultPath: process.env.ProgramFiles,
+      filters: [{ name: tr("Apps"), extensions: ["exe", "lnk"] }],
+      properties: ["openFile", "dontAddToRecent"],
+    });
+    const [file] = filePaths;
+    if (!file || !/\.(?:exe|lnk)$/i.test(file)) return null;
+    const added = { name: await installed.describe(file), file };
+    write({
+      ...config,
+      apps: [...own.filter((app) => app.name !== added.name), added],
+    });
+  } else if (action === "remove")
+    write({ ...config, apps: own.filter((app) => app.name !== name) });
+  else await installed.refresh();
+  const apps = installed.merge().map(({ name, own }) => ({ name, own: !!own }));
+  if (action === "copy")
+    clipboard.writeText(apps.map((app) => app.name).join("\n"));
+  return { apps, complete: installed.complete };
 });
 handle("history", (action, value) => {
   if (action === "copy") return clipboard.writeText(history.log(value));
@@ -2950,8 +3047,57 @@ function restPointer() {
   clearTimeout(pointerTimer);
   pointerTimer = setTimeout(clearOverlay, 900);
 }
-async function openProgram(name) {
-  if (isAddress(name)) return void (await shell.openExternal(name));
+const installed = new InstalledApps({
+  target: (file) => shell.readShortcutLink(file).target,
+  desktop: () => app.getPath("desktop"),
+  added: () => config.apps ?? [],
+});
+const namedBrowser = () => request?.browser ?? browserIn(request?.text);
+// In the browser they named, or in the one that's in front, or in their own.
+async function openPage(href, said = namedBrowser()) {
+  const front = frontApp()?.id.toLowerCase();
+  const browser = browserLabel(said)
+    ? said
+    : { "msedge.exe": "edge", "chrome.exe": "chrome" }[front];
+  if (windows && browser && href.startsWith("https:"))
+    try {
+      return await openWindowsApp(browser, { address: href });
+    } catch (error) {
+      if (!(error instanceof NotFound)) throw error;
+      if (browser === said) throw missing(error.label, {}, tr);
+    }
+  await shell.openExternal(href);
+}
+// By its name, from the places where Windows keeps its apps. It opens exactly
+// that one, or none.
+async function openByName(name, browser = namedBrowser()) {
+  const site = webApps[name];
+  if (site && browser) {
+    const front = frontApp();
+    if (isBrowser(front?.id) && showsSite(front.title, site)) return front.id;
+    return openPage(site.address, browser);
+  }
+  if (windowsApps.includes(name))
+    try {
+      return await openWindowsApp(name);
+    } catch (error) {
+      if (!(error instanceof NotFound)) throw error;
+    }
+  const { app: found, like } = await installed.look(name);
+  if (!found) throw missing(name, { like, complete: installed.complete }, tr);
+  return openInstalled(found, {
+    openPath: shell.openPath,
+    openExternal: shell.openExternal,
+  });
+}
+// “spotify:” does nothing when Spotify isn't there, or offers the Store.
+const byName = (name) =>
+  windows &&
+  !isAddress(name) &&
+  !folders.includes(name) &&
+  (!programs[name]?.[1] || !!webApps[name]);
+async function openProgram(name, browser) {
+  if (isAddress(name)) return openPage(name);
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
@@ -2961,8 +3107,7 @@ async function openProgram(name) {
     await driver.launch(name);
     return;
   }
-  if (process.platform === "win32" && windowsApps.includes(name))
-    return openWindowsApp(name);
+  if (byName(name)) return openByName(name, browser);
   const target = programs[name][mac ? 0 : 1];
   if (mac) {
     await promisify(execFile)("/usr/bin/open", ["-a", target]);
@@ -3001,19 +3146,37 @@ const calculator = (before) => {
     (now !== before.app || frontNow() !== before.window)
   );
 };
+// A Store app doesn't say which program it is. Its name says enough, or a new
+// window in the frame that some of them share.
+function cameUp(name, before) {
+  const now = frontApp()?.id.toLowerCase() ?? "";
+  if (/^applicationframehost\.exe$/.test(now))
+    return frontNow() !== before.window;
+  const words = plain(name).split(" ");
+  return words.some((word) => word.length > 2 && now.includes(word));
+}
 // A browser link, folder or Store app can be handed off without identifying
 // the receiving app. Don't take a screenshot to confirm a local command.
-async function openLocal(name, signal) {
+async function openLocal(name, signal, browser) {
   const before = { app: frontApp()?.id, window: frontNow() };
-  const store = windows && name === "calculator";
-  const expected = await openProgram(name);
+  const expected = await openProgram(name, browser);
   signal.throwIfAborted();
+  const there = () =>
+    expected
+      ? programInFront(expected)
+      : name === "calculator"
+        ? calculator(before)
+        : cameUp(name, before);
   // Give a cold start a moment. Only re-read the app in front, never launch
   // again or send input to find out whether the handoff worked.
-  for (let i = 0; (expected || store) && i < 6; i++) {
+  for (
+    let i = 0;
+    (expected || byName(name) || name === "calculator") && i < 20;
+    i++
+  ) {
     await delay(200);
     signal.throwIfAborted();
-    if (expected ? programInFront(expected) : calculator(before)) return;
+    if (there()) return;
   }
   guard.unverifiedLaunch = true;
 }
@@ -3130,16 +3293,25 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
     if (hiding) await hiding;
     if (token !== epoch || reviewing()) throw Error("Cancelled");
     try {
-      return await execute(
+      const own = localOnly || resolveStep || !knowsWords();
+      if (!own) request.front ??= frontApp()?.id ?? "";
+      const said = await execute(
         steps,
         localOnly,
         resolveStep,
         checkCapture,
         progress,
       );
+      if (!own && token === epoch && wentToBrowser())
+        throw needsBrowser(tr, true);
+      return said;
     } catch (error) {
-      // Only an AI that looks at the result can decide again.
       progress.logged?.(false);
+      if (error instanceof Halt) {
+        if (token === epoch) halted(error);
+        throw Error("Cancelled");
+      }
+      // Only an AI that looks at the result can decide again.
       const ai = !localOnly && !resolveStep && checkCapture;
       const again = ai && token === epoch && !reviewing();
       const ran = steps.slice(0, progress.index);
@@ -3508,7 +3680,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     const before = localOnly
       ? {}
       : await guard.before(s, check, {
-          requireReview: !!resolveStep,
+          requireReview: !!resolveStep || asksFirst(s),
           background,
         });
     if (token !== epoch) throw Error("Cancelled");
@@ -3634,7 +3806,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (!localOnly) await check();
       signal.throwIfAborted();
       if (localOnly) {
-        await openLocal(s.text, signal);
+        await openLocal(s.text, signal, s.browser);
         returned = null;
         continue;
       }
@@ -4089,6 +4261,9 @@ function connect(Other) {
         request = undefined;
         return kept || tr("Done");
       }
+      // “Then open it in Edge.” run() ends this turn and starts the next one.
+      const last = resumes(text);
+      if (last) return takeOffer(last);
       rememberRequest(text);
       acted = false;
       if (!isWorkflow(text)) return undefined;
@@ -4161,8 +4336,11 @@ function connect(Other) {
         .then(() => token === epoch && end());
     },
     // A door or a cough isn't a request that went wrong.
-    missed: (brief) =>
-      finish(brief ? "" : tr("Didn’t catch that. Try again?"), "missed"),
+    missed(brief) {
+      finish(brief ? "" : tr("Didn’t catch that. Try again?"), "missed");
+      // A cough doesn't leave the microphone open for the rest of the meeting.
+      if (voice) awaitWords();
+    },
     preview: () => visibility?.restore(),
     // Local models already request Stop immediately.
     showStop: () => {
@@ -4329,8 +4507,11 @@ ipcMain.on("audio", (_, bytes) => {
   if (setup?.trial) return setup.audio(bytes);
   if (!voice) return;
   // While a question is open, nothing said reaches the AI.
-  if (reviewing()) answer?.audio(bytes);
-  else live?.audio(bytes);
+  if (reviewing()) return answer?.audio(bytes);
+  // One press is one request. While its words are being read, other people in
+  // the room must not cut it short or add another one.
+  if (busy && !hearing && !staysOn()) return;
+  live?.audio(bytes);
 });
 ipcMain.handle("voice", async (event, automatic = false, trialId) => {
   if (event.sender !== bar?.webContents) return;
@@ -4798,6 +4979,8 @@ ipcMain.on("command", (event, input, editor) => {
       .then((kept) => kept && end("note", kept));
   const task = desktopCommand(input);
   if (task) return computerCommand(task);
+  const last = resumes(input);
+  if (last) return takeOffer(last);
   const command = browserCommand(input);
   if (command) {
     if (windowOnly.active && command.action !== "close") {
@@ -4816,6 +4999,8 @@ ipcMain.on("command", (event, input, editor) => {
   rememberRequest(input);
   return run(input, request.number);
 });
+const carryOn =
+  "Carry on with this request. Part of it may already be done, so look at the screen first: ";
 // Buttons in the bar only name a step. They never carry a request or approve.
 let confirmUpdate;
 let updateSequence = 0;
@@ -4844,6 +5029,10 @@ ipcMain.on("next", (event, act, updateRequest) => {
   }
   if (act.startsWith("setup:")) return openSetup(act.slice(6));
   if (act === "listen") return ui("listen");
+  if (act === "offer") {
+    const last = resumes("yes");
+    return last ? takeOffer(last) : undefined;
+  }
   if (act !== "retry" && act !== "carry") return;
   // A stale retry for a local lesson must not reopen the microphone.
   if (lesson || request === null) return;
@@ -4871,13 +5060,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
     number !== undefined ||
     shortcuts.match(text, config.language) ||
     isWorkflow(text);
-  return run(
-    act === "retry" || local
-      ? text
-      : "Carry on with this request. Part of it may already be done, so look at the screen first: " +
-          text,
-    number,
-  );
+  return run(act === "retry" || local ? text : carryOn + text, number);
 });
 // `given` is a step that Jarvis's own box asked for, not words to understand.
 // `Other` stands in for the AI, for a program that asked for the screen.
@@ -5287,6 +5470,8 @@ else
     presence = new Presence({ state: presenceState, choose, tr });
     applyPresence();
     if (!waylandOnly) updates.schedule(config.automaticUpdates);
+    // Read before anyone asks, and not while everything else still starts.
+    if (windows) setTimeout(() => installed.refresh(), 4000).unref();
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", (_, visible) => {

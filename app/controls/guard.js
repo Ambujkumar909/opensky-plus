@@ -222,6 +222,8 @@ class Guard {
     // What a paste would put there.
     clipboard = () => "",
     wanted = () => false,
+    // Throws for a step that the person has to ask for themselves.
+    refuse = () => {},
     // A second look at a step that wouldn't ask. It names an effect or null.
     second,
   }) {
@@ -255,6 +257,7 @@ class Guard {
       barWas,
       clipboard,
       wanted,
+      refuse,
       second,
     });
     this.reset();
@@ -839,6 +842,8 @@ class Guard {
         throw Error("Paused · That action had no visible effect.");
       }
     }
+    // Before any question, because some things aren't Jarvis's to suggest.
+    if (!requireReview) this.refuse(step, item);
     const review = needsReview(step, item);
     if (step.action === "move" && step.x != null && observation) {
       const now = await this.read();

@@ -1384,6 +1384,38 @@ const korean = {
     "지금 OpenRouter에서 이 모델의 사용량이 많습니다. 사용자의 한도 문제가 아닙니다. 잠시 후 다시 시도하거나 다른 모델을 선택하세요.",
   "This model is busy": "이 모델은 지금 바쁩니다",
   "Waiting for the AI service…": "AI 서비스를 기다리는 중…",
+  "Did you mean {app}?": "{app}을(를) 말씀하셨나요?",
+  "I found no app called “{name}”, so nothing was opened.":
+    "“{name}”이라는 앱을 찾지 못해 아무것도 열지 않았습니다.",
+  No: "아니요",
+  "Yes, open it": "예, 열기",
+  "Which app do you mean?": "어떤 앱을 말씀하시나요?",
+  "Say or type its full name. Nothing was opened.":
+    "전체 이름을 말하거나 입력하세요. 아무것도 열지 않았습니다.",
+  "{app} isn’t installed": "{app}이(가) 설치되어 있지 않습니다",
+  "Couldn’t find {app}": "{app}을(를) 찾지 못했습니다",
+  "Nothing was opened. If it’s on this PC, add it in Settings.":
+    "아무것도 열지 않았습니다. 이 PC에 있다면 설정에서 추가하세요.",
+  "To use it in your browser, say “open it in Edge”.":
+    "브라우저에서 사용하려면 “open it in Edge”라고 말하세요.",
+  "Your browser opened": "브라우저가 열렸습니다",
+  "This needs your browser": "브라우저가 필요합니다",
+  "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.":
+    "브라우저를 요청하지 않으셔서 멈췄습니다. 계속하려면 “yes, open Edge”라고 말하세요.",
+  "Use the browser": "브라우저 사용",
+  Apps: "앱",
+  "What Jarvis can open by name": "Jarvis가 이름으로 열 수 있는 앱",
+  "Search apps": "앱 검색",
+  "Added by you": "직접 추가함",
+  "Remove {app}": "{app} 제거",
+  "{count} apps": "앱 {count}개",
+  "No app with that name.": "그 이름의 앱이 없습니다.",
+  "Windows didn’t answer, so some apps may be missing here.":
+    "Windows가 응답하지 않아 일부 앱이 빠졌을 수 있습니다.",
+  "Copy the list": "목록 복사",
+  "Add an app": "앱 추가",
+  "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
+    "“open”과 이름을 말하세요. 목록은 {computer}에만 남습니다. 빠진 앱이 있으면 파일을 한 번 추가하세요.",
 };
 
 const simplifiedChinese = {
@@ -2712,6 +2744,38 @@ const simplifiedChinese = {
     "此模型目前在 OpenRouter 上很繁忙。这不是你的限额问题。请稍后重试，或选择其他模型。",
   "This model is busy": "此模型正忙",
   "Waiting for the AI service…": "正在等待 AI 服务…",
+  "Did you mean {app}?": "你是指 {app} 吗？",
+  "I found no app called “{name}”, so nothing was opened.":
+    "没有找到名为“{name}”的应用，因此没有打开任何内容。",
+  No: "否",
+  "Yes, open it": "是，打开它",
+  "Which app do you mean?": "你是指哪个应用？",
+  "Say or type its full name. Nothing was opened.":
+    "请说出或输入它的全名。没有打开任何内容。",
+  "{app} isn’t installed": "未安装 {app}",
+  "Couldn’t find {app}": "找不到 {app}",
+  "Nothing was opened. If it’s on this PC, add it in Settings.":
+    "没有打开任何内容。如果它在这台电脑上，请在设置中添加。",
+  "To use it in your browser, say “open it in Edge”.":
+    "要在浏览器中使用，请说“open it in Edge”。",
+  "Your browser opened": "你的浏览器打开了",
+  "This needs your browser": "这需要你的浏览器",
+  "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.":
+    "你没有要求使用浏览器，所以我停下了。要继续，请说“yes, open Edge”。",
+  "Use the browser": "使用浏览器",
+  Apps: "应用",
+  "What Jarvis can open by name": "Jarvis 可以按名称打开的应用",
+  "Search apps": "搜索应用",
+  "Added by you": "由你添加",
+  "Remove {app}": "移除 {app}",
+  "{count} apps": "{count} 个应用",
+  "No app with that name.": "没有这个名称的应用。",
+  "Windows didn’t answer, so some apps may be missing here.":
+    "Windows 没有响应，因此这里可能缺少一些应用。",
+  "Copy the list": "复制列表",
+  "Add an app": "添加应用",
+  "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
+    "说“open”加名称。列表只保留在{computer}上。如果缺少某个应用，添加一次它的文件即可。",
 };
 
 const traditionalChinese = {
@@ -4041,6 +4105,38 @@ const traditionalChinese = {
     "此模型目前在 OpenRouter 上很繁忙。這不是你的限額問題。請稍後重試，或選擇其他模型。",
   "This model is busy": "此模型正忙",
   "Waiting for the AI service…": "正在等待 AI 服務…",
+  "Did you mean {app}?": "您是指 {app} 嗎？",
+  "I found no app called “{name}”, so nothing was opened.":
+    "找不到名為「{name}」的應用程式，因此沒有開啟任何項目。",
+  No: "否",
+  "Yes, open it": "是，開啟它",
+  "Which app do you mean?": "您是指哪個應用程式？",
+  "Say or type its full name. Nothing was opened.":
+    "請說出或輸入完整名稱。沒有開啟任何項目。",
+  "{app} isn’t installed": "未安裝 {app}",
+  "Couldn’t find {app}": "找不到 {app}",
+  "Nothing was opened. If it’s on this PC, add it in Settings.":
+    "沒有開啟任何項目。如果它在這台電腦上，請在設定中加入。",
+  "To use it in your browser, say “open it in Edge”.":
+    "若要在瀏覽器中使用，請說「open it in Edge」。",
+  "Your browser opened": "您的瀏覽器開啟了",
+  "This needs your browser": "這需要您的瀏覽器",
+  "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.":
+    "您沒有要求使用瀏覽器，所以我停下了。若要繼續，請說「yes, open Edge」。",
+  "Use the browser": "使用瀏覽器",
+  Apps: "應用程式",
+  "What Jarvis can open by name": "Jarvis 可以依名稱開啟的應用程式",
+  "Search apps": "搜尋應用程式",
+  "Added by you": "由您加入",
+  "Remove {app}": "移除 {app}",
+  "{count} apps": "{count} 個應用程式",
+  "No app with that name.": "沒有這個名稱的應用程式。",
+  "Windows didn’t answer, so some apps may be missing here.":
+    "Windows 沒有回應，因此這裡可能缺少一些應用程式。",
+  "Copy the list": "複製清單",
+  "Add an app": "加入應用程式",
+  "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.":
+    "說「open」加上名稱。清單只保留在{computer}上。如果缺少某個應用程式，加入一次它的檔案即可。",
 };
 
 const translations = {

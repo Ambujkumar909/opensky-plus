@@ -41,6 +41,13 @@ function isFile(file) {
   }
 }
 
+class NotFound extends Error {
+  constructor(label) {
+    super(label + " was not found in a standard Windows installation.");
+    this.label = label;
+  }
+}
+
 let getPackages;
 function registered(family) {
   // A size query checks registration for this user without listing their apps.
@@ -62,6 +69,8 @@ async function openWindowsApp(
     exists = isFile,
     installed = registered,
     run = spawn,
+    // For a browser: one of Jarvis's own addresses to open in it.
+    address,
   } = {},
 ) {
   if (!windowsApps.includes(name)) throw Error("Unsupported app");
@@ -89,10 +98,14 @@ async function openWindowsApp(
     if (app.user) add(env.LOCALAPPDATA, app.user);
   }
   const file = candidates.find(exists);
-  if (!file)
-    throw Error(
-      app.label + " was not found in a standard Windows installation.",
-    );
+  // Not where it usually is. The list of installed apps knows more places.
+  if (!file) throw new NotFound(app.label);
+  if (address && !app.id) args.push(address);
+  await start(run, file, args, app.label);
+  // Store apps use Explorer to launch. It isn't the app that should get input.
+  if (!app.id) return path.basename(file);
+}
+async function start(run, file, args, label) {
   try {
     const child = run(file, args, {
       detached: true,
@@ -101,12 +114,28 @@ async function openWindowsApp(
     });
     await once(child, "spawn");
     child.unref();
-    // Store apps use Explorer to launch. It isn't the app that should get input.
-    if (!app.id) return path.basename(file);
   } catch {
     // A spawn error can contain the user's full installation path.
-    throw Error("Could not open " + app.label + ".");
+    throw Error("Could not open " + label + ".");
   }
 }
 
-module.exports = { windowsApps, openWindowsApp };
+// One from the list in installed-apps.js, which only holds what Windows lists or
+// somebody chose in Settings. Never a name or a path from anywhere else.
+async function openInstalled(app, { openPath, openExternal, ...options } = {}) {
+  const { env = process.env, exists = isFile, run = spawn } = options;
+  const failed = () => Error("Could not open " + app.name + ".");
+  if (app.address) return void (await openExternal(app.address));
+  if (app.file) {
+    if (await openPath(app.file)) throw failed();
+    return app.exe || undefined;
+  }
+  const explorer = path.join(env.SystemRoot, "explorer.exe");
+  const file = app.run ?? explorer;
+  if (!exists(file)) throw failed();
+  const args = app.run ? [] : ["shell:AppsFolder\\" + app.id];
+  await start(run, file, args, app.name);
+  return app.run ? path.basename(app.run) : undefined;
+}
+
+module.exports = { windowsApps, openWindowsApp, openInstalled, NotFound };

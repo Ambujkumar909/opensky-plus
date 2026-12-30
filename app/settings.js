@@ -909,6 +909,8 @@ const pages = {
       ...sharingRows(),
       section("memory", tr("Memory"), tr(prefs.memory ? "On" : "Off")),
       section("history", tr("History"), tr(prefs.history ? "On" : "Off")),
+      prefs.platform === "win32" &&
+        section("apps", tr("Apps"), tr("What Jarvis can open by name")),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
@@ -965,6 +967,64 @@ const pages = {
           }),
         ),
       ),
+    ];
+  },
+  apps() {
+    const list = h("div", null, tip(tr("Looking…")));
+    const find = h("input.find", {
+      placeholder: tr("Search apps"),
+      "aria-label": tr("Search apps"),
+    });
+    let found = { apps: [], complete: true };
+    const draw = () => {
+      const query = find.value.trim().toLowerCase();
+      const shown = found.apps.filter(({ name }) =>
+        name.toLowerCase().includes(query),
+      );
+      const rows = [
+        ...shown.map(({ name, own }) =>
+          row(
+            name,
+            own ? tr("Added by you") : "",
+            own &&
+              btn("sec", tr("Remove"), ask("remove", name), {
+                "aria-label": tr("Remove {app}", { app: name }),
+              }),
+          ),
+        ),
+        shown.length
+          ? tip(tr("{count} apps", { count: shown.length }))
+          : tip(tr("No app with that name.")),
+        !found.complete &&
+          tip(
+            tr("Windows didn’t answer, so some apps may be missing here."),
+            "warn",
+          ),
+      ];
+      list.replaceChildren(...rows.filter(Boolean));
+    };
+    const ask = (...args) =>
+      quietly(async () => {
+        const answer = await sky.invoke("apps", ...args);
+        if (!answer) return;
+        found = answer;
+        draw();
+      });
+    find.oninput = draw;
+    ask()();
+    return [
+      find,
+      two(
+        btn("sec", tr("Copy the list"), ask("copy")),
+        btn("pri", tr("Add an app"), ask("add")),
+      ),
+      tip(
+        tr(
+          "Say “open” and a name. The list stays on {computer}. If an app is missing, add its file once.",
+          { computer: here() },
+        ),
+      ),
+      list,
     ];
   },
   memory() {
@@ -1134,6 +1194,7 @@ const titles = {
   instructions: ["Instructions", "more"],
   updates: ["Updates", "more"],
   memory: ["Memory", "more"],
+  apps: ["Apps", "more"],
   history: ["History", "more"],
 };
 
@@ -1336,7 +1397,14 @@ function applyPrefs(next) {
   if (
     !page ||
     recording ||
-    ["instructions", "models", "language", "memory", "history"].includes(page)
+    [
+      "instructions",
+      "models",
+      "language",
+      "memory",
+      "history",
+      "apps",
+    ].includes(page)
   )
     return;
   const top = $("settings").scrollTop;

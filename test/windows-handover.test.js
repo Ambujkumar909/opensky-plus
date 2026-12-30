@@ -1,3 +1,5 @@
+// Every module here is the one that Windows gets.
+Object.defineProperty(process, "platform", { value: "win32" });
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
@@ -11,7 +13,13 @@ const { createKeys } = require("../app/controls/windows");
 const visibility = require("../app/visibility");
 const { Subscription } = require("../app/codex");
 const { Gemini } = require("../app/gemini");
-const { windowsApps, openWindowsApp } = require("../app/windows-apps");
+const {
+  NotFound,
+  openInstalled,
+  openWindowsApp,
+  windowsApps,
+} = require("../app/windows-apps");
+const { InstalledApps, plain } = require("../app/installed-apps");
 
 // Run the real request, review and input code on a simulated Windows desktop.
 // Time only passes while Jarvis waits, so every race here happens every time.
@@ -154,6 +162,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       app: {
         commandLine: { appendSwitch() {} },
         requestSingleInstanceLock: () => false,
+        getPath: () => "D:\\Desktop",
         quit() {},
         on() {},
       },
@@ -196,8 +205,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     // Nothing really opens.
     "node:child_process": {
       ...require("node:child_process"),
-      spawn(file) {
-        state.opened.push(file);
+      spawn(file, args = []) {
+        state.opened.push([file, ...args].join(" "));
         const child = new EventEmitter();
         child.unref = () => {};
         queueMicrotask(() => child.emit("spawn"));
@@ -210,14 +219,47 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     "./windows-apps": {
       windowsApps,
       // Exercise the installed-app launcher without touching the real disk.
-      openWindowsApp: (name) =>
+      openWindowsApp: (name, options) =>
         openWindowsApp(name, {
           env: { LOCALAPPDATA: "D:\\Profile" },
           exists: (file) =>
             file === "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe",
           installed: () => false,
           run: mocks["node:child_process"].spawn,
+          ...options,
         }),
+      openInstalled: (app, options) =>
+        openInstalled(app, {
+          ...options,
+          env: { SystemRoot: "C:\\Windows" },
+          exists: () => true,
+          run: mocks["node:child_process"].spawn,
+        }),
+      NotFound,
+    },
+    "./installed-apps": {
+      plain,
+      InstalledApps: class extends InstalledApps {
+        constructor(options) {
+          const apps = () =>
+            (state.apps ?? []).map((name) => ({
+              from: "start",
+              name,
+              id: name + "!App",
+            }));
+          super({
+            ...options,
+            env: { SystemRoot: "C:\\Windows" },
+            shortcuts: () => [],
+            run: async () => ({
+              stdout: JSON.stringify([
+                { from: "start", name: "Paint", id: "Paint!App" },
+                ...apps(),
+              ]),
+            }),
+          });
+        }
+      },
     },
     "./visibility": {
       ...visibility,
@@ -246,6 +288,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         state.front && {
           id: state.app ?? state.front,
           name: state.front,
+          title: state.title,
         },
     },
     "./controls/review": {
@@ -363,6 +406,11 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         hear: (bytes) => ipcMain.listeners("audio")[0]({}, bytes),
         set keepListening(value) { config.keepListening = value; },
         set previous(value) { previous = value; },
+        readApps: () => installed.refresh(),
+        reconnect() {
+          live = { rate: 16000, interrupt: cancel, close() {},
+            async ask(text) { state.question = text; arm(); } };
+        },
         get voice() { return voice; },
         get connected() { return !!live; },
       };`,
@@ -1859,6 +1907,7 @@ test("the first picture waits until the window has drawn its ring again", async 
 test("opening the bar during a wait prevents the next app launch", async (t) => {
   for (const pause of [false, true]) {
     const desk = working(t);
+    desk.apps = ["Spotify"];
     if (pause) desk.later(200, () => (desk.barFocused = true));
     const pending = desk.api.act([
       { action: "wait" },
@@ -1866,7 +1915,7 @@ test("opening the bar during a wait prevents the next app launch", async (t) => 
     ]);
     if (pause) await assert.rejects(pending, /You took control/);
     else await pending;
-    assert.deepEqual(desk.opened, pause ? [] : ["spotify:"]);
+    assert.deepEqual(desk.opened, pause ? [] : [store("Spotify!App")]);
   }
 });
 
@@ -1901,7 +1950,7 @@ test("accepting a local launch does not confirm that the app opened", async (t) 
       desk.switchTo("other");
     });
     await desk.api.run(text);
-    await desk.pass(2000);
+    await desk.pass(5000);
     assert.deepEqual(desk.opened, [target]);
     assert.deepEqual(desk.ended, [{ kind: "note", text: "Did that work?" }]);
     assert.equal(desk.asked, undefined);
@@ -2031,6 +2080,7 @@ test("text for an app waits for its new window, not the one that's open", async 
   // This one comes back with the window it had.
   const music = working(t);
   music.app = "Spotify.exe";
+  music.apps = ["Spotify"];
   music.later(300, () => music.frame++);
   await music.api.look();
   await music.api.act([{ action: "open", text: "spotify" }, type]);
@@ -2300,6 +2350,79 @@ test("one press of the microphone is for one request", async (t) => {
     assert.ok(keep ? heard.length > 1 : heard.length === 1);
     desk.api.stop();
   }
+});
+
+test("people who go on talking can't change or replace a spoken command", async (t) => {
+  // It takes a moment to read the command, and the room doesn't wait for that.
+  const { desk, client } = await spokenRequest(t);
+  const heard = [];
+  client.point = async (text) => !!heard.push(text);
+  const room = (blocks, loud) => {
+    const pcm = Buffer.alloc(640, loud ? 20 : 0);
+    for (let i = 0; i < blocks; i++) desk.api.hear(pcm);
+  };
+  const reads = [];
+  client.speech.recognize = () => {
+    const read = Promise.withResolvers();
+    reads.push(read);
+    return read.promise;
+  };
+  room(20, true);
+  room(60);
+  const mine = reads.length;
+  // Somebody else says a whole sentence, twice.
+  for (let i = 0; i < 2; i++) {
+    room(80, true);
+    room(60);
+    await new Promise(setImmediate);
+  }
+  assert.equal(reads.length, mine);
+  for (const read of reads) read.resolve("circle the menu");
+  await new Promise(setImmediate);
+  room(80, true);
+  room(60);
+  await new Promise(setImmediate);
+  assert.deepEqual(heard, ["circle the menu"]);
+  assert.equal(reads.length, mine);
+  assert.equal(desk.api.voice, false);
+  desk.api.stop();
+});
+
+test("a cough doesn't use up the press, and the microphone still closes", async (t) => {
+  const { desk, client } = await spokenRequest(t);
+  const heard = [];
+  client.point = async (text) => !!heard.push(text);
+  let words = "";
+  client.speech.recognize = async () => words;
+  const say = async () => {
+    for (const [blocks, loud] of [
+      [20, true],
+      [60, false],
+    ]) {
+      const pcm = Buffer.alloc(640, loud ? 20 : 0);
+      for (let i = 0; i < blocks; i++) desk.api.hear(pcm);
+      for (let i = 0; i < 5; i++) await new Promise(setImmediate);
+    }
+  };
+  await say();
+  assert.equal(desk.api.voice, true);
+  words = "circle the menu";
+  await say();
+  assert.deepEqual(heard, ["circle the menu"]);
+  desk.api.stop();
+
+  const again = await spokenRequest(t);
+  // On a slow computer the answer comes after the time to say something.
+  const late = Promise.withResolvers();
+  again.client.speech.recognize = () => late.promise;
+  for (let i = 0; i < 80; i++)
+    again.desk.api.hear(Buffer.alloc(640, i < 20 ? 20 : 0));
+  await again.desk.pass(12500);
+  late.resolve("");
+  for (let i = 0; i < 9; i++) await new Promise(setImmediate);
+  assert.equal(again.desk.api.voice, true);
+  await again.desk.pass(13000);
+  assert.equal(again.desk.api.voice, false);
 });
 
 test("a preview or pause after Stop still allows a longer spoken request", async (t) => {
@@ -2842,4 +2965,202 @@ test("a dry run hands its steps back once, and only its own", async (t) => {
   assert.equal(client.shown(), "");
   assert.equal(desk.sent.length, 1);
   desk.api.stop();
+});
+
+// What an AI does with a request, on a desktop with these apps.
+const store = (name) => "C:\\Windows\\explorer.exe shell:AppsFolder\\" + name;
+async function asked(
+  t,
+  text,
+  { apps = [], front = "notes.exe", ...more } = {},
+) {
+  const desk = desktop(t);
+  desk.apps = apps;
+  Object.assign(desk, more);
+  desk.app = front;
+  await desk.api.command(text);
+  assert.equal(desk.question?.includes(text) ?? false, true, text);
+  desk.barFocused = false;
+  desk.front = "editor";
+  const act = async (...steps) => {
+    const before = desk.ended.length;
+    const error = await desk.api
+      .bound(steps)
+      .then(() => null)
+      .catch((e) => e);
+    return desk.ended[before] ?? error;
+  };
+  return { desk, act };
+}
+
+test("an app that isn't installed is said once, and nothing else opens", async (t) => {
+  const { desk, act } = await asked(t, "Message Priya on WhatsApp");
+  const notice = await act(
+    { action: "open", text: "WhatsApp" },
+    { action: "wait" },
+    { action: "open", text: "https://web.whatsapp.com/" },
+  );
+  assert.equal(notice.title, "WhatsApp isn’t installed");
+  assert.match(notice.text, /Nothing was opened.*\n.*“open it in Edge”/s);
+  assert.deepEqual(desk.opened, []);
+  assert.equal(desk.ended.length, 1);
+  // The words that follow belong to the same request.
+  desk.question = undefined;
+  desk.api.reconnect();
+  await desk.api.command("then open it in Edge");
+  assert.match(desk.question, /Message Priya on WhatsApp/);
+  assert.match(desk.question, /Microsoft Edge.*https:\/\/web\.whatsapp\.com/);
+});
+
+test("the site instead of a missing app needs their word, whatever the AI tries", async (t) => {
+  for (const step of [
+    { action: "open", text: "https://web.whatsapp.com/" },
+    { action: "open", text: "edge" },
+    { action: "open", text: "browser" },
+    { action: "open", text: "https://www.whatsapp.com/download" },
+  ]) {
+    const { desk, act } = await asked(t, "Message Priya on WhatsApp");
+    const notice = await act(step);
+    assert.equal(notice.title, "This needs your browser", step.text);
+    assert.deepEqual(desk.opened, []);
+  }
+});
+
+test("a browser opens only when the request says so", async (t) => {
+  const page = "https://www.makemytrip.com/";
+  for (const [text, href, opens] of [
+    ["Find cheap flights to Goa", page, false],
+    ["Write a note about the meeting", "https://keep.google.com/", false],
+    ["What's the weather", "https://weather.com/", false],
+    ["Find cheap flights to Goa online", page, true],
+    ["Find flights to Goa on MakeMyTrip", page, true],
+    ["Book a room on Airbnb", "https://www.airbnb.co.in/", true],
+    ["Play lofi on YouTube", "https://www.youtube.com/", true],
+    ["Search the web for red shoes", "https://www.google.com/", true],
+  ]) {
+    const { desk, act } = await asked(t, text);
+    const said = await act({ action: "open", text: href });
+    if (opens) assert.deepEqual(desk.opened, [href], text);
+    else {
+      assert.equal(said.title, "This needs your browser", text);
+      assert.deepEqual(desk.opened, [], text);
+    }
+  }
+  // “Yes, open Edge” goes on with it, and then the page may open.
+  const { desk, act } = await asked(t, "Find cheap flights to Goa");
+  await act({ action: "open", text: page });
+  desk.question = undefined;
+  desk.api.reconnect();
+  await desk.api.command("Yes, open Edge");
+  assert.match(desk.question, /Find cheap flights to Goa/);
+});
+
+test("a browser that's in front already can be used", async (t) => {
+  const { desk, act } = await asked(t, "Find cheap flights to Goa", {
+    front: "chrome.exe",
+  });
+  await act({ action: "open", text: "https://www.makemytrip.com/" });
+  assert.deepEqual(desk.opened, [
+    "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe https://www.makemytrip.com/",
+  ]);
+});
+
+test("every installed app opens by its name, and a near miss asks first", async (t) => {
+  const apps = ["Obsidian", "Adobe Photoshop 2026", "Zoom Workplace"];
+  const { desk, act } = await asked(t, "Open Obsidian and write a note", {
+    apps,
+  });
+  await act({ action: "open", text: "Obsidian" });
+  assert.deepEqual(desk.opened, [store("Obsidian!App")]);
+  // A command of its own needs no AI.
+  const alone = desktop(t);
+  alone.apps = apps;
+  await alone.api.readApps();
+  await alone.api.command("open photoshop");
+  assert.equal(alone.question, undefined);
+  assert.deepEqual(alone.opened, [store("Adobe Photoshop 2026!App")]);
+
+  const near = await asked(t, "Write a note in Obsidain", { apps });
+  const notice = await near.act({ action: "open", text: "Obsidain" });
+  assert.equal(notice.title, "Did you mean Obsidian?");
+  assert.deepEqual(near.desk.opened, []);
+  near.desk.question = undefined;
+  near.desk.api.reconnect();
+  await near.desk.api.next("offer");
+  assert.match(near.desk.question, /Write a note in Obsidain.*“Obsidian”/s);
+});
+
+test("“open WhatsApp” alone says no, and Edge opens it on their word", async (t) => {
+  const desk = desktop(t);
+  desk.app = "notes.exe";
+  await desk.api.command("open WhatsApp");
+  assert.equal(desk.question, undefined);
+  assert.deepEqual(desk.opened, []);
+  assert.equal(desk.ended[0].title, "WhatsApp isn’t installed");
+  await desk.api.command("open it in Chrome");
+  assert.equal(desk.question, undefined);
+  assert.deepEqual(desk.opened, [
+    "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe https://web.whatsapp.com/",
+  ]);
+  // An answer counts once. Later the same words are a request of their own.
+  const once = desktop(t);
+  await once.api.command("open WhatsApp");
+  await once.api.command("open WhatsApp in Chrome");
+  assert.equal(once.opened.length, 1);
+});
+
+test("an AI can't reach the browser in another way either", async (t) => {
+  // Its button in the taskbar.
+  const icon = await asked(t, "Find cheap flights to Goa");
+  icon.desk.snapshot = () => ({
+    window: "taskbar",
+    controls: [
+      {
+        role: "button",
+        id: "edge",
+        name: "Microsoft Edge - 1 running window",
+        x: 450,
+        y: 450,
+        width: 100,
+        height: 100,
+      },
+    ],
+  });
+  const said = await icon.act({ action: "click", x: 500, y: 500 });
+  assert.equal(said.title, "This needs your browser");
+  assert.deepEqual(icon.desk.sent, []);
+  // Its name in Windows Search.
+  const search = await asked(t, "Find cheap flights to Goa", {
+    front: "SearchHost.exe",
+  });
+  const typed = await search.act({ action: "type", text: "edge" });
+  assert.equal(typed.title, "This needs your browser");
+  assert.deepEqual(search.desk.sent, []);
+  // A link that nobody could tell from a button.
+  const link = await asked(t, "Find cheap flights to Goa");
+  link.desk.onClick = () => {
+    link.desk.app = "msedge.exe";
+    link.desk.title = "Flights - Personal - Microsoft Edge";
+    link.desk.switchTo("browser");
+  };
+  const opened = await link.act({ action: "click", x: 500, y: 500 });
+  assert.equal(opened.title, "Your browser opened");
+});
+
+test("a new app that comes up confirms “open”, another window doesn't", async (t) => {
+  for (const [exe, kind] of [
+    ["WhatsApp.Root.exe", "done"],
+    ["ApplicationFrameHost.exe", "done"],
+    ["Teams.exe", "note"],
+  ]) {
+    const desk = desktop(t);
+    desk.apps = ["WhatsApp"];
+    desk.later(2500, () => {
+      desk.switchTo("new");
+      desk.app = exe;
+    });
+    await desk.api.command("open WhatsApp");
+    await desk.pass(5000);
+    assert.deepEqual(ends(desk), [kind], exe);
+  }
 });

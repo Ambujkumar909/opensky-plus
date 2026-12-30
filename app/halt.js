@@ -1,0 +1,135 @@
+// When a request can't go on the way it was asked: the app isn't there, or it
+// needs a browser that nobody asked for. Jarvis says so and does nothing else.
+// What people answer within a few minutes carries on the same request.
+const { isAddress } = require("./address");
+const {
+  webApps,
+  asksWeb,
+  browserLabel,
+  followUp,
+  isBrowserName,
+  namesSite,
+  siteOf,
+} = require("./web-apps");
+const { isBrowser } = require("./shortcuts");
+
+class Halt extends Error {
+  constructor(notice, offer) {
+    super("Cancelled");
+    Object.assign(this, { notice, offer });
+  }
+}
+const named = (name) =>
+  webApps[name]?.label ?? name.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+function missing(name, { like = [], complete = true }, tr) {
+  if (like.length === 1)
+    return new Halt(
+      {
+        title: tr("Did you mean {app}?", { app: like[0].name }),
+        text: tr("I found no app called “{name}”, so nothing was opened.", {
+          name,
+        }),
+        left: { label: tr("No"), act: "dismiss" },
+        right: { label: tr("Yes, open it"), act: "offer" },
+      },
+      { name, meant: like[0].name },
+    );
+  if (like.length)
+    return new Halt(
+      {
+        title: tr("Which app do you mean?"),
+        text:
+          like.map((app) => app.name).join("\n") +
+          "\n" +
+          tr("Say or type its full name. Nothing was opened."),
+      },
+      { name },
+    );
+  return new Halt(
+    {
+      title: complete
+        ? tr("{app} isn’t installed", { app: named(name) })
+        : tr("Couldn’t find {app}", { app: named(name) }),
+      text:
+        tr("Nothing was opened. If it’s on this PC, add it in Settings.") +
+        (webApps[name]
+          ? "\n" + tr("To use it in your browser, say “open it in Edge”.")
+          : ""),
+      left: { label: tr("Settings"), act: "settings", page: "apps" },
+    },
+    { name },
+  );
+}
+const needsBrowser = (tr, opened = false) =>
+  new Halt(
+    {
+      title: opened ? tr("Your browser opened") : tr("This needs your browser"),
+      text: tr(
+        "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.",
+      ),
+      left: { label: tr("Stop"), act: "dismiss" },
+      right: { label: tr("Use the browser"), act: "offer" },
+    },
+    { browser: "browser" },
+  );
+
+const isPage = (text) => /^\s*https?:/i.test(text);
+const opensBrowser = (text) => isPage(text) || isBrowserName(text);
+// Places that start whatever is typed into them.
+const launchers =
+  /^(?:searchhost|searchapp|searchui|startmenuexperiencehost|explorer)\.exe$/i;
+// Whether this step of an AI would open a browser that nobody asked for.
+// `request` has the person's own words, so nothing on the screen counts.
+function unasked({ action, text = "" }, { request, front, button }) {
+  const may = (href) =>
+    !!request.browser ||
+    asksWeb(request.text) ||
+    (!!href && namesSite(href, request.text));
+  if (action === "open") {
+    if (!opensBrowser(text)) return false;
+    // A page in the browser that's in front already. A chat that has an app of
+    // its own still waits for their word.
+    const here = isPage(text) && isBrowser(front) && !siteOf(text);
+    return !here && !may(isPage(text) && text);
+  }
+  if (isBrowser(front) || may()) return false;
+  if (action.includes("click")) return isBrowserName(button);
+  return (
+    action === "type" &&
+    launchers.test(front ?? "") &&
+    (isBrowserName(text) ||
+      isAddress(text) ||
+      /^\s*(?:www\.|(?:ms)?edge|chrome|firefox)/i.test(text))
+  );
+}
+
+// What they say after Jarvis stopped. Anything that isn't an answer is a new
+// request, and ends the offer.
+const yes =
+  /^(?:(?:yes|yeah|yep|ok(?:ay)?|sure)(?:,? (?:open it|go ahead|do it))?|go ahead|do it|open it)(?:,? please)?[.!]*$/i;
+const patience = 5 * 60000;
+function answers(input, last, now) {
+  if (!last?.text || now - last.at > patience) return null;
+  const browser = followUp(input);
+  if (browser) return { ...last, browser, meant: undefined };
+  return yes.test(input.trim()) && (last.meant || last.browser) ? last : null;
+}
+// For the AI that goes on with the request.
+function meaning({ name, meant, browser }) {
+  if (meant)
+    return `By “${name}” they mean the installed app “${meant}”. Open that one.`;
+  const site = webApps[name];
+  return (
+    `They have now said to use ${browserLabel(browser) ?? "the browser"} for it.` +
+    (site ? ` ${site.label} is at ${site.address}` : "")
+  );
+}
+module.exports = {
+  Halt,
+  answers,
+  meaning,
+  missing,
+  needsBrowser,
+  opensBrowser,
+  unasked,
+};

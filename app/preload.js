@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld("sky", {
         "openLink",
         "openSetup",
         "memory",
+        "apps",
         "history",
         "box",
         "ears",

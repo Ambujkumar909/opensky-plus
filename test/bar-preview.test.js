@@ -670,9 +670,20 @@ test("letting go of the talk keys ends the sentence, then the microphone", async
   await settle();
   assert.equal(processors.length, 1);
   assert.equal(speak(), true);
-  // From here on, whatever the microphone hears stays here.
+  // The end of the last word is still on its way. After that, whatever the
+  // microphone hears stays here, and the sentence is over at once.
   await ui("held", false);
+  for (let i = 0; i < 12; i++) assert.equal(speak(), true);
+  const earlier = sent.length;
   assert.equal(speak(), false);
+  const rest = sent.slice(earlier);
+  assert.equal(rest.length, 61);
+  for (const [name, block] of rest) {
+    assert.equal(name, "audio");
+    assert.equal(new Int16Array(block).some(Boolean), false);
+  }
+  for (let i = 0; i < 100; i++) assert.equal(speak(), false);
+  assert.equal(sent.length, earlier + 161);
   await ui("status", "Working");
   await ui("end", { kind: "reply", text: "It’s 3 PM." });
   assert.equal(stopped, 1);
@@ -700,7 +711,7 @@ test("letting go of the talk keys ends the sentence, then the microphone", async
   await settle();
   await ui("held", false);
   await ui("held", true);
-  assert.equal(speak(), true);
+  for (let i = 0; i < 100; i++) assert.equal(speak(), true);
   t.mock.timers.tick(4000);
   assert.equal(stopped, 2);
   // A conversation that wasn't held keeps its microphone after an answer.

@@ -1,6 +1,8 @@
 // Names the app that will receive a key or click. Jarvis uses this to tell a
 // search field from a terminal or a chat. It stays on this computer.
 const { setTimeout: wait } = require("node:timers/promises");
+const { isBrowser } = require("../shortcuts");
+const { chatIn } = require("../web-apps");
 let read;
 function mac() {
   const ffi = require("koffi");
@@ -44,6 +46,16 @@ function windows() {
   const image = kernel.func(
     "int QueryFullProcessImageNameW(void *, uint32_t, void *, _Inout_ uint32_t *)",
   );
+  const titled = user.func("int GetWindowTextW(void *, void *, int)");
+  // Only for what a browser shows. It's compared here and never kept or shared.
+  const titleOf = (window) => {
+    try {
+      const text = Buffer.alloc(1024);
+      return text.toString("utf16le", 0, titled(window, text, 512) * 2);
+    } catch {
+      return "";
+    }
+  };
   const program = (pid) => {
     const process = open(0x1000, 0, pid);
     if (!process) return "";
@@ -65,7 +77,13 @@ function windows() {
       const window = active();
       if (!window || !owner(window, pid) || !pid[0]) return null;
       const id = program(pid[0]);
-      return id ? { id, name: id.replace(/\.exe$/i, "") } : null;
+      if (!id) return null;
+      const title = isBrowser(id) ? titleOf(window) : "";
+      return {
+        id,
+        name: id.replace(/\.exe$/i, ""),
+        ...(title && { title, chat: chatIn(title) }),
+      };
     },
     { program },
   );
