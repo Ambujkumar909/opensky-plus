@@ -419,7 +419,7 @@ test("a plan that can't run is answered, stops its whole group and leaves Gemini
       [{ action: "unknown", effect: "none" }, /Unsupported action\. Use only/],
       [{ action: "click", effect: "unknown" }, /Give every step an effect/],
       [
-        { action: "open", text: "Blender", effect: "none" },
+        { action: "open", text: "<app>", effect: "none" },
         /Unsupported app\. Use open only for listed/,
       ],
       [
@@ -458,7 +458,7 @@ test("silence after a plan that didn't run is never called done", async (t) => {
   const { bot, answers, errors } = setup(t, "routerlive");
   await start(bot);
   await bot.ask("Open Blender");
-  const steps = [{ action: "open", text: "Blender", effect: "none" }];
+  const steps = [{ action: "open", text: "<app>", effect: "none" }];
   await bot.receive({ calls: [{ ...call, args: { steps } }] });
   await bot.receive({ done: true });
   assert.deepEqual([answers, errors], [["Paused. Ask to continue."], []]);
@@ -1519,7 +1519,7 @@ test("every plan that Gemini can use earns another chance, and nothing goes out 
     for (let i = 0; i < 20; i++) await flush();
     if (ws.sent.length > from) return results(ws)[0].response.output;
   };
-  const wrong = [{ action: "open", text: "Blender", effect: "none" }];
+  const wrong = [{ action: "open", text: "<app>", effect: "none" }];
   for (const x of [100, 300, 500]) {
     assert.match(await send(wrong), /^Nothing ran\. Unsupported app\./);
     assert.equal(await send(click(x)), "Executed");

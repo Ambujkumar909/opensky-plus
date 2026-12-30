@@ -256,7 +256,7 @@ const open = { ...press, action: "double_click", effect: "none" };
 test("your own server can correct a plan once on the original screen", async () => {
   for (const [invalid, hint] of [
     [
-      [{ action: "open", text: "YouTube", effect: "none" }],
+      [{ action: "open", text: "<app>", effect: "none" }],
       /Unsupported app\. Use open only for listed.*For a website, open its https:/,
     ],
     [[press], /every step an effect/],
@@ -296,7 +296,7 @@ test("your own server can correct a plan once on the original screen", async () 
 });
 
 test("your own server gets no second correction, and none for a control it can’t name", async () => {
-  const app = { action: "open", text: "YouTube", effect: "none" };
+  const app = { action: "open", text: "<app>", effect: "none" };
   for (const [steps, id, expected, count] of [
     [[app], "new", /Unsupported app/, 2],
     [[app], "first", /Duplicate tool request/, 2],

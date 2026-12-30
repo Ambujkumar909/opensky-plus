@@ -591,7 +591,6 @@ test("open accepts listed programs in any case and common aliases", () => {
 
 test("open rejects anything unlisted and any address that isn't public", () => {
   for (const text of [
-    "YouTube",
     "youtube.com",
     "chrome.exe",
     "/tmp",
@@ -599,10 +598,17 @@ test("open rejects anything unlisted and any address that isn't public", () => {
     "file:///etc/passwd",
     "javascript:alert(1)",
     "ms-settings:",
-    "Constructor",
   ])
+    for (const platform of ["win32", "darwin", "linux"])
+      assert.throws(
+        () => validate([{ action: "open", text }], platform),
+        /Unsupported app/,
+        text,
+      );
+  // On Windows the list of installed apps decides about a plain name.
+  for (const text of ["YouTube", "Constructor"])
     assert.throws(
-      () => validate([{ action: "open", text }]),
+      () => validate([{ action: "open", text }], "darwin"),
       /Unsupported app/,
       text,
     );

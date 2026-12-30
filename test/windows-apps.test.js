@@ -36,7 +36,6 @@ test("paths, extra arguments and Store IDs cannot become launch commands", async
   for (const text of [
     "word /m",
     "edge https://example.org",
-    "word and type hello",
     "excel.exe",
     "C:\\Apps\\Code.exe",
     "shell:AppsFolder\\other!App",

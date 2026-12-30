@@ -79,6 +79,7 @@ const {
 const { InstalledApps, plain } = require("./installed-apps");
 const {
   webApps,
+  asksWeb,
   brandIn,
   brandsIn,
   browserIn,
@@ -86,6 +87,7 @@ const {
   isBrowserName,
   ownWindow,
   showsSite,
+  siteCalled,
   siteOf,
 } = require("./web-apps");
 const {
@@ -3324,6 +3326,9 @@ async function openByName(name, browser = namedBrowser()) {
       if (!(error instanceof NotFound)) throw error;
     }
   const { app: found, like } = await installed.look(name);
+  // “Open YouTube” names a site, also when the AI leaves out the address.
+  const called = knowsWords() && siteCalled(name);
+  if (!found && called && asksWeb(request.text)) return openPage(called);
   if (!found) throw missing(name, { like, complete: installed.complete }, tr);
   return openInstalled(found, {
     openPath: shell.openPath,

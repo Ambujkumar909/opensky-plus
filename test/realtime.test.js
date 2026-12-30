@@ -441,7 +441,7 @@ test("Realtime hears why a plan can't run and plans again, but not twice in a ro
       .map((m) => m.item.output);
   };
   const click = (x) => ({ action: "click", x, y: 5 });
-  const wrong = { action: "open", text: "Blender" };
+  const wrong = { action: "open", text: "<app>" };
   for (const x of [100, 300]) {
     // A wrong second plan stops the first one too.
     const outputs = await send(1, click(x), wrong);

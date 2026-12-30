@@ -305,7 +305,7 @@ test("LocalVision gives the model one retry when Jarvis rejects its steps", asyn
   const replies = [
     {
       answer: "",
-      steps: [{ action: "open", effect: "none", text: "YouTube" }],
+      steps: [{ action: "open", effect: "none", text: "<app>" }],
     },
     { answer: "", steps: [{ action: "open", effect: "none", text: "Safari" }] },
     { answer: "Opened", steps: [] },
@@ -342,7 +342,7 @@ test("LocalVision gets a new retry after every batch that can run", async () => 
     answer: "",
     steps: [{ action: "open", effect: "none", text }],
   });
-  const names = ["YouTube", "Safari", "YouTube", "Calculator"];
+  const names = ["<app>", "Safari", "<app>", "Calculator"];
   const replies = [...names.map(open), { answer: "Opened", steps: [] }];
   const acted = [];
   const { client, errors, done } = setup(
@@ -375,7 +375,7 @@ test("LocalVision stops after a second rejected batch without acting", async () 
         message: {
           content: JSON.stringify({
             answer: "",
-            steps: [{ action: "open", effect: "none", text: "YouTube" }],
+            steps: [{ action: "open", effect: "none", text: "<app>" }],
           }),
         },
       });
@@ -721,7 +721,7 @@ test("a rejected plan cannot erase the private model's last click", async () => 
   const { client, actions, done, errors } = onDevice([
     { kind: "do" },
     { steps: [step] },
-    { steps: [{ action: "open", text: "unlisted-app", effect: "none" }] },
+    { steps: [{ action: "open", text: "<app>", effect: "none" }] },
     { steps: [step] },
   ]);
   await client.ask("Show the sharing panel");

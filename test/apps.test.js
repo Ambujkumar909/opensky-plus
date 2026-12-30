@@ -282,6 +282,18 @@ test("only the person's own words ask for a browser", () => {
   );
 });
 
+test("a site has one fixed address, and nothing else does", () => {
+  for (const [name, address] of [
+    ["YouTube", "https://www.youtube.com/"],
+    ["gmail", "https://mail.google.com/"],
+    ["Make My Trip", "https://www.makemytrip.com/"],
+    ["booking.com", undefined],
+    ["youtube music", undefined],
+    ["obsidian", undefined],
+  ])
+    assert.equal(web.siteCalled(name), address, name);
+});
+
 test("the words after a stop go on with the same request, and only for a while", () => {
   const last = { text: "message Priya", name: "whatsapp", at: 0 };
   for (const [said, browser] of [

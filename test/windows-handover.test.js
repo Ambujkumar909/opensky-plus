@@ -3094,6 +3094,15 @@ test("a browser opens only when the request says so", async (t) => {
       assert.deepEqual(desk.opened, [], text);
     }
   }
+  // Its name alone is enough, unless it's installed as an app.
+  const named = await asked(t, "Open YouTube and play lofi");
+  await named.act({ action: "open", text: "YouTube" });
+  assert.deepEqual(named.desk.opened, ["https://www.youtube.com/"]);
+  const app = await asked(t, "Open YouTube and play lofi", {
+    apps: ["YouTube"],
+  });
+  await app.act({ action: "open", text: "YouTube" });
+  assert.deepEqual(app.desk.opened, [store("YouTube!App")]);
   // “Yes, open Edge” goes on with it, and then the page may open.
   const { desk, act } = await asked(t, "Find cheap flights to Goa");
   await act({ action: "open", text: page });

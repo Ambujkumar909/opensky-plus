@@ -80,6 +80,22 @@ function followUp(text) {
 // first, so naming one names the web.
 const sitesFirst =
   /\b(?:youtube|gmail|google|wikipedia|amazon|flipkart|myntra|ajio|github|gitlab|stack ?overflow|linkedin|facebook|instagram|twitter|reddit|chatgpt|netflix|hotstar|irctc|make ?my ?trip|goibibo|book ?my ?show|swiggy|zomato|ebay|booking\.com)\b/i;
+// Where such a site is, for an AI that opens it by its name.
+const elsewhereAt = {
+  gmail: "https://mail.google.com/",
+  irctc: "https://www.irctc.co.in/",
+  wikipedia: "https://www.wikipedia.org/",
+};
+function siteCalled(name) {
+  const called = String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/\.com$/, "");
+  if (called.includes(".") || sitesFirst.exec(called)?.[0] !== called)
+    return undefined;
+  const host = called.replaceAll(" ", "");
+  return elsewhereAt[host] ?? `https://www.${host}.com/`;
+}
 const onTheWeb =
   /\b(?:edge(?! (?:cases?|of)\b)|chrome|chromium|firefox|brave|opera|vivaldi|safari|browsers?|web ?sites?|web ?pages?|web|internet|online|links?|urls?|(?:google|search) (?:for|it)|look(?:ing)? up)\b|https?:\/\/|\bwww\.|(?:^|[^@\w.-])[a-z\d-]+(?:\.[a-z\d-]+)*\.(?:com|org|net|edu|gov|io|ai|in|co|uk|de|fr|eu|jp|kr|cn|br|au|ca|app|dev|info|tv|me)\b(?!\.\w)/i;
 const elsewhere =
@@ -171,5 +187,6 @@ module.exports = {
   chatIn,
   followUp,
   showsSite,
+  siteCalled,
   siteOf,
 };

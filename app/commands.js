@@ -67,6 +67,10 @@ const anyApp = (text, platform) =>
   platform === "win32" &&
   /^[^\\/<>|"*?\p{C}]{2,80}$/u.test(text.trim()) &&
   /^[\p{L}\p{N}]/u.test(text.trim()) &&
+  // “Halo: Reach” is a game. “shell:AppsFolder” and “excel.exe” are no names.
+  !/^[\w.+-]+:(?!\s)|\.(?:exe|bat|cmd|lnk|msi|ps1|vbs|js)$/i.test(
+    text.trim(),
+  ) &&
   (!typedAddress("open " + text) || /^battle\.net$/i.test(text.trim()));
 // Keep the initial instructions and first-call correction in sync.
 const openHint =

@@ -789,7 +789,7 @@ test("ChatGPT gets the launch and shortcut limits before the first call", async 
 });
 
 for (const [bad, hint] of [
-  [{ action: "open", effect: "none", text: "Firefox" }, /listed app/i],
+  [{ action: "open", effect: "none", text: "<app>" }, /listed app/i],
   [{ action: "press", effect: "none", text: "Win" }, /modifiers/i],
 ]) {
   test(`ChatGPT can replace a rejected first ${bad.action} batch before input`, async () => {
@@ -813,7 +813,7 @@ for (const [bad, hint] of [
 }
 
 test("a wrong app or shortcut can be corrected, but not twice in a row", async () => {
-  const app = { action: "open", effect: "none", text: "Firefox" };
+  const app = { action: "open", effect: "none", text: "<app>" };
   const key = { action: "press", effect: "none", text: "meta" };
   const click = { action: "click", effect: "none", x: 110, y: 450 };
   for (const usable of [[], [click]]) {
@@ -847,7 +847,7 @@ test("a corrected launch cannot survive Stop or repeat a failed action", async (
   const { bot, events } = client();
   await bot.ask("Open the visible app");
   await bot.receive(
-    desktopCall(1, { action: "open", effect: "none", text: "Firefox" }),
+    desktopCall(1, { action: "open", effect: "none", text: "<app>" }),
   );
   bot.interrupt();
   await bot.receive(
@@ -910,7 +910,7 @@ test("a correction needs a new call ID and a current target", async () => {
     });
     await bot.ask("Open the visible app");
     await bot.receive(
-      desktopCall(1, { action: "open", effect: "none", text: "Firefox" }),
+      desktopCall(1, { action: "open", effect: "none", text: "<app>" }),
     );
     await assert.rejects(
       bot.receive(
