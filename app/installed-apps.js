@@ -19,6 +19,12 @@ foreach ($root in 'HKCU:', 'HKLM:') {
     $found += @{ from = 'path'; name = $key.PSChildName; file = [string]$key.GetValue('') }
   }
 }
+foreach ($root in 'HKCU:', 'HKLM:') {
+  foreach ($key in Get-ChildItem ($root + '\SOFTWARE\Clients\StartMenuInternet')) {
+    $command = $key.OpenSubKey('shell\open\command')
+    if ($command) { $found += @{ from = 'browser'; name = [string]$key.GetValue(''); file = [string]$command.GetValue('') } }
+  }
+}
 foreach ($root in 'HKCU:\SOFTWARE', 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node') {
   foreach ($app in Get-ItemProperty ($root + '\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
     if ($app.DisplayName -and $app.SystemComponent -ne 1 -and -not $app.ParentKeyName) {
@@ -190,6 +196,8 @@ class InstalledApps {
     Object.assign(this, { env, run, target, desktop, added, exists });
     Object.assign(this, { shortcuts, text, now });
     this.list = [];
+    // The browsers that Windows knows, as {name, run}, for the one in Settings.
+    this.browsers = [];
     this.at = -Infinity;
     // Whether Windows itself answered. Without it, “not installed” is a guess.
     this.complete = false;
@@ -255,6 +263,15 @@ class InstalledApps {
         ? file
         : null;
     };
+    // Internet Explorer is still registered, but it only opens Edge.
+    const browsers = rows
+      .filter(({ from }) => from === "browser")
+      .map(({ name, file }) => ({ name: clean(name), run: program(file) }))
+      .filter(({ name, run }) => name && run && !/iexplore/i.test(run));
+    if (rows.length)
+      this.browsers = [
+        ...new Map(browsers.map((one) => [one.name, one])).values(),
+      ];
     const rest = [];
     for (const { from, name, id, file, key } of rows) {
       if (from === "start" && typeof id === "string" && id.length < 1000)
@@ -341,6 +358,12 @@ class InstalledApps {
         ...(env && { env: { ...this.env, ...env } }),
       },
     );
+  }
+  // One of the browsers. It can have moved or be new, so a miss looks again.
+  async browser(is) {
+    const find = () =>
+      this.browsers.find(({ name, run }) => is(name) && this.exists(run));
+    return find() ?? (await this.refresh(), find());
   }
   refresh() {
     return (this.reading ??= this.read().finally(() => (this.reading = null)));

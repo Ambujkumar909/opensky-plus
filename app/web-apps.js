@@ -15,10 +15,22 @@ const webApps = Object.fromEntries(
     { name, label, address, host: new URL(address).hostname },
   ]),
 );
-const browserName = String.raw`(?:(?:microsoft|ms) )?edge|(?:google )?chrome|(?:web )?browser`;
-const labels = { edge: "Microsoft Edge", chrome: "Google Chrome" };
-const kind = (said) =>
-  /edge/i.test(said) ? "edge" : /chrome/i.test(said) ? "chrome" : "browser";
+const browserName = String.raw`(?:(?:microsoft|ms) )?edge|(?:google )?chrome|(?:mozilla )?firefox|vivaldi|(?<!\b(?:an?|the) )(?:brave|opera)|(?:web )?browser`;
+const labels = {
+  edge: "Microsoft Edge",
+  chrome: "Google Chrome",
+  firefox: "Mozilla Firefox",
+  brave: "Brave",
+  opera: "Opera",
+  vivaldi: "Vivaldi",
+};
+// Which browser a name, a button or a sentence is about.
+const brandsIn = (said) =>
+  Object.keys(labels).filter((brand) =>
+    RegExp(`\\b(?:ms)?${brand}\\b`, "i").test(String(said ?? "")),
+  );
+const brandIn = (said) => brandsIn(said)[0];
+const kind = (said) => brandIn(said) ?? "browser";
 
 // The browser that somebody named for a request, or null. “WhatsApp Web” and the
 // address of the site leave the choice to the system.
@@ -81,18 +93,30 @@ const asksWeb = (text) =>
 // WhatsApp” doesn't ask for its site.
 const programsFirst =
   /^(?:whatsapp|telegram|teams|microsoft|slack|discord|spotify|zoom|notion|figma|signal|skype|messenger|outlook|office|live|viber|obsidian|canva|trello|asana|evernote|todoist|postman|steam|epicgames|dropbox|onedrive|adobe|autodesk|vlc|videolan)$/;
-// “Book a room on Airbnb” names the site that https://www.airbnb.co.in/ is.
-function namesSite(href, text) {
+const siteName = (href) => {
   const host = URL.parse(String(href))?.hostname.replace(/^www\./, "") ?? "";
   const parts = host.split(".");
   while (parts.length > 1 && /^(?:[a-z]{2,3}|info)$/.test(parts.at(-1)))
     parts.pop();
-  const name = parts.at(-1)?.replace(/-/g, "") ?? "";
-  if (name.length < 3 || programsFirst.test(name)) return false;
-  const words = String(text)
+  return parts.at(-1)?.replace(/-/g, "") ?? "";
+};
+const wordsOf = (text) =>
+  String(text)
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
+// The site of an app that they asked for. A missing app stays missing.
+const appSite = (href, text) => {
+  const name = siteName(href);
+  return (
+    !!siteOf(href) || (programsFirst.test(name) && wordsOf(text).includes(name))
+  );
+};
+// “Book a room on Airbnb” names the site that https://www.airbnb.co.in/ is.
+function namesSite(href, text) {
+  const name = siteName(href);
+  if (name.length < 3 || programsFirst.test(name)) return false;
+  const words = wordsOf(text);
   // “What's the weather” doesn't name weather.com.
   return words.some(
     (word, i) =>
@@ -135,7 +159,10 @@ const showsSite = (title, { label }) =>
   );
 module.exports = {
   webApps,
+  appSite,
   asksWeb,
+  brandIn,
+  brandsIn,
   isBrowserName,
   namesSite,
   ownWindow,

@@ -299,6 +299,12 @@ Object.assign(pages, {
         section("apps", tr("Apps"), tr("What Jarvis can open by name")),
       prefs.platform === "win32" &&
         section(
+          "browser",
+          tr("Browser Jarvis may open"),
+          prefs.browser || tr("None, ask me first"),
+        ),
+      prefs.platform === "win32" &&
+        section(
           "everyday",
           tr("Test everyday commands"),
           tr("See how many work on your PC with your AI"),
@@ -436,7 +442,7 @@ Object.assign(pages, {
   },
 });
 for (const [name, [title]] of Object.entries(panes)) titles[name] = [title];
-for (const name of ["commands", "instructions", "apps"])
+for (const name of ["commands", "instructions", "apps", "browser"])
   titles[name] = [titles[name][0], "general"];
 titles.everyday = ["Test everyday commands", "general"];
 titles.main = titles.general;

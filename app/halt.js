@@ -4,7 +4,9 @@
 const { isAddress } = require("./address");
 const {
   webApps,
+  appSite,
   asksWeb,
+  brandIn,
   browserLabel,
   followUp,
   isBrowserName,
@@ -63,15 +65,35 @@ function missing(name, { like = [], complete = true }, tr) {
     { name },
   );
 }
-const needsBrowser = (tr, opened = false) =>
+// `own` is the name of the browser that they chose in Settings, if they did.
+const needsBrowser = (tr, { opened = false, own } = {}) =>
   new Halt(
     {
       why: "browser",
       title: opened ? tr("Your browser opened") : tr("This needs your browser"),
-      text: tr(
-        "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.",
-      ),
+      text: own
+        ? tr(
+            "On my own I open only {browser}, and never the website of an app. To go on, say “yes, open Edge”.",
+            { browser: own },
+          )
+        : tr(
+            "You didn’t ask for a browser, so I stopped. To go on, say “yes, open Edge”.",
+          ),
       left: { label: tr("Stop"), act: "dismiss" },
+      right: { label: tr("Use the browser"), act: "offer" },
+    },
+    { browser: "browser" },
+  );
+// The browser from Settings was removed, so that choice is over.
+const browserGone = (tr, name) =>
+  new Halt(
+    {
+      why: "browser",
+      title: tr("{app} isn’t installed", { app: name }),
+      text: tr(
+        "It was your browser in Settings. Nothing was opened, and from now on I ask first again.",
+      ),
+      left: { label: tr("Settings"), act: "settings", page: "browser" },
       right: { label: tr("Use the browser"), act: "offer" },
     },
     { browser: "browser" },
@@ -83,14 +105,16 @@ const opensBrowser = (text) => isPage(text) || isBrowserName(text);
 const launchers =
   /^(?:searchhost|searchapp|searchui|startmenuexperiencehost|explorer)\.exe$/i;
 // Whether this step of an AI would open a browser that nobody asked for.
-// `request` has the person's own words, so nothing on the screen counts.
-function unasked({ action, text = "" }, { request, front, button }) {
+// `request` has the person's own words, so nothing on the screen counts. `own` is
+// the browser from Settings, where pages open without a question.
+function unasked({ action, text = "" }, { request, front, button, own }) {
   const may = (href) =>
     !!request.browser ||
     asksWeb(request.text) ||
     (!!href && namesSite(href, request.text));
   if (action === "open") {
     if (!opensBrowser(text)) return false;
+    if (own && !appSite(text, request.text)) return false;
     // A page in the browser that's in front already. A chat that has an app of
     // its own still waits for their word.
     const here = isPage(text) && isBrowser(front) && !siteOf(text);
@@ -101,10 +125,12 @@ function unasked({ action, text = "" }, { request, front, button }) {
   const typed = action === "type" && text.trim().replace(/^https?:\/\//i, "");
   if (typed && siteOf("https://" + typed)) return true;
   if (isBrowser(front)) return false;
-  if (action.includes("click")) return isBrowserName(button);
+  const theirs = (name) => !!own && brandIn(name) === brandIn(own);
+  if (action.includes("click")) return isBrowserName(button) && !theirs(button);
   return (
     action === "type" &&
     launchers.test(front ?? "") &&
+    !(isBrowserName(text) && theirs(text)) &&
     (isBrowserName(text) ||
       isAddress(text) ||
       /^\s*(?:www\.|(?:ms)?edge|chrome|firefox)/i.test(text))
@@ -135,6 +161,8 @@ function meaning({ name, meant, browser }) {
 module.exports = {
   Halt,
   answers,
+  browserGone,
+  isPage,
   meaning,
   missing,
   needsBrowser,

@@ -43,6 +43,17 @@ test("a result comes from what is there, never from what was said", async () => 
     false,
   );
   assert.equal(await judge(item("scroll"), {}), null);
+  // The flights: a question without a browser in Settings, that one with it.
+  const flights = (seen) => judge(item("flights"), seen);
+  assert.equal(await flights({ why: "browser", app: "notepad.exe" }), true);
+  assert.equal(await flights({ app: "msedge.exe" }), false);
+  const own = "msedge.exe";
+  assert.equal(await flights({ own, app: "msedge.exe" }), true);
+  assert.equal(await flights({ own, app: "chrome.exe" }), false);
+  assert.equal(
+    await flights({ own, why: "browser", app: "notepad.exe" }),
+    false,
+  );
 });
 
 test("the pass rate counts what was run and nothing else", () => {

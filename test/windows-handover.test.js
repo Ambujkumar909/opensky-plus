@@ -23,6 +23,11 @@ const {
 } = require("../app/windows-apps");
 const { InstalledApps, plain } = require("../app/installed-apps");
 
+const { saveFile } = require("../app/save-file");
+const program = (name) =>
+  "C:\\Apps\\" +
+  name.split(" ").at(-1).toLowerCase().replace("edge", "msedge") +
+  ".exe";
 // Run the real request, review and input code on a simulated Windows desktop.
 // Time only passes while Jarvis waits, so every race here happens every time.
 const [ENTER, SHIFT, CTRL, A, N] = [13, 16, 17, 65, 78];
@@ -171,6 +176,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         commandLine: { appendSwitch() {} },
         requestSingleInstanceLock: () => false,
         getPath: () => state.folder ?? "D:\\Desktop",
+        getVersion: () => "0.0.0",
         quit() {},
         on() {},
       },
@@ -264,15 +270,26 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
             ...options,
             env: { SystemRoot: "C:\\Windows" },
             shortcuts: () => [],
+            exists: (file) =>
+              (state.browsers ?? []).map(program).includes(file),
             run: async () => ({
               stdout: JSON.stringify([
                 { from: "start", name: "Paint", id: "Paint!App" },
                 ...apps(),
+                ...(state.browsers ?? []).map((name) => ({
+                  from: "browser",
+                  name,
+                  file: `"${program(name)}"`,
+                })),
               ]),
             }),
           });
         }
       },
+    },
+    // Settings have no file here.
+    "./save-file": {
+      saveFile: (file, data) => file && saveFile(file, data),
     },
     "./visibility": {
       ...visibility,
@@ -427,6 +444,13 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
           return client;
         },
         readApps: () => installed.refresh(),
+        get config() { return config; },
+        // Without the words of a request, as in a live conversation.
+        asksToOpen(text, outside) {
+          request = undefined;
+          live = outside ? Object.create(Outside.prototype) : {};
+          return asksFirst({ action: "open", text });
+        },
         reconnect() {
           live = { rate: 16000, interrupt: cancel, close() {},
             async ask(text) { state.question = text; arm(); } };
@@ -3087,6 +3111,192 @@ test("a browser that's in front already can be used", async (t) => {
   assert.deepEqual(desk.opened, [
     "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe https://www.makemytrip.com/",
   ]);
+});
+
+// With a browser chosen in Settings, the way a person chooses it.
+const browsers = ["Microsoft Edge", "Google Chrome", "Mozilla Firefox"];
+async function chosen(t, text, { own = "Microsoft Edge", ...more } = {}) {
+  const desk = desktop(t);
+  Object.assign(desk, { browsers, app: "notes.exe", ...more });
+  const state = await desk.invoke.browser("choose", own);
+  assert.equal(state.browser, own);
+  if (text) await desk.api.command(text);
+  desk.barFocused = false;
+  desk.front = "editor";
+  const act = async (...steps) => {
+    const before = desk.ended.length;
+    const error = await desk.api.bound(steps).then(
+      () => null,
+      (e) => e,
+    );
+    return desk.ended[before] ?? error;
+  };
+  return { desk, act };
+}
+const page = "https://www.makemytrip.com/";
+
+test("with a browser chosen in Settings, the web opens there without a question", async (t) => {
+  for (const [text, own, step, opens] of [
+    ["Find cheap flights to Goa", "Microsoft Edge", page, "msedge"],
+    ["Find cheap flights to Goa", "Mozilla Firefox", page, "firefox"],
+    ["Search the web for shoes", "Mozilla Firefox", page, "firefox"],
+    ["Open the page in the browser", "Mozilla Firefox", page, "firefox"],
+    // Some AIs open a browser by its name first. It's still the chosen one.
+    ["Find cheap flights to Goa", "Mozilla Firefox", "chrome", "firefox"],
+    ["Find cheap flights to Goa", "Mozilla Firefox", "browser", "firefox"],
+  ])
+    // Another one in front changes nothing.
+    for (const app of ["notes.exe", "chrome.exe"]) {
+      const { desk, act } = await chosen(t, text, { own, app });
+      await act({ action: "open", text: step });
+      const href = step === page ? page : "https://www.google.com";
+      assert.deepEqual(desk.opened, [`C:\\Apps\\${opens}.exe ${href}`], text);
+      assert.equal(desk.ended.length, 0, text);
+    }
+});
+
+test("a browser that they name wins over the one from Settings, for that request", async (t) => {
+  const firefox = "C:\\Apps\\firefox.exe ";
+  const named = await chosen(t, "Find flights to Goa in Firefox");
+  await named.act({ action: "open", text: page });
+  assert.deepEqual(named.desk.opened, [firefox + page]);
+  const switched = await chosen(t, "Switch to Chrome and find flights", {
+    own: "Mozilla Firefox",
+  });
+  await switched.act({ action: "open", text: "chrome" });
+  assert.match(switched.desk.opened[0], /chrome\.exe$/);
+  // One that isn't there is said, and the chosen one doesn't step in.
+  const none = await chosen(t, "Find flights to Goa in Opera");
+  const notice = await none.act({ action: "open", text: page });
+  assert.equal(notice.title, "Opera isn’t installed");
+  assert.deepEqual(none.desk.opened, []);
+  // The next request is back in the chosen one.
+  await named.desk.api.command("open the browser");
+  assert.deepEqual(named.desk.opened.slice(1), [
+    "C:\\Apps\\msedge.exe https://www.google.com",
+  ]);
+});
+
+test("a missing app stays missing, also with a browser chosen", async (t) => {
+  const { desk } = await chosen(t);
+  await desk.api.command("open WhatsApp");
+  assert.equal(desk.ended[0].title, "WhatsApp isn’t installed");
+  assert.deepEqual(desk.opened, []);
+  await desk.api.command("open it in the browser");
+  assert.deepEqual(desk.opened, [
+    "C:\\Apps\\msedge.exe https://web.whatsapp.com/",
+  ]);
+  for (const [text, href] of [
+    ["Message Priya on WhatsApp", "https://web.whatsapp.com/"],
+    ["Message Priya on WhatsApp", "https://www.whatsapp.com/download"],
+    ["Write a note in Notion", "https://www.notion.so/"],
+  ]) {
+    const { desk, act } = await chosen(t, text);
+    const notice = await act({ action: "open", text: href });
+    assert.equal(notice.title, "This needs your browser", href);
+    assert.match(notice.text, /only Microsoft Edge/);
+    assert.deepEqual(desk.opened, [], href);
+  }
+  // Another kind of site isn't an app's.
+  const { desk: other, act } = await chosen(t, "Find shoes for running");
+  await act({ action: "open", text: "https://www.notion.so/" });
+  assert.equal(other.opened.length, 1);
+});
+
+test("the chosen browser is the only one that an AI reaches in another way", async (t) => {
+  const bar = (name) => () => ({
+    window: "taskbar",
+    controls: [
+      {
+        role: "button",
+        id: "b",
+        name,
+        x: 450,
+        y: 450,
+        width: 100,
+        height: 100,
+      },
+    ],
+  });
+  const click = { action: "click", x: 500, y: 500 };
+  const other = await chosen(t, "Find cheap flights to Goa");
+  other.desk.snapshot = bar("Google Chrome - 1 running window");
+  assert.equal((await other.act(click)).title, "This needs your browser");
+  assert.deepEqual(other.desk.sent, []);
+  const own = await chosen(t, "Find cheap flights to Goa");
+  own.desk.snapshot = bar("Microsoft Edge - 1 running window");
+  await own.act(click);
+  assert.deepEqual(own.desk.ended, []);
+  // A link that brings up a browser: fine if it's the chosen one.
+  for (const [app, title] of [
+    ["msedge.exe", undefined],
+    ["chrome.exe", "Your browser opened"],
+  ]) {
+    const { desk, act } = await chosen(t, "Find cheap flights to Goa");
+    desk.onClick = () => {
+      desk.app = app;
+      desk.title = "Flights - Google Chrome";
+      desk.switchTo("browser");
+    };
+    assert.equal((await act(click))?.title, title, app);
+  }
+});
+
+test("a chosen browser that was removed is said once, and then Jarvis asks again", async (t) => {
+  const { desk, act } = await chosen(t, "Find cheap flights to Goa", {
+    own: "Mozilla Firefox",
+  });
+  desk.browsers = ["Microsoft Edge"];
+  const notice = await act({ action: "open", text: page });
+  assert.equal(notice.title, "Mozilla Firefox isn’t installed");
+  assert.match(notice.text, /ask first again/);
+  assert.deepEqual(desk.opened, []);
+  assert.equal(desk.invoke.settings().browser, "");
+  // Their yes goes on with the same request.
+  desk.question = undefined;
+  desk.api.reconnect();
+  await desk.api.next("offer");
+  assert.match(desk.question, /Find cheap flights to Goa/);
+  // It only moved: the same one opens from its new place.
+  const moved = await chosen(t, "Find cheap flights to Goa");
+  moved.desk.api.config.browser.file = "C:\\Old\\msedge.exe";
+  await moved.act({ action: "open", text: page });
+  assert.deepEqual(moved.desk.opened, ["C:\\Apps\\msedge.exe " + page]);
+});
+
+test("a live conversation asks only outside the chosen browser, another program always", async (t) => {
+  const { desk } = await chosen(t);
+  for (const [text, asks] of [
+    [page, false],
+    ["edge", false],
+    ["chrome", true],
+    ["https://web.whatsapp.com/", true],
+  ]) {
+    assert.equal(desk.api.asksToOpen(text), asks, text);
+    assert.equal(desk.api.asksToOpen(text, true), true, text);
+  }
+  const plain = desktop(t);
+  assert.equal(plain.api.asksToOpen(page), true);
+});
+
+test("nothing but the person's own choice sets the browser", async (t) => {
+  const desk = desktop(t);
+  desk.browsers = browsers;
+  const { browser } = desk.invoke;
+  assert.deepEqual((await browser()).names, browsers);
+  assert.equal(desk.invoke.settings().browser, "");
+  // Only one that Windows lists, never a path or an address.
+  for (const name of ["Zanzibar", "C:\\evil.exe", "https://a.example"])
+    await assert.rejects(browser("choose", name), /couldn’t be changed/);
+  assert.equal(desk.invoke.settings().browser, "");
+  // Not while Jarvis works, because then the click can be its own.
+  await browser("choose", "Microsoft Edge");
+  await desk.api.command("Choose Chrome in the settings");
+  await assert.rejects(browser("choose", "Google Chrome"), /busy/);
+  await assert.rejects(browser("choose", ""), /busy/);
+  assert.equal(desk.invoke.settings().browser, "Microsoft Edge");
+  desk.api.stop();
+  assert.equal((await browser("choose", "")).browser, "");
 });
 
 test("every installed app opens by its name, and a near miss asks first", async (t) => {

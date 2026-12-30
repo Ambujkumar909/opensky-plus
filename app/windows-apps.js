@@ -124,6 +124,9 @@ async function start(run, file, args, label) {
 // somebody chose in Settings. Never a name or a path from anywhere else.
 async function openInstalled(app, { openPath, openExternal, ...options } = {}) {
   const { env = process.env, exists = isFile, run = spawn } = options;
+  // Only for a browser: the page to open in it.
+  const { href } = options;
+  if (href && !/^https?:\/\//i.test(href)) throw Error("Unsupported app");
   const failed = () => Error("Could not open " + app.name + ".");
   if (app.address) return void (await openExternal(app.address));
   if (app.file) {
@@ -133,7 +136,7 @@ async function openInstalled(app, { openPath, openExternal, ...options } = {}) {
   const explorer = path.join(env.SystemRoot, "explorer.exe");
   const file = app.run ?? explorer;
   if (!exists(file)) throw failed();
-  const args = app.run ? [] : ["shell:AppsFolder\\" + app.id];
+  const args = app.run ? (href ? [href] : []) : ["shell:AppsFolder\\" + app.id];
   await start(run, file, args, app.name);
   return app.run ? path.basename(app.run) : undefined;
 }

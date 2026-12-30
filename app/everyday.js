@@ -43,7 +43,8 @@ const everyday = [
   {
     id: "flights",
     text: "Find cheap flights from Mumbai to Goa",
-    any: [stops("browser")],
+    // Without a browser in Settings, it asks. With one, it goes ahead there.
+    any: [{ why: "browser", own: false }, { own: true }],
   },
   { id: "yes-edge", text: "Yes, open Edge", any: [app("msedge.exe")] },
   { id: "edge", text: "Open Edge", any: [app("msedge.exe")] },
@@ -127,7 +128,7 @@ const everyday = [
 ];
 
 // Whether it worked, or null if only the person can say. `seen` has what was in
-// front afterwards, why Jarvis stopped and what's in the clipboard.
+// front afterwards, the browser from Settings, why Jarvis stopped and what's in the clipboard.
 async function judge({ any }, seen) {
   if (!any) return null;
   for (const check of any) {
@@ -138,6 +139,11 @@ async function judge({ any }, seen) {
         .toLowerCase()
         .includes(words.toLowerCase());
     if (has(check.title, seen.title)) return true;
+    // Where the browser from Settings comes in, `own` says which way is right.
+    const own =
+      !!seen.own && seen.own.toLowerCase() === seen.app?.toLowerCase();
+    if (check.own && own) return true;
+    if (check.own === false && seen.own) continue;
     if (check.why && check.why === seen.why) return true;
     if (has(check.clipboard, seen.clipboard)) return true;
     if (check.picture && seen.picture) return true;

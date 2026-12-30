@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld("sky", {
         "openSetup",
         "memory",
         "apps",
+        "browser",
         "everyday",
         "history",
         "box",

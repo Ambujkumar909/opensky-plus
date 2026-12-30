@@ -173,6 +173,51 @@ test("a new app is found without a restart, and a missing one says so honestly",
   assert.equal(said(true), "Krita isn’t installed");
 });
 
+test("the browsers are the ones that Windows has registered and that are there", async () => {
+  const row = (name, file) => ({ from: "browser", name, file });
+  const { apps } = pc({
+    rows: [
+      ...rows,
+      row("Microsoft Edge", '"C:\\Edge\\msedge.exe"'),
+      row("Microsoft Edge", '"C:\\Edge\\msedge.exe"'),
+      row("Mozilla Firefox", "C:\\Fox\\firefox.exe"),
+      row("Internet Explorer", "C:\\IE\\iexplore.exe"),
+      row("", '"C:\\None\\none.exe"'),
+      row("Script", "powershell -c evil"),
+      row("Up", '"C:\\Edge\\..\\evil.exe"'),
+    ],
+  });
+  await apps.refresh();
+  assert.deepEqual(apps.browsers, [
+    { name: "Microsoft Edge", run: "C:\\Edge\\msedge.exe" },
+    { name: "Mozilla Firefox", run: "C:\\Fox\\firefox.exe" },
+  ]);
+  // They aren't apps with two names. “Open” has its own list.
+  assert.equal(
+    apps.list.some(({ name }) => /edge/i.test(name)),
+    false,
+  );
+  // When Windows doesn't answer, the ones from before stay.
+  apps.run = async () => Promise.reject(Error("no"));
+  await apps.refresh();
+  assert.equal(apps.browsers.length, 2);
+});
+
+test("a real Windows PC lists its apps and browsers", async (t) => {
+  if (process.platform !== "win32") return t.skip("only on Windows");
+  const apps = new InstalledApps({});
+  await apps.refresh();
+  assert.equal(apps.complete, true);
+  const names = apps.list.map(({ name }) => name);
+  t.diagnostic(`${names.length} apps: ${names.join(", ")}`);
+  t.diagnostic(JSON.stringify(apps.browsers));
+  assert.ok(names.length > 10);
+  assert.ok(apps.browsers.some(({ name }) => name === "Microsoft Edge"));
+  for (const { run } of apps.browsers) assert.match(run, /^[A-Z]:\\.+\.exe$/i);
+  // It opens by the name that people say.
+  assert.match((await apps.look("edge")).app.name, /Edge/);
+});
+
 test("an app's name can't smuggle in a path, a command or an address", () => {
   for (const text of [
     "C:\\Windows\\cmd.exe",
@@ -245,11 +290,16 @@ test("the words after a stop go on with the same request, and only for a while",
     ["Yes, open Edge.", "edge"],
     ["ok use Chrome", "chrome"],
     ["use the browser", "browser"],
+    ["Yes, open Firefox", "firefox"],
+    ["open it in Brave", "brave"],
   ])
     assert.equal(answers(said, last, 1000)?.browser, browser, said);
   for (const said of ["open Edge and search for cats", "yes", "never mind"])
     assert.equal(answers(said, last, 1000), null, said);
   assert.equal(answers("open it in Edge", last, 6 * 60000), null);
+  assert.equal(web.browserIn("find shoes in Opera"), "opera");
+  assert.equal(web.browserIn("a story with a brave knight"), null);
+  assert.equal(web.browserIn("a singer in the opera"), null);
   const meant = {
     text: "open obsidain",
     name: "obsidain",

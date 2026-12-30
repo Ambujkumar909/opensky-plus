@@ -79,7 +79,7 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 - Every Accept, Agree and Allow button asks, whatever the settings.
 - The history shows four times for each step (look, think, act, wait), not six.
 - Private mode is “One window”: pick the window itself, not an app from a list.
-- It never opens a browser or a website that you didn't ask for, also not for an app that's missing.
+- It never opens a browser or a website that you didn't ask for, unless you choose one in Settings. A missing app is never replaced by its site.
 - “Done” needs words on the screen that show it. Without them, Jarvis says “Not confirmed”.
 - There is no Demo model. Instant phrases work without an AI.
 - Updates never replace this app by themselves.

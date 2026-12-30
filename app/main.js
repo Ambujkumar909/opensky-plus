@@ -65,6 +65,7 @@ const {
   folders,
   marks,
   openName,
+  ownBrowserHint,
   programs,
   validate,
 } = require("./commands");
@@ -78,14 +79,20 @@ const {
 const { InstalledApps, plain } = require("./installed-apps");
 const {
   webApps,
+  brandIn,
+  brandsIn,
   browserIn,
   browserLabel,
+  isBrowserName,
   ownWindow,
   showsSite,
+  siteOf,
 } = require("./web-apps");
 const {
   Halt,
   answers,
+  browserGone,
+  isPage,
   meaning,
   missing,
   needsBrowser,
@@ -656,14 +663,24 @@ function takeOffer(last) {
 // The words of a live conversation never get here, and another program's aren't
 // the person's. Then the question on the screen decides.
 const knowsWords = () => !!request?.text && !(live instanceof Outside);
-const asksFirst = (step) =>
-  step.action === "open" && opensBrowser(step.text) && !knowsWords();
+// The browser that they chose in Settings for Jarvis to open by itself.
+const ownBrowser = () => config.browser?.name;
+const asksFirst = ({ action, text }) => {
+  if (action !== "open" || !opensBrowser(text) || knowsWords()) return false;
+  // In a live conversation, the browser from Settings needs no question.
+  const own = !(live instanceof Outside) && ownBrowser();
+  if (!own) return true;
+  return isPage(text) ? !!siteOf(text) : brandIn(text) !== brandIn(own);
+};
 function refuse(step, item) {
   if (!knowsWords()) return;
   const front = frontApp()?.id;
-  if (unasked(step, { request, front, button: item?.name }))
-    throw needsBrowser(tr);
+  const own = ownBrowser();
+  if (unasked(step, { request, front, button: item?.name, own }))
+    throw needsBrowser(tr, { own });
 }
+const isProgram = (id, file) =>
+  id.toLowerCase() === path.win32.basename(file).toLowerCase();
 // A link or a button can bring one forward as well. Then nothing more is done
 // there, unless it was in front when the request began.
 function wentToBrowser() {
@@ -672,6 +689,7 @@ function wentToBrowser() {
     isBrowser(id) &&
     !isBrowser(request.front) &&
     !ownWindow(title) &&
+    !(config.browser && isProgram(id, config.browser.file)) &&
     unasked({ action: "open", text: "browser" }, { request })
   );
 }
@@ -1313,6 +1331,7 @@ function settings() {
     voice: config.voice !== false,
     autoListen: listensOnOpen(config),
     keepListening: config.keepListening === true,
+    browser: ownBrowser() ?? "",
     packagedVoice: !!whisper,
     speechModel: config.speechModel || "",
     ears: ears?.state() || [],
@@ -1412,6 +1431,25 @@ handle("apps", async (action, name) => {
     clipboard.writeText(apps.map((app) => app.name).join("\n"));
   return { apps, complete: installed.complete };
 });
+// The browser that may open without a question. Only the person chooses it, so
+// nothing changes while Jarvis works, also not by its own clicks.
+handle("browser", async (action, name) => {
+  if (action !== "choose") {
+    await installed.refresh();
+    const { browsers, complete } = installed;
+    return { names: browsers.map((one) => one.name), complete };
+  }
+  if (busy || executing === epoch)
+    throw Error("Jarvis is busy. Ask again when it’s done.");
+  const found = name && (await installed.browser((one) => one === name));
+  if (name && !found) throw Error("That setting couldn’t be changed.");
+  write({
+    ...config,
+    browser: found ? { name: found.name, file: found.run } : undefined,
+  });
+  refreshSettings();
+  return settings();
+});
 // The test of everyday commands. It asks for the same things in the same way as
 // the person would, so every question still comes up.
 let results = {},
@@ -1475,6 +1513,7 @@ async function runTest(id) {
           app: front?.id,
           title: front?.title,
           why: shownLast.why,
+          own: config.browser && path.win32.basename(config.browser.file),
           clipboard: clipboard.readText(),
           picture: clipboard.availableFormats().some((f) => /^image/.test(f)),
           onScreen: (seen) => picture && onScreen(seen, reader(picture)),
@@ -1507,7 +1546,7 @@ handle("everyday", async (action, value, more) => {
     clipboard.writeText(
       report(
         results,
-        `Jarvis ${app.getVersion()}, ${serviceName(provider())} ${modelSettings(config, providerEnv)[provider()] ?? ""}`,
+        `Jarvis ${app.getVersion()}, ${serviceName(provider())} ${modelSettings(config, providerEnv)[provider()] ?? ""}, browser: ${ownBrowser() ?? "ask first"}`,
       ),
     );
   else if (action === "clear") {
@@ -3228,20 +3267,46 @@ const installed = new InstalledApps({
   added: () => config.apps ?? [],
 });
 const namedBrowser = () => request?.browser ?? browserIn(request?.text);
-// In the browser they named, or in the one that's in front, or in their own.
+// In the browser they named, or in the one from Settings, or in the one that's in
+// front, or in the one that Windows uses.
 async function openPage(href, said = namedBrowser()) {
+  if (!windows || !isPage(href)) return void (await shell.openExternal(href));
+  const label = browserLabel(said);
+  if (!label && config.browser) return openOwn(href);
   const front = frontApp()?.id.toLowerCase();
-  const browser = browserLabel(said)
+  const browser = label
     ? said
     : { "msedge.exe": "edge", "chrome.exe": "chrome" }[front];
-  if (windows && browser && href.startsWith("https:"))
+  if (windowsApps.includes(browser))
     try {
       return await openWindowsApp(browser, { address: href });
     } catch (error) {
       if (!(error instanceof NotFound)) throw error;
-      if (browser === said) throw missing(error.label, {}, tr);
     }
-  await shell.openExternal(href);
+  if (!label) return void (await shell.openExternal(href));
+  const found = await installed.browser((name) => brandIn(name) === said);
+  if (!found) throw missing(label, { complete: installed.complete }, tr);
+  return openInstalled(found, { href });
+}
+async function openOwn(href) {
+  const { name, file } = config.browser;
+  const found = installed.exists(file)
+    ? { name, run: file }
+    : await installed.browser((one) => one === name);
+  if (!found) {
+    write({ ...config, browser: undefined });
+    refreshSettings();
+    throw browserGone(tr, name);
+  }
+  return openInstalled(found, { href });
+}
+// An AI that opens some browser gets the one from Settings, unless they named
+// the other one themselves.
+function browserFor(name) {
+  if (!config.browser || !knowsWords() || !isBrowserName(name)) return name;
+  const brand = brandIn(name);
+  const named = [request.browser, ...brandsIn(request.text)];
+  return brand && named.includes(brand) ? name : "browser";
 }
 // By its name, from the places where Windows keeps its apps. It opens exactly
 // that one, or none.
@@ -3273,6 +3338,8 @@ const byName = (name) =>
   (!programs[name]?.[1] || !!webApps[name]);
 async function openProgram(name, browser) {
   if (isAddress(name)) return openPage(name);
+  if (name === "browser" && config.browser)
+    return openPage(programs.browser[1], "browser");
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
@@ -3478,7 +3545,7 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
         progress,
       );
       if (!own && token === epoch && wentToBrowser())
-        throw needsBrowser(tr, true);
+        throw needsBrowser(tr, { opened: true, own: ownBrowser() });
       return said;
     } catch (error) {
       progress.logged?.(false);
@@ -3990,7 +4057,9 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         returned = null;
         continue;
       }
-      const expected = await openProgram(s.text);
+      const expected = await openProgram(
+        resolveStep ? s.text : browserFor(s.text),
+      );
       returned = null;
       if (expected) {
         atApp = () => programInFront(expected);
@@ -4372,6 +4441,7 @@ function connect(Other) {
       config.preferences,
       rules[workMode(config.mode)],
       config.memory !== false && memory?.context(frontApp()),
+      config.browser && ownBrowserHint(config.browser.name),
       windowOnly.active &&
         "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
     ]

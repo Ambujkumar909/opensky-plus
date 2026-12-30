@@ -911,6 +911,12 @@ const pages = {
       section("history", tr("History"), tr(prefs.history ? "On" : "Off")),
       prefs.platform === "win32" &&
         section("apps", tr("Apps"), tr("What Jarvis can open by name")),
+      prefs.platform === "win32" &&
+        section(
+          "browser",
+          tr("Browser Jarvis may open"),
+          prefs.browser || tr("None, ask me first"),
+        ),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
@@ -1025,6 +1031,49 @@ const pages = {
         ),
       ),
       list,
+    ];
+  },
+  browser() {
+    const list = h("div", null, tip(tr("Looking…")));
+    sky.invoke("browser").then(({ names, complete }) => {
+      const { browser } = prefs;
+      // One that’s gone stays here until a page is about to open in it.
+      if (browser && !names.includes(browser)) names.push(browser);
+      list.replaceChildren(
+        choices(
+          tr("Browser Jarvis may open"),
+          [
+            {
+              value: "",
+              title: tr("None, ask me first"),
+              detail: tr("Only when you name a browser, a website or the web"),
+            },
+            ...names.map((name) => ({ value: name, title: name })),
+          ],
+          browser,
+          attempt((name) =>
+            sky.invoke("browser", "choose", name).then(applyPrefs),
+          ),
+        ),
+        ...(complete
+          ? []
+          : [
+              tip(
+                tr(
+                  "Windows didn’t answer, so some browsers may be missing here.",
+                ),
+                "warn",
+              ),
+            ]),
+      );
+    }, fail);
+    return [
+      list,
+      tip(
+        tr(
+          "Requests that need the web then open there without a question. A missing app still isn’t replaced by its website, and Jarvis still asks before it sends or pays.",
+        ),
+      ),
     ];
   },
   memory() {
@@ -1195,6 +1244,7 @@ const titles = {
   updates: ["Updates", "more"],
   memory: ["Memory", "more"],
   apps: ["Apps", "more"],
+  browser: ["Browser Jarvis may open", "more"],
   history: ["History", "more"],
 };
 

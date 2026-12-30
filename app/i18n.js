@@ -1463,6 +1463,18 @@ const korean = {
   Yes: "예",
   "{in} tokens sent ({cached} from the cache), {out} back":
     "보낸 토큰 {in}개(캐시에서 {cached}개), 받은 토큰 {out}개",
+  "Browser Jarvis may open": "Jarvis가 열 수 있는 브라우저",
+  "None, ask me first": "없음, 먼저 물어보기",
+  "Only when you name a browser, a website or the web":
+    "브라우저, 웹사이트 또는 웹을 말할 때만",
+  "Windows didn’t answer, so some browsers may be missing here.":
+    "Windows가 응답하지 않아 일부 브라우저가 빠져 있을 수 있습니다.",
+  "Requests that need the web then open there without a question. A missing app still isn’t replaced by its website, and Jarvis still asks before it sends or pays.":
+    "그러면 웹이 필요한 요청은 묻지 않고 그 브라우저에서 열립니다. 설치되지 않은 앱을 웹사이트로 대신하지는 않으며, 보내거나 결제하기 전에는 계속 물어봅니다.",
+  "On my own I open only {browser}, and never the website of an app. To go on, say “yes, open Edge”.":
+    "제가 스스로 여는 브라우저는 {browser}뿐이며, 앱의 웹사이트는 열지 않습니다. 계속하려면 “yes, open Edge”라고 말하세요.",
+  "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
+    "설정에서 선택한 브라우저였습니다. 아무것도 열지 않았으며, 이제부터 다시 먼저 물어봅니다.",
 };
 
 const simplifiedChinese = {
@@ -2868,6 +2880,18 @@ const simplifiedChinese = {
   Yes: "是",
   "{in} tokens sent ({cached} from the cache), {out} back":
     "发送 {in} 个 token（其中 {cached} 个来自缓存），返回 {out} 个",
+  "Browser Jarvis may open": "Jarvis 可以打开的浏览器",
+  "None, ask me first": "无，先问我",
+  "Only when you name a browser, a website or the web":
+    "仅当你提到浏览器、网站或网上时",
+  "Windows didn’t answer, so some browsers may be missing here.":
+    "Windows 没有响应，这里可能缺少一些浏览器。",
+  "Requests that need the web then open there without a question. A missing app still isn’t replaced by its website, and Jarvis still asks before it sends or pays.":
+    "选择后，需要上网的请求会直接在该浏览器中打开，不再询问。未安装的应用仍不会改用其网站，发送或付款前 Jarvis 仍会询问。",
+  "On my own I open only {browser}, and never the website of an app. To go on, say “yes, open Edge”.":
+    "我只会自行打开 {browser}，并且不会打开应用的网站。要继续，请说“yes, open Edge”。",
+  "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
+    "它是你在设置中选择的浏览器。没有打开任何内容，从现在起我会重新先询问。",
 };
 
 const traditionalChinese = {
@@ -4274,6 +4298,18 @@ const traditionalChinese = {
   Yes: "是",
   "{in} tokens sent ({cached} from the cache), {out} back":
     "傳送 {in} 個 token（其中 {cached} 個來自快取），傳回 {out} 個",
+  "Browser Jarvis may open": "Jarvis 可以開啟的瀏覽器",
+  "None, ask me first": "無，先詢問我",
+  "Only when you name a browser, a website or the web":
+    "僅在您提到瀏覽器、網站或網路時",
+  "Windows didn’t answer, so some browsers may be missing here.":
+    "Windows 沒有回應，這裡可能缺少一些瀏覽器。",
+  "Requests that need the web then open there without a question. A missing app still isn’t replaced by its website, and Jarvis still asks before it sends or pays.":
+    "選擇後，需要上網的要求會直接在該瀏覽器中開啟，不再詢問。未安裝的應用程式仍不會改用其網站，傳送或付款前 Jarvis 仍會詢問。",
+  "On my own I open only {browser}, and never the website of an app. To go on, say “yes, open Edge”.":
+    "我只會自行開啟 {browser}，而且不會開啟應用程式的網站。若要繼續，請說「yes, open Edge」。",
+  "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
+    "它是您在設定中選擇的瀏覽器。沒有開啟任何內容，從現在起我會重新先詢問。",
 };
 
 const translations = {
