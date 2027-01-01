@@ -1,16 +1,17 @@
-// Builds TinyASR, a speech model that people can add, as a library. Git
-// verifies the pinned commit. It uses no other Rust packages.
+// Builds TinyASR as a library for the installer and fetches its models. Git
+// verifies the pinned commit and each model has to match its SHA-256. It uses
+// no other Rust packages.
 const fs = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
-const { libraryFile } = require("../app/tinyasr");
+const { download } = require("../app/download");
+const { libraryFile, models, complete } = require("../app/tinyasr");
 const {
   run,
   fetchSource,
   needsNoRuntime,
   folder,
   digest,
-  os,
   platform,
   ported,
 } = require("./native-build");
@@ -19,17 +20,19 @@ const source = {
   url: "https://github.com/dkaraush/tinyasr",
   commit: "82df8aaa266baacd80f54f80459028dd24e55b31",
 };
-function build() {
+async function build() {
   // Jarvis is x64 on Windows for ARM too, and this runs inside it.
   if (ported) return;
-  if (!os && process.argv[2] !== "--test-linux")
-    return console.log("TinyASR is packaged on macOS and Windows only.");
+  if (platform !== "win32" && process.argv[2] !== "--test-linux")
+    return console.log("TinyASR is packaged on Windows only.");
   const output = folder("tinyasr");
   const file = libraryFile();
+  // A file gets its name only once its checksum matches.
+  for (const model of models) await download(model, join(output, model.name));
   const stamp = join(output, ".build");
   const id = digest(JSON.stringify(source) + fs.readFileSync(__filename));
   if (
-    [file, "LICENSE"].every((name) => fs.existsSync(join(output, name))) &&
+    complete(output) &&
     fs.existsSync(stamp) &&
     fs.readFileSync(stamp, "utf8") === id
   )
@@ -59,4 +62,7 @@ function build() {
   }
   console.log("TinyASR built in " + output);
 }
-build();
+build().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

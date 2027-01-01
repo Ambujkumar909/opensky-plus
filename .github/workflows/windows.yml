@@ -130,10 +130,9 @@ jobs:
         env:
           JARVIS_DATA_DIR: ${{ runner.temp }}/data
           JARVIS_SPEECH_MODELS: ${{ runner.temp }}/data/speech
-          JARVIS_TINYASR: dist/win-unpacked/resources/tinyasr/tinyasr.dll
+          JARVIS_TINYASR: dist/win-unpacked/resources/tinyasr
         run: |
           node bin/opensky-cli.js speech-model install parakeet | tail -1
           node bin/opensky-cli.js speech-model install canary | tail -1
-          node bin/opensky-cli.js speech-model install tinyasr | tail -1
           curl -sfL -o "$JARVIS_SPEECH_MODELS/en.wav" https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/test_wavs/en.wav
           node --test test/ears.test.js

@@ -3,7 +3,7 @@ const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { files, modelFor, forArm } = require("../app/whisper");
 const { program } = require("../app/on-device");
-const { libraryFile } = require("../app/tinyasr");
+const { filesFor } = require("../app/tinyasr");
 const { helperFile } = require("../app/controls/windows");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
@@ -14,8 +14,10 @@ function verifyPrograms(root, platform, arch, digest) {
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
-    tinyasr: [libraryFile(platform), "LICENSE"],
-    ...(platform === "win32" && { controls: [helperFile] }),
+    ...(platform === "win32" && {
+      tinyasr: filesFor(platform),
+      controls: [helperFile],
+    }),
   };
   for (const [name, expected] of Object.entries(folders)) {
     const dir = join(root, name);

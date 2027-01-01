@@ -15,9 +15,22 @@ function endpoint(name, env = process.env) {
   return "http://127.0.0.1:" + port;
 }
 // The speech server packaged with Jarvis. Without it, people run their own.
+// `spare` takes over where it fails.
 let packaged = null;
-function usePackagedWhisper(server) {
+let spare = null;
+let failures = 0;
+// What read the last clip, for the test of everyday commands.
+let lastReader = "whisper";
+const readBy = () => lastReader;
+function usePackagedWhisper(server, second = null) {
   packaged = server;
+  spare = second === server ? null : second;
+  failures = 0;
+}
+// It fails twice in a row, so the spare one stays until the settings change or
+// Jarvis starts again. Nobody waits for the same trouble with every word.
+function failed() {
+  if (++failures >= 2) usePackagedWhisper(spare);
 }
 function canPreviewSpeech(intervalMs) {
   // The packaged server transcribes silence at startup. Use its time until
@@ -103,14 +116,17 @@ async function verifyOllama(model, request = fetch, signal) {
   )
     throw Error("Choose an installed Ollama model with vision support.");
 }
-async function ready(name, request = fetch, signal) {
-  if (name === "whisper" && packaged) {
+async function ready(name, request = fetch, signal, server = packaged) {
+  if (name === "whisper" && server) {
     // Never look for another speech server when this installation is damaged.
-    if (packaged.incomplete)
+    if (server.incomplete)
       throw new WhisperUnavailable(
         "Part of Jarvis’s voice is missing. Install Jarvis again to use it. You can still type.",
       );
-    const url = await packaged.start().catch(() => {
+    const url = await server.start().catch(() => {
+      // What listens now has to work, whichever of the two it is.
+      if (server === packaged && spare)
+        return ready(name, request, signal, spare);
       throw new WhisperUnavailable(
         "Voice couldn’t start. Try again, or reopen Jarvis. You can still type.",
       );
@@ -335,8 +351,13 @@ function speechWindow(server, frames) {
   const positions = Math.max(1024, frames + 512);
   if (positions < fullWindow) return positions;
 }
-// A longer request can come back in several lines.
-const plain = (text) => text.replace(/\s+/g, " ").trim();
+// A longer request can come back in several lines. Whisper can also add a label
+// for the quiet after it, and “Stop [BLANK_AUDIO]” is still Stop.
+const plain = (text) =>
+  text
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/(?<=\S)(?: ?\[BLANK_AUDIO\])+$/, "");
 // Whisper's "words" can be pieces of words. Check the entire transcript
 // before using the scores. Punctuation alone often has a very low score.
 function doubtfulTyping({ text, segments }) {
@@ -426,24 +447,69 @@ const noSpeech = 0.05;
 // being Stop, and 14 of 18 sounds that became words did.
 const surelySilent = 0.9;
 async function transcribe(wav, request, signal, language, tr, clip) {
+  const server = packaged;
+  if (!spare) return readWith(server, wav, request, signal, language, tr, clip);
+  const second = spare;
+  try {
+    const text = await readWith(
+      server,
+      wav,
+      request,
+      signal,
+      language,
+      tr,
+      clip,
+    );
+    if (server === packaged) failures = 0;
+    return text;
+  } catch {
+    signal.throwIfAborted();
+    // These words aren't lost. They could be “Stop”.
+    if (server === packaged) failed();
+    return readWith(second, wav, request, signal, language, tr, clip);
+  }
+}
+async function readWith(server, wav, request, signal, language, tr, clip) {
   const token = whisperLanguage(language);
   if (!token)
     throw Error(
       "Whisper has no speech model for this language. Type a command or choose another connection.",
     );
   // Start the server before the time limit for this clip begins.
-  const server = packaged;
   const url = server
-    ? await ready("whisper", request, signal)
+    ? server.hear
+      ? await server.start()
+      : await ready("whisper", request, signal, server)
     : endpoint("whisper");
+  lastReader = server?.id ?? "whisper";
   const audio = Buffer.from(wav.split(",")[1], "base64");
   if (server?.hear) {
-    const text = await server.hear(audio, token, signal).catch((error) => {
+    const heard = await server.hear(audio, token, signal).catch((error) => {
       signal.throwIfAborted();
       throw Error("Voice stopped unexpectedly. Try again.", { cause: error });
     });
-    const trimmed = cleanTranscript(plain(text), language);
-    return wordless(trimmed) ? "" : trimmed;
+    const [first, ...others] = [heard].flat().map((text) => {
+      const trimmed = cleanTranscript(plain(text), language);
+      return wordless(trimmed) ? "" : trimmed;
+    });
+    // TinyASR reads in two languages. Either reading can refuse an “Allow?”,
+    // and only the one to believe can agree to it.
+    if (clip?.useFirstReading)
+      return (
+        [...others, first].find((text) => text && clip.useFirstReading(text)) ??
+        first
+      );
+    // Where only the other reading is a whole command that Jarvis knows, that's
+    // what was said. It never types.
+    if (builtIn(first, language)) return first;
+    const command = others.find(
+      (text) =>
+        spokenStop(text) ||
+        (first &&
+          builtIn(text, language) &&
+          !["type", "label"].includes(local(text, language)?.action)),
+    );
+    return command ?? first;
   }
   const limit = whisperTimeout * parts(audio);
   const frames = server && speechPositions(audio);
@@ -777,6 +843,7 @@ async function transcribe(wav, request, signal, language, tr, clip) {
 module.exports = {
   WhisperUnavailable,
   usePackagedWhisper,
+  readBy,
   expectLanguages,
   canPreviewSpeech,
   studioId,

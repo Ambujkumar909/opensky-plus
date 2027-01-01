@@ -62,14 +62,6 @@
             "llama-server",
             "LICENSE"
           ]
-        },
-        {
-          "from": "vendor/tinyasr/mac-${arch}",
-          "to": "tinyasr",
-          "filter": [
-            "libtinyasr.dylib",
-            "LICENSE"
-          ]
         }
       ],
       "target": [
@@ -127,6 +119,10 @@
           "to": "tinyasr",
           "filter": [
             "tinyasr.dll",
+            "silero_vad.onnx.gz",
+            "tinylid.bin.gz",
+            "en-ru-uk.tzf.gz",
+            "hi-mr-ur.tzf.gz",
             "LICENSE"
           ]
         }

@@ -62,9 +62,9 @@ Those models are downloaded only when somebody asks for one: Parakeet TDT 0.6B v
 
 ## TinyASR
 
-https://github.com/dkaraush/tinyasr (commit 82df8aaa266baacd80f54f80459028dd24e55b31), Apache License 2.0, unchanged. Jarvis builds it as a library, and its license is beside that library in the app.
+https://github.com/dkaraush/tinyasr (commit 82df8aaa266baacd80f54f80459028dd24e55b31), Apache License 2.0, unchanged. The Windows app brings it as a library, with its license beside it.
 
-Its models are downloaded only when somebody asks for them, from https://huggingface.co/TelegramMessenger/TinyASR, Apache License 2.0. They were trained on YODAS v3, CC BY 3.0. The one that finds speech in a clip is Silero VAD, https://github.com/snakers4/silero-vad, MIT License.
+Its models for speech and for telling languages apart come with the Windows app too, unchanged, from https://huggingface.co/TelegramMessenger/TinyASR, Apache License 2.0. They were trained on YODAS v3, CC BY 3.0. The one that finds speech in a clip is Silero VAD, https://github.com/snakers4/silero-vad, MIT License.
 
 ## Hanken Grotesk
 

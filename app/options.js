@@ -14,7 +14,9 @@ const options = {
   keepListening: flag,
   localVoice: flag,
   // A speech model from app/ears.js, or "" for the one that Jarvis brings.
-  speechModel: (value) => value === "" || Object.hasOwn(speechModels, value),
+  // “whisper” is the one that comes with Jarvis, and "" the best of those.
+  speechModel: (value) =>
+    ["", "whisper"].includes(value) || Object.hasOwn(speechModels, value),
   pace: (value) => typeof value === "string" && Object.hasOwn(paces, value),
   mode: (value) => modes.includes(value),
   shareControls: flag,

@@ -38,9 +38,14 @@ const inBrowser = RegExp(
   String.raw`\b(?:in|on|with|using|through|via|from|open|launch|start|use)(?: up)? (?:my |the |a )?(${browserName})\b(?! (?:cases?|of|extensions?)\b)`,
   "i",
 );
+// “Edge में”, as Hindi has it.
+const inHindi = RegExp(
+  String.raw`(?<!\p{L})(${browserName}) (?:में|पर|से|mein|par|se)(?![\p{L}\p{M}])`,
+  "iu",
+);
 function browserIn(text) {
   const said = String(text ?? "").replace(/\s+/g, " ");
-  const named = inBrowser.exec(said)?.[1];
+  const named = (inBrowser.exec(said) ?? inHindi.exec(said))?.[1];
   if (named) return kind(named);
   const web = Object.values(webApps).some(
     ({ label, host }) =>
@@ -99,7 +104,7 @@ function siteCalled(name) {
 const onTheWeb =
   /\b(?:edge(?! (?:cases?|of)\b)|chrome|chromium|firefox|brave|opera|vivaldi|safari|browsers?|web ?sites?|web ?pages?|web|internet|online|links?|urls?|(?:google|search) (?:for|it)|look(?:ing)? up)\b|https?:\/\/|\bwww\.|(?:^|[^@\w.-])[a-z\d-]+(?:\.[a-z\d-]+)*\.(?:com|org|net|edu|gov|io|ai|in|co|uk|de|fr|eu|jp|kr|cn|br|au|ca|app|dev|info|tv|me)\b(?!\.\w)/i;
 const elsewhere =
-  /브라우저|엣지|크롬|웹|인터넷|浏览器|瀏覽器|网页|網頁|网站|網站|网上|網上|ब्राउज़र|वेबसाइट|इंटरनेट|navegador|p[aá]gina web|navigateur|site web|internet/i;
+  /브라우저|엣지|크롬|웹|인터넷|浏览器|瀏覽器|网页|網頁|网站|網站|网上|網上|ब्राउज़र|वेबसाइट|इंटरनेट|यूट्यूब|गूगल|क्रोम|ऑनलाइन|(?<![\p{L}\p{M}])एज(?![\p{L}\p{M}])|navegador|p[aá]gina web|navigateur|site web|internet/iu;
 const asksWeb = (text) =>
   elsewhere.test(String(text)) ||
   onTheWeb.test(String(text)) ||

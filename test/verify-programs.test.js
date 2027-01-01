@@ -7,7 +7,7 @@ const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
 const { files, WhisperServer } = require("../app/whisper");
 const { program } = require("../app/on-device");
-const { libraryFile } = require("../app/tinyasr");
+const { filesFor } = require("../app/tinyasr");
 const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
 
@@ -23,8 +23,10 @@ for (const [platform, key, arch] of [
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
-    tinyasr: [libraryFile(platform), "LICENSE"],
-    ...(key === "win" && { controls: [helperFile] }),
+    ...(key === "win" && {
+      tinyasr: filesFor(platform),
+      controls: [helperFile],
+    }),
   };
   test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
     const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
@@ -104,7 +106,7 @@ test("the Windows package can carry programs for Windows on ARM", (t) => {
   };
   for (const file of files("win32", "x64")) put("whisper", file);
   for (const file of [program("win32"), "LICENSE"]) put("llama", file);
-  for (const file of ["tinyasr.dll", "LICENSE"]) put("tinyasr", file);
+  for (const file of filesFor("win32")) put("tinyasr", file);
   put("controls", helperFile);
   const check = (arch) => verifyPrograms(root, "win32", arch, digest);
   assert.deepEqual(check("x64"), []);

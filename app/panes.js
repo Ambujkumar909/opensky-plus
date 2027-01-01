@@ -55,9 +55,8 @@ function checkerModels() {
     )
   );
 }
-// Speech models to add. All but TinyASR have Freefall's names, notes and order.
+// Speech models to add. The names, notes and order are Freefall's.
 const speechModels = {
-  tinyasr: ["TinyASR", "Smallest. English, Hindi and the two mixed."],
   parakeet: [
     "Parakeet v3",
     "Recommended. Accurate and quick, 25 European languages.",
@@ -66,7 +65,7 @@ const speechModels = {
     "Canary 180M Flash",
     "Fastest, but misses more words. English, French, German or Spanish.",
   ],
-  small: ["Whisper Small", "99 languages. Weak on single words."],
+  small: ["Whisper Small", "Smallest, 99 languages. Weak on single words."],
   turbo: [
     "Whisper Turbo",
     "Accurate, 99 languages. Slow without a recent computer.",
@@ -118,14 +117,30 @@ function speechRows() {
   const here = ears.filter(({ phase }) => phase === "ready");
   return [
     lab("Speech recognition"),
-    here.length > 0 &&
+    (here.length > 0 || prefs.tinyasr) &&
       choices(
         tr("Understand speech with"),
         [
-          { value: "", title: tr("The one that comes with Jarvis") },
+          ...(prefs.tinyasr
+            ? [
+                {
+                  value: "",
+                  title: "TinyASR",
+                  detail: tr(
+                    "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.",
+                  ),
+                },
+                {
+                  value: "whisper",
+                  title: "Whisper",
+                  detail: tr("99 languages"),
+                },
+              ]
+            : [{ value: "", title: tr("The one that comes with Jarvis") }]),
           ...here.map(({ id }) => ({ value: id, title: speechModels[id][0] })),
         ],
-        here.some(({ id }) => id === prefs.speechModel)
+        prefs.speechModel === "whisper" ||
+          here.some(({ id }) => id === prefs.speechModel)
           ? prefs.speechModel
           : "",
         attempt((id) => set("speechModel", id)),

@@ -13,6 +13,7 @@ const {
   namesSite,
   siteOf,
 } = require("./web-apps");
+const { inEnglish } = require("./hinglish");
 const { isBrowser } = require("./shortcuts");
 
 class Halt extends Error {
@@ -140,11 +141,11 @@ function unasked({ action, text = "" }, { request, front, button, own }) {
 // What they say after Jarvis stopped. Anything that isn't an answer is a new
 // request, and ends the offer.
 const yes =
-  /^(?:(?:yes|yeah|yep|ok(?:ay)?|sure)(?:,? (?:open it|go ahead|do it))?|go ahead|do it|open it)(?:,? please)?[.!]*$/i;
+  /^(?:(?:yes|yeah|yep|ok(?:ay)?|sure|haan|हाँ|हां)(?:,? (?:open it|go ahead|do it))?|go ahead|do it|open it)(?:,? please)?[.!]*$/i;
 const patience = 5 * 60000;
 function answers(input, last, now) {
   if (!last?.text || now - last.at > patience) return null;
-  const browser = followUp(input);
+  const browser = followUp(inEnglish(input) ?? input);
   if (browser) return { ...last, browser, meant: undefined };
   return yes.test(input.trim()) && (last.meant || last.browser) ? last : null;
 }

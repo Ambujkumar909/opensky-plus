@@ -1323,8 +1323,8 @@ const korean = {
     "추천. 정확하고 빠르며 유럽 언어 25개를 지원합니다.",
   "Fastest, but misses more words. English, French, German or Spanish.":
     "가장 빠르지만 놓치는 단어가 더 많습니다. 영어, 프랑스어, 독일어, 스페인어.",
-  "99 languages. Weak on single words.":
-    "99개 언어를 지원합니다. 한 단어만 말하면 잘 틀립니다.",
+  "Smallest, 99 languages. Weak on single words.":
+    "가장 작으며 99개 언어를 지원합니다. 한 단어만 말하면 잘 틀립니다.",
   "Accurate, 99 languages. Slow without a recent computer.":
     "정확하며 99개 언어를 지원합니다. 최신 컴퓨터가 아니면 느립니다.",
   "There isn’t enough free space for it.": "저장 공간이 부족합니다.",
@@ -1475,13 +1475,14 @@ const korean = {
     "제가 스스로 여는 브라우저는 {browser}뿐이며, 앱의 웹사이트는 열지 않습니다. 계속하려면 “yes, open Edge”라고 말하세요.",
   "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
     "설정에서 선택한 브라우저였습니다. 아무것도 열지 않았으며, 이제부터 다시 먼저 물어봅니다.",
-  "Smallest. English, Hindi and the two mixed.":
-    "가장 작습니다. 영어, 힌디어, 그리고 둘을 섞어 쓰는 말을 알아듣습니다.",
   "Say the commands yourself": "명령을 직접 말하기",
   "Also tests how well Jarvis hears you. The results show what it heard.":
     "Jarvis가 말을 얼마나 잘 알아듣는지도 확인합니다. 결과에 알아들은 내용이 표시됩니다.",
   "Press Run, then say this with your talk keys.":
     "실행을 누른 다음, 말하기 키를 누르고 이렇게 말하세요.",
+  "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
+    "영어, 힌디어, 그리고 둘을 섞어 쓰는 말을 알아듣습니다. 다른 언어이거나 TinyASR가 실패하면 Whisper가 대신합니다.",
+  "99 languages": "99개 언어",
 };
 
 const simplifiedChinese = {
@@ -2750,7 +2751,8 @@ const simplifiedChinese = {
     "推荐。准确且快速，支持 25 种欧洲语言。",
   "Fastest, but misses more words. English, French, German or Spanish.":
     "最快，但漏词更多。支持英语、法语、德语或西班牙语。",
-  "99 languages. Weak on single words.": "支持 99 种语言。识别单个词较弱。",
+  "Smallest, 99 languages. Weak on single words.":
+    "最小，支持 99 种语言。识别单个词较弱。",
   "Accurate, 99 languages. Slow without a recent computer.":
     "准确，支持 99 种语言。电脑较旧时会很慢。",
   "There isn’t enough free space for it.": "可用空间不足。",
@@ -2898,13 +2900,14 @@ const simplifiedChinese = {
     "我只会自行打开 {browser}，并且不会打开应用的网站。要继续，请说“yes, open Edge”。",
   "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
     "它是你在设置中选择的浏览器。没有打开任何内容，从现在起我会重新先询问。",
-  "Smallest. English, Hindi and the two mixed.":
-    "最小。支持英语、印地语以及两者混说。",
   "Say the commands yourself": "自己说出命令",
   "Also tests how well Jarvis hears you. The results show what it heard.":
     "同时测试 Jarvis 听得有多准。结果会显示它听到的内容。",
   "Press Run, then say this with your talk keys.":
     "按“运行”，然后用说话键说出这句话。",
+  "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
+    "支持英语、印地语以及两者混说。遇到其他语言或 TinyASR 出错时，由 Whisper 接手。",
+  "99 languages": "99 种语言",
 };
 
 const traditionalChinese = {
@@ -4174,7 +4177,8 @@ const traditionalChinese = {
     "推薦。準確且快速，支援 25 種歐洲語言。",
   "Fastest, but misses more words. English, French, German or Spanish.":
     "最快，但漏字較多。支援英文、法文、德文或西班牙文。",
-  "99 languages. Weak on single words.": "支援 99 種語言。辨識單一字詞較弱。",
+  "Smallest, 99 languages. Weak on single words.":
+    "最小，支援 99 種語言。辨識單一字詞較弱。",
   "Accurate, 99 languages. Slow without a recent computer.":
     "準確，支援 99 種語言。電腦較舊時會很慢。",
   "There isn’t enough free space for it.": "可用空間不足。",
@@ -4322,13 +4326,14 @@ const traditionalChinese = {
     "我只會自行開啟 {browser}，而且不會開啟應用程式的網站。若要繼續，請說「yes, open Edge」。",
   "It was your browser in Settings. Nothing was opened, and from now on I ask first again.":
     "它是您在設定中選擇的瀏覽器。沒有開啟任何內容，從現在起我會重新先詢問。",
-  "Smallest. English, Hindi and the two mixed.":
-    "最小。支援英語、印地語以及兩者混說。",
   "Say the commands yourself": "自己說出指令",
   "Also tests how well Jarvis hears you. The results show what it heard.":
     "同時測試 Jarvis 聽得有多準。結果會顯示它聽到的內容。",
   "Press Run, then say this with your talk keys.":
     "按「執行」，然後用說話鍵說出這句話。",
+  "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
+    "支援英語、印地語以及兩者混說。遇到其他語言或 TinyASR 出錯時，由 Whisper 接手。",
+  "99 languages": "99 種語言",
 };
 
 const translations = {

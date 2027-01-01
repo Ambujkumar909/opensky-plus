@@ -7,6 +7,7 @@ const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { download } = require("./download");
 const { WhisperServer } = require("./whisper");
+const { complete: cameWith, libraryFile } = require("./tinyasr");
 
 const from = (repository, revision) => (file, size, digest) => ({
   name: file,
@@ -26,41 +27,11 @@ const canarySmall = from(
   "csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8",
   "9077164e0d3dd1d5353743e89ceaa1d3a770838c",
 );
-const tinyasr = from(
-  "TelegramMessenger/TinyASR",
-  "688bb321efd4609a4ff1378647faba0a6ce4e48e/models",
-);
 const whisper = from(
   "ggerganov/whisper.cpp",
   "5359861c739e955e79d9a303bcbc70fb988958b1",
 );
 const models = {
-  tinyasr: {
-    files: [
-      tinyasr(
-        "silero_vad.onnx.gz",
-        1936861,
-        "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
-      ),
-      tinyasr(
-        "tinylid.bin.gz",
-        3877996,
-        "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876",
-      ),
-      tinyasr(
-        "en-ru-uk.tzf.gz",
-        33400935,
-        "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
-      ),
-      tinyasr(
-        "hi-mr-ur.tzf.gz",
-        31845582,
-        "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
-      ),
-    ],
-    // It knows more, and these are the ones that were tried here.
-    languages: "auto en hi",
-  },
   parakeet: {
     files: [
       parakeet(
@@ -138,7 +109,13 @@ class Reader {
   constructor(
     folder,
     id,
-    { fork, own = () => "en", patience = 30000, language = "en", library },
+    {
+      fork,
+      own = () => "en",
+      patience = () => 30000,
+      language = "en",
+      library,
+    },
   ) {
     Object.assign(this, { folder, id, fork, own, patience });
     Object.assign(this, { language, library });
@@ -148,7 +125,7 @@ class Reader {
   start() {
     if (this.closed) return Promise.reject(Error("Jarvis is closing."));
     this.starting ??= this.launch().catch((error) => {
-      this.starting = null;
+      this.stop();
       throw error;
     });
     return this.starting;
@@ -174,7 +151,7 @@ class Reader {
       Buffer.alloc(16000),
       16000,
       this.told(this.language),
-      AbortSignal.timeout(60000),
+      AbortSignal.timeout(this.library ? 15000 : 60000),
     );
     this.inferenceMs = Math.min(300, performance.now() - began);
     return this.id;
@@ -204,7 +181,7 @@ class Reader {
   }
   // A mono PCM16 WAV file, as the app makes it.
   async hear(audio, language, signal) {
-    const limit = AbortSignal.timeout(this.patience);
+    const limit = AbortSignal.timeout(this.patience(audio));
     const began = performance.now();
     try {
       const text = await this.ask(
@@ -238,21 +215,21 @@ class Reader {
 }
 
 class Ears {
-  // `whisper` is the folder with Jarvis's own speech server, and `library` the
-  // file with TinyASR, where they exist.
+  // `whisper` is Jarvis's own speech server and `tinyasr` the folder with
+  // TinyASR, where they exist. `own` is the language of this computer.
   constructor({
     folder,
     fork,
     whisper,
-    library,
+    tinyasr,
     changed = () => {},
     get = download,
-    has = (id) =>
-      id === "tinyasr" ? !!library : id !== "small" || !whisper?.smallModel,
+    has = (id) => id !== "small" || !whisper?.smallModel,
     ...options
   }) {
-    Object.assign(this, { folder, fork, whisper, library, changed });
+    Object.assign(this, { folder, fork, whisper, changed });
     Object.assign(this, { get, has, options });
+    this.tinyasr = fork && tinyasr && cameWith(tinyasr) ? tinyasr : null;
     this.failed = {};
   }
   supported(id) {
@@ -275,6 +252,12 @@ class Ears {
     );
   }
   understands(id, language) {
+    // On Automatic it takes every language for English or Hindi, so it has to
+    // be likely that one of them is spoken.
+    if (id === "tinyasr")
+      return ["en", "hi"].includes(
+        language === "auto" ? this.options.home?.() : language,
+      );
     const { languages } = models[id];
     return !languages || languages.split(" ").includes(language);
   }
@@ -342,28 +325,39 @@ class Ears {
     this.changed();
   }
   // What turns speech into text now: the chosen model where it's here and
-  // knows the language, or else null for the one that Jarvis brings.
+  // knows the language, or TinyASR where it came with Jarvis. Otherwise null,
+  // for Jarvis's Whisper.
   choose(id, language) {
-    const wanted =
-      id && this.complete(id) && this.understands(id, language) ? id : null;
+    const here = id || "tinyasr";
+    const ready = here === "tinyasr" ? !!this.tinyasr : this.complete(here);
+    const wanted = ready && this.understands(here, language) ? here : null;
     if (this.active?.id === wanted) return this.active.engine;
     this.stop();
     if (!wanted) return null;
-    const engine = models[wanted].languages
-      ? new Reader(this.place(wanted), wanted, {
-          fork: this.fork,
-          language,
-          ...(wanted === "tinyasr" && { library: this.library }),
-          ...this.options,
-        })
-      : new WhisperServer(this.whisper.dir, {
-          ...this.whisper.settings,
-          weights: {
-            dir: this.place(wanted),
-            file: models[wanted].files[0].name,
-            small: wanted === "small",
-          },
-        });
+    const engine =
+      wanted === "tinyasr"
+        ? new Reader(this.tinyasr, wanted, {
+            fork: this.fork,
+            language,
+            library: path.join(this.tinyasr, libraryFile()),
+            // It takes a tenth of a second. Whisper waits for its failure.
+            patience: (audio) =>
+              Math.round(2000 + (audio.length / audio.readUInt32LE(28)) * 500),
+            ...this.options,
+          })
+        : models[wanted].languages
+          ? new Reader(this.place(wanted), wanted, {
+              fork: this.fork,
+              ...this.options,
+            })
+          : new WhisperServer(this.whisper.dir, {
+              ...this.whisper.settings,
+              weights: {
+                dir: this.place(wanted),
+                file: models[wanted].files[0].name,
+                small: wanted === "small",
+              },
+            });
     this.active = { id: wanted, engine };
     return engine;
   }

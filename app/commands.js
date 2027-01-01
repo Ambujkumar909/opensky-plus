@@ -4,6 +4,7 @@ const {
   withoutCommandPrefix,
   withoutTrailingPunctuation,
 } = require("./languages");
+const { inEnglish } = require("./hinglish");
 const { isBrowser, shortcut, webCommand } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
 const { webApps, browserIn } = require("./web-apps");
@@ -165,7 +166,7 @@ function cleanTranscript(input, language) {
     const step = local(line, language);
     if (step?.action === "press" && step.text.endsWith(".")) return line;
   }
-  const cleaned = line.replace(/[.!?。]+$/u, "").trimEnd();
+  const cleaned = line.replace(/[.!?。।]+$/u, "").trimEnd();
   // Dropping the entire input in "run workflow note with ..." would
   // turn the argument marker into part of a different name, "note-with".
   if (
@@ -180,6 +181,8 @@ const chineseCommands = (language = "auto") =>
 const arrows = { 左: "left", 右: "right", 上: "up", 下: "down" };
 
 function local(input, language, platform = process.platform) {
+  const english = inEnglish(input);
+  if (english) return local(english, language, platform);
   const typed = /^type ([\s\S]+)$/i.exec(input.trimStart());
   if (typed && typed[1].trim()) return { action: "type", text: typed[1] };
   const label = /^label ([\s\S]+)$/i.exec(input.trim());
@@ -604,7 +607,7 @@ function openName(input) {
     RegExp(
       `^${opens}(.{2,60}?)(?: (app|application|program))?${politely}$`,
       "u",
-    ).exec(spoken(input)) ?? [];
+    ).exec(spoken(inEnglish(input) ?? input)) ?? [];
   if (
     !name ||
     !anyApp(name, "win32") ||

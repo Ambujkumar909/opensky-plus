@@ -116,12 +116,12 @@ const {
   transcribe,
   endpoint,
   usePackagedWhisper,
+  readBy,
   expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
 const { Ears } = require("./ears");
-const { libraryFile } = require("./tinyasr");
 const { cloudVoices, cloudSpeech } = require("./cloud-voice");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
@@ -395,11 +395,11 @@ let ears = null;
 function openEars() {
   if (waylandOnly || process.env.OPENSKY_WHISPER_PORT) return;
   let told;
-  const library = path.join(packagedPrograms("tinyasr"), libraryFile());
   ears = new Ears({
     folder: path.join(app.getPath("userData"), "speech"),
     whisper,
-    library: fs.existsSync(library) ? library : undefined,
+    tinyasr: windows ? packagedPrograms("tinyasr") : undefined,
+    home: () => app.getPreferredSystemLanguages()[0]?.split("-")[0],
     fork: (file, args) =>
       utilityProcess.fork(file, args, {
         serviceName: "Jarvis speech",
@@ -427,6 +427,7 @@ function applyEars() {
     usePackagedWhisper(
       ears.choose(config.speechModel, whisperLanguage(config.language)) ??
         whisper,
+      whisper,
     );
 }
 let config = {},
@@ -1340,6 +1341,7 @@ function settings() {
     packagedVoice: !!whisper,
     speechModel: config.speechModel || "",
     ears: ears?.state() || [],
+    tinyasr: !!ears?.tinyasr,
     onboarded: !!config.onboarded,
     setupStep: config.setupStep || "",
     platform: process.platform,
@@ -1537,7 +1539,7 @@ async function runTest(id) {
       said: words.slice(0, 300),
       ...(spoken && {
         heard: (task && request?.text) || "",
-        ears: hearsDirectly() ? "ai" : (ears?.active?.id ?? "whisper"),
+        ears: hearsDirectly() ? "ai" : readBy(),
       }),
     });
   } finally {

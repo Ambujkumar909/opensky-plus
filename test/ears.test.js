@@ -11,10 +11,14 @@ const { WhisperServer } = require("../app/whisper");
 const {
   usePackagedWhisper,
   canPreviewSpeech,
+  readBy,
+  ready,
   transcribe,
 } = require("../app/local-services");
-const { at16k } = require("../app/tinyasr");
+const tinyasr = require("../app/tinyasr");
+const { at16k, isHindi } = tinyasr;
 const { wave } = require("../app/speech");
+const { spokenStop } = require("../app/languages");
 const { setOption } = require("../app/options");
 
 const temp = (t) => {
@@ -66,13 +70,12 @@ const pretend = (ears, id) => {
 
 test("every model is pinned to exact files", () => {
   assert.deepEqual(Object.keys(models), [
-    "tinyasr",
     "parakeet",
     "canary",
     "small",
     "turbo",
   ]);
-  for (const { files } of Object.values(models))
+  for (const { files } of [...Object.values(models), { files: tinyasr.models }])
     for (const { name, size, digest, url } of files) {
       assert.match(digest, /^[0-9a-f]{64}$/);
       assert.ok(size > 1000);
@@ -159,7 +162,7 @@ test("sound at any rate becomes 16 kHz, with quiet at both ends", () => {
 test("a crash or a clip that takes too long ends only that clip", async () => {
   let mute = false;
   const { fork, children } = fake(() => (mute ? undefined : { text: "ok" }));
-  const reader = new Reader("/m", "canary", { fork, patience: 30 });
+  const reader = new Reader("/m", "canary", { fork, patience: () => 30 });
   await reader.start();
   mute = true;
   const alive = setTimeout(() => {}, 5000);
@@ -271,15 +274,6 @@ test("the chosen model counts only when it’s whole and knows the language", (t
   });
   const ears = new Ears({ folder: temp(t), fork, whisper });
   t.after(() => ears.close());
-  // TinyASR needs the library that the installer brings.
-  assert.equal(ears.supported("tinyasr"), false);
-  const tiny = new Ears({ folder: ears.folder, fork, library: "/x.dll" });
-  t.after(() => tiny.close());
-  pretend(tiny, "tinyasr");
-  for (const language of ["auto", "en", "hi"])
-    assert.ok(tiny.choose("tinyasr", language) instanceof Reader);
-  assert.equal(tiny.active.engine.library, "/x.dll");
-  assert.equal(tiny.choose("tinyasr", "fr"), null);
   assert.equal(ears.choose("parakeet", "en"), null);
   pretend(ears, "parakeet");
   const reader = ears.choose("parakeet", "en");
@@ -314,40 +308,240 @@ test("the chosen model counts only when it’s whole and knows the language", (t
     ["parakeet", "canary", "turbo"],
   );
 });
-// With the real files in JARVIS_SPEECH_MODELS, as the check run has them.
-// JARVIS_TINYASR is TinyASR's library.
-const real = process.env.JARVIS_SPEECH_MODELS;
-const library = process.env.JARVIS_TINYASR;
-for (const id of ["parakeet", "canary", ...(library ? ["tinyasr"] : [])])
-  test(`${id} hears a real sentence`, { skip: !real }, async (t) => {
-    const audio = fs.readFileSync(path.join(real, "en.wav"));
-    for (const { name, digest } of models[id].files)
-      assert.equal(
-        createHash("sha256")
-          .update(fs.readFileSync(path.join(real, id, name)))
-          .digest("hex"),
-        digest,
-      );
-    const reader = new Reader(path.join(real, id), id, {
-      library,
-      fork: (file, args) => {
-        const child = fork(file, args, {
-          serialization: "advanced",
-          stdio: ["ignore", "ignore", "ignore", "ipc"],
-        });
-        child.postMessage = child.send;
+test("TinyASR comes first where it's whole, for English and Hindi only", (t) => {
+  const { fork } = fake(() => ({ text: [""] }));
+  const folder = temp(t);
+  let home = "en";
+  const open = () => {
+    const ears = new Ears({ folder, fork, tinyasr: folder, home: () => home });
+    t.after(() => ears.close());
+    return ears;
+  };
+  assert.equal(open().choose("", "en"), null);
+  for (const name of tinyasr.filesFor()) {
+    const size = tinyasr.models.find((model) => model.name === name)?.size;
+    fs.writeFileSync(path.join(folder, name), "");
+    fs.truncateSync(path.join(folder, name), size ?? 1);
+  }
+  const ears = open();
+  for (const language of ["auto", "en", "hi"])
+    assert.equal(ears.choose("", language).id, "tinyasr");
+  assert.equal(ears.choose("", "fr"), null);
+  // On a French computer, Automatic most likely hears French.
+  home = "fr";
+  assert.equal(ears.choose("", "auto"), null);
+  assert.equal(ears.choose("", "hi").id, "tinyasr");
+  // The person can go back to Whisper, and nobody can remove TinyASR.
+  assert.equal(ears.choose("whisper", "en"), null);
+  assert.ok(!ears.state().some(({ id }) => id === "tinyasr"));
+  assert.equal(setOption({}, "speechModel", "whisper").speechModel, "whisper");
+  fs.truncateSync(path.join(folder, "hi-mr-ur.tzf.gz"), 5);
+  assert.equal(open().choose("", "en"), null);
+});
+test("Hindi letters and the guess decide between two readings", () => {
+  const guess = (language, sure) => ({ language, sure });
+  assert.ok(isHindi("मुंबई का मौसम", guess("hi", 0.5)));
+  assert.ok(!isHindi("Open Chrome", guess("hi", 0.9)));
+  // One English word that came out in Hindi letters.
+  assert.ok(!isHindi("अप", guess("hi", 0.05)));
+  assert.ok(isHindi("नया टैब खोलो।", guess("en", 0.04)));
+  assert.ok(!isHindi("नया टैब खोलो", guess("en", 0.6)));
+  assert.ok(!isHindi("रुको", null));
+});
+// What comes back for one clip, from a model that gives these readings.
+async function said(t, readings, language = "auto", clip) {
+  const { fork } = fake((_, nth) => ({ text: nth === 1 ? [""] : readings }));
+  const reader = new Reader("/m", "tinyasr", { fork });
+  t.after(() => reader.close());
+  usePackagedWhisper(reader);
+  t.after(() => usePackagedWhisper(null));
+  const sound = wave(Buffer.alloc(16000), 16000);
+  return transcribe(sound, assert.fail, live(), language, undefined, clip);
+}
+test("a second reading counts only as a whole command that Jarvis knows", async (t) => {
+  for (const [readings, text] of [
+    [["Open sea teams", "Open settings."], "Open settings"],
+    [["Open settings", "Open chrome"], "Open settings"],
+    [["Brooker", "रुको।"], "रुको"],
+    [["", "रुको"], "रुको"],
+    // A noise, and words that type or that nobody knows.
+    [["", "Open chrome"], ""],
+    [["Tie pallow", "Type hello"], "Tie pallow"],
+    [["Find flights", "Find lights"], "Find flights"],
+    [["[Music]", "Thank you."], ""],
+  ])
+    assert.equal(await said(t, readings), text, readings.join(" / "));
+});
+test("either reading can refuse, and only the first can allow", async (t) => {
+  const { Answer, spokenAnswer } = require("../app/controls/answer");
+  assert.ok(Answer);
+  const words = { yes: "Send", no: "Don’t send" };
+  for (const [readings, answer] of [
+    [["Allow", "अलाउ"], true],
+    [["Allow.", "Allow"], true],
+    [["Allow", "No."], false],
+    [["Hello", "Allow"], null],
+    [["Hello", "Stop"], false],
+    [["Send", "Send the other one"], true],
+    [["", "Allow"], null],
+  ]) {
+    let first;
+    const clip = {
+      useFirstReading: (text) => (first = spokenAnswer(text, words)) === false,
+    };
+    const result = spokenAnswer(await said(t, readings, "auto", clip), words);
+    // As the question itself decides it.
+    const given = first === undefined || first === result ? result : null;
+    assert.equal(given, answer, readings.join(" / "));
+  }
+});
+// Whisper, as far as a request can tell.
+const second = () => {
+  const spare = {
+    asked: 0,
+    start: async () => (spare.asked++, "http://127.0.0.1:1"),
+  };
+  return spare;
+};
+const whisperSays = (text) => async () =>
+  Response.json({ text, language: "en", segments: [] });
+test("Whisper hears the same words when TinyASR fails, in every way it can", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const sound = wave(Buffer.alloc(16000), 16000);
+  const hear = (signal = live(), text = "Stop") =>
+    transcribe(sound, whisperSays(text), signal, "en");
+  const alive = setTimeout(() => {}, 20000);
+  for (const [name, behave] of Object.entries({
+    "no start": () => ({ error: "no model" }),
+    "an error": (nth) => (nth === 1 ? { text: [""] } : { error: "bad" }),
+    "no answer": (nth) => (nth === 1 ? { text: [""] } : undefined),
+    "a crash": (nth, child) => {
+      if (nth === 1) return { text: [""] };
+      setImmediate(() => child.emit("exit", 3221225477));
+    },
+  })) {
+    const { fork, children } = fake(() => {});
+    const reader = new Reader("/m", "tinyasr", {
+      patience: () => 30,
+      fork: () => {
+        const child = fork();
+        child.hear = (_, nth) => behave(nth, child);
         return child;
       },
     });
+    const spare = second();
+    usePackagedWhisper(reader, spare);
+    assert.equal(await hear(), "Stop", name);
+    assert.equal(readBy(), "whisper", name);
+    assert.equal(spare.asked, 1, name);
+    // Once more, and from then on nobody waits for it again.
+    assert.equal(await hear(), "Stop", name);
+    const before = children.length;
+    assert.equal(await hear(), "Stop", name);
+    assert.equal(children.length, before, name);
+    assert.ok(before >= 1 && before <= 2, name);
+    reader.close();
+  }
+  clearTimeout(alive);
+});
+test("a label for the quiet after Stop doesn’t hide it", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  usePackagedWhisper(second());
+  const sound = wave(Buffer.alloc(16000), 16000);
+  const text = "Stop. Stop. [BLANK_AUDIO]";
+  const heard = await transcribe(sound, whisperSays(text), live(), "en");
+  assert.ok(spokenStop(heard), heard);
+});
+test("one failure is forgiven, and a cancelled clip is none", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  let bad = false;
+  const { fork } = fake(() => (bad ? { error: "bad" } : { text: ["Yes"] }));
+  const reader = new Reader("/m", "tinyasr", { fork });
+  t.after(() => reader.close());
+  const spare = second();
+  usePackagedWhisper(reader, spare);
+  const sound = wave(Buffer.alloc(16000), 16000);
+  const hear = (signal = live()) =>
+    transcribe(sound, whisperSays("Whisper"), signal, "en");
+  for (let i = 0; i < 3; i++) {
+    bad = true;
+    assert.equal(await hear(), "Whisper");
+    bad = false;
+    assert.equal(await hear(), "Yes");
+  }
+  const stop = new AbortController();
+  const given = hear(stop.signal);
+  stop.abort(Error("Cancelled"));
+  await assert.rejects(given, /Cancelled/);
+  assert.equal(spare.asked, 3);
+  // Setup and the bar ask whether anything can listen.
+  bad = true;
+  reader.stop();
+  await ready("whisper");
+  assert.equal(spare.asked, 4);
+});
+// With the real files in JARVIS_SPEECH_MODELS, as the check run has them.
+// JARVIS_TINYASR is the folder that the installer brings.
+const real = process.env.JARVIS_SPEECH_MODELS;
+const brought = process.env.JARVIS_TINYASR;
+const runs = (file, args) => {
+  const child = fork(file, args, {
+    serialization: "advanced",
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+  });
+  child.postMessage = child.send;
+  return child;
+};
+const checked = (folder, files) => {
+  for (const { name, digest } of files)
+    assert.equal(
+      createHash("sha256")
+        .update(fs.readFileSync(path.join(folder, name)))
+        .digest("hex"),
+      digest,
+    );
+};
+for (const id of ["parakeet", "canary"])
+  test(`${id} hears a real sentence`, { skip: !real }, async (t) => {
+    const audio = fs.readFileSync(path.join(real, "en.wav"));
+    checked(path.join(real, id), models[id].files);
+    const reader = new Reader(path.join(real, id), id, { fork: runs });
     t.after(() => reader.close());
     await reader.start();
-    for (const language of id === "tinyasr" ? ["en", "auto", "hi"] : ["en"]) {
-      const began = performance.now();
-      const text = await reader.hear(audio, language, live());
-      t.diagnostic(`${language} ${Math.round(performance.now() - began)} ms`);
-      // The model for Hindi only has to manage with English.
-      if (language !== "hi")
-        assert.match(text, /ask what you can do for your country/i);
-      assert.equal(await reader.hear(clip(2000), language, live()), "");
-    }
+    assert.match(
+      await reader.hear(audio, "en", live()),
+      /ask what you can do for your country/i,
+    );
+    assert.equal(await reader.hear(clip(2000), "en", live()), "");
   });
+test(
+  "tinyasr hears a real sentence, also after its process was killed",
+  { skip: !real || !brought },
+  async (t) => {
+    const audio = fs.readFileSync(path.join(real, "en.wav"));
+    checked(brought, tinyasr.models);
+    const ears = new Ears({
+      folder: temp(t),
+      fork: runs,
+      tinyasr: brought,
+      home: () => "en",
+    });
+    t.after(() => ears.close());
+    const reader = ears.choose("", "auto");
+    assert.equal(reader.id, "tinyasr");
+    for (const language of ["auto", "en", "hi", "auto"]) {
+      await reader.start();
+      const began = performance.now();
+      const [first, second] = await reader.hear(audio, language, live());
+      t.diagnostic(`${language} ${Math.round(performance.now() - began)} ms`);
+      assert.match(
+        language === "hi" ? second : first,
+        /ask what you can do for your country/i,
+      );
+      assert.equal((await reader.hear(clip(2000), language, live()))[0], "");
+      const lost = reader.hear(audio, language, live());
+      reader.child.kill("SIGKILL");
+      await assert.rejects(lost);
+    }
+  },
+);

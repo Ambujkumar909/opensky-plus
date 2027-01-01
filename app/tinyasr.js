@@ -9,17 +9,66 @@ const { gunzipSync } = require("node:zlib");
 const libraryFile = (platform = process.platform) =>
   ({ win32: "tinyasr.dll", darwin: "libtinyasr.dylib" })[platform] ??
   "libtinyasr.so";
-const files = {
-  en: "en-ru-uk.tzf.gz",
-  hi: "hi-mr-ur.tzf.gz",
-};
+// The installer brings these. `npm run servers` fetches them and compares their
+// checksums.
+const revision = "688bb321efd4609a4ff1378647faba0a6ce4e48e";
+const models = [
+  [
+    "silero_vad.onnx.gz",
+    1936861,
+    "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+  ],
+  [
+    "tinylid.bin.gz",
+    3877996,
+    "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876",
+  ],
+  [
+    "en-ru-uk.tzf.gz",
+    33400935,
+    "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+  ],
+  [
+    "hi-mr-ur.tzf.gz",
+    31845582,
+    "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
+  ],
+].map(([name, size, digest]) => ({
+  name,
+  size,
+  digest,
+  url: `https://huggingface.co/TelegramMessenger/TinyASR/resolve/${revision}/models/${name}`,
+}));
+const filesFor = (platform) => [
+  libraryFile(platform),
+  ...models.map(({ name }) => name),
+  "LICENSE",
+];
+const complete = (folder) =>
+  filesFor().every((name) => fs.existsSync(path.join(folder, name))) &&
+  models.every(
+    ({ name, size }) => fs.statSync(path.join(folder, name)).size === size,
+  );
+const files = { en: "en-ru-uk.tzf.gz", hi: "hi-mr-ur.tzf.gz" };
 // It can miss a word that starts or ends with the clip.
 const quiet = 0.3;
 const threads = 4;
-// It tells Hindi from English in nearly every sentence, and is less sure about
-// one word. English read as Hindi loses more there, so Hindi takes a little
-// more than a guess. Measured on 950 recordings in both languages and mixed.
+// Which reading of a clip to believe, the one for English or the one for Hindi.
+// The second also writes the English words in a Hindi sentence, so Hindi
+// letters in it say more than the guess at the language, which is unsure about
+// a few words. A command that ends like one in Hindi needs no sure guess.
+// Measured on 1,100 recordings in English, Hindi and the two mixed.
 const hindi = 0.1;
+const english = 0.15;
+const asksInHindi =
+  /(?:खोलो|खोलिए|करो|कीजिए|जाओ|लो|दो|दीजिए|बताओ|दिखाओ|चलाओ|रोको|रुको|भेजो|लिखो|ढूंढो|ढूँढो|हटाओ|बनाओ)[।.!?]*$/u;
+function isHindi(reading, guess) {
+  if (!guess || !/\p{Script=Devanagari}/u.test(reading)) return false;
+  return guess.language === "hi" && guess.sure >= hindi
+    ? true
+    : asksInHindi.test(reading) &&
+        !(guess.language === "en" && guess.sure > english);
+}
 
 // The microphone can run at another rate than the 16 kHz that the models know.
 // Each new sample weighs its neighbours, and a lower rate also loses what it
@@ -89,16 +138,15 @@ function open(folder, library) {
     return it;
   };
   const voice = unpack("silero_vad.onnx.gz");
-  const models = {};
+  const loaded = {};
   const model = (language) =>
-    (models[language] ??= made((...why) => {
+    (loaded[language] ??= made((...why) => {
       const data = unpack(files[language]);
       return load(data, data.length, voice, voice.length, ...why);
     }));
   let guess;
-  // "en", "hi" or nothing for a sound without speech. The model for Hindi also
-  // writes the English words in it.
-  function languageOf(samples) {
+  // Nothing for a sound without speech.
+  function languageOf(clip) {
     if (!guess) {
       const data = unpack("tinylid.bin.gz");
       guess = made(() => loadGuess(data, data.length));
@@ -107,26 +155,15 @@ function open(folder, library) {
     }
     const name = Buffer.alloc(32);
     const sure = [0];
-    if (detect(guess, samples, samples.length, "en,hi", name, 32, sure) !== 1)
-      return;
-    return name.toString("latin1", 0, 2) === "hi" && sure[0] >= hindi
-      ? "hi"
-      : "en";
+    return detect(guess, clip, clip.length, "en,hi", name, 32, sure) === 1
+      ? { language: name.toString("latin1", 0, 2), sure: sure[0] }
+      : null;
   }
-  // Mono sound, from -1 to 1.
-  return (samples, rate, language) => {
-    const clip = at16k(samples, rate);
-    // The first clip is quiet, and loads what the real ones need.
-    if (language !== "en") model("hi");
-    const found = language === "en" ? "en" : languageOf(clip);
-    // The model for Hindi can write words for a noise. The one for English
-    // wrote none for 260, and knows a few short words that were missed here.
-    if (!found && language === "hi") return "";
-    const spoken = language === "auto" ? (found ?? "en") : language;
+  function read(clip, language) {
     const heard = made((...why) => {
-      const own = model(spoken);
+      const own = model(language);
       setThreads(own, threads);
-      return start(own, spoken, 0, ...why);
+      return start(own, language, 0, ...why);
     });
     try {
       push(heard, clip, clip.length);
@@ -139,6 +176,28 @@ function open(folder, library) {
     } finally {
       free(heard);
     }
+  }
+  // Mono sound, from -1 to 1. Gives the reading to believe first, and then the
+  // other one, which can still be right about a short command.
+  return (samples, rate, language) => {
+    const clip = at16k(samples, rate);
+    if (language === "en") return [read(clip, "en")];
+    const found = languageOf(clip);
+    // The first clip is quiet, and loads what the real ones need.
+    model("hi");
+    // The model for Hindi can write words for a noise. The one for English
+    // wrote none for 260 of them.
+    if (!found) return [read(clip, "en")];
+    const both = [read(clip, "en"), read(clip, "hi")];
+    return language === "hi" || isHindi(both[1], found) ? both.reverse() : both;
   };
 }
-module.exports = { open, at16k, libraryFile };
+module.exports = {
+  open,
+  at16k,
+  isHindi,
+  models,
+  filesFor,
+  complete,
+  libraryFile,
+};
