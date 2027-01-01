@@ -39,15 +39,15 @@ State: **there** (Opensky already had it), **built** (added here, with tests), *
 
 ## Talking
 
-| Freefall                                  | Evidence | State | Notes                                                                                                 |
-| ----------------------------------------- | -------- | ----- | ----------------------------------------------------------------------------------------------------- |
-| Speak a request, on-device speech to text | seen     | there |                                                                                                       |
-| Live spoken conversation                  | seen     | there | Needs a paid live model                                                                               |
-| Spoken replies                            | seen     | built | With the system’s own offline voices, or OpenAI’s if you turn it on. Not tried with a real OpenAI key |
-| Hold a key to talk                        | seen     | built | Not yet tried on a real Windows PC or Mac                                                             |
-| Four on-device speech models              | seen     | built | Parakeet, Canary, Whisper Small and Turbo. Parakeet and Canary were run on real speech                |
-| Pick a microphone                         | seen     | built | The system’s own takes over if it’s unplugged                                                         |
-| Many languages                            | seen     | there |                                                                                                       |
+| Freefall                                  | Evidence | State | Notes                                                                                                                    |
+| ----------------------------------------- | -------- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
+| Speak a request, on-device speech to text | seen     | there |                                                                                                                          |
+| Live spoken conversation                  | seen     | there | Needs a paid live model                                                                                                  |
+| Spoken replies                            | seen     | built | With the system’s own offline voices, or OpenAI’s if you turn it on. Not tried with a real OpenAI key                    |
+| Hold a key to talk                        | seen     | built | Not yet tried on a real Windows PC or Mac                                                                                |
+| Four on-device speech models              | seen     | built | Parakeet, Canary, Whisper Small and Turbo. Parakeet and Canary were run on real speech. TinyASR is an addition of Jarvis |
+| Pick a microphone                         | seen     | built | The system’s own takes over if it’s unplugged                                                                            |
+| Many languages                            | seen     | there |                                                                                                                          |
 
 ## Remembering
 

@@ -1,9 +1,8 @@
 // Turns speech into text with a model on this computer. It runs in a process
 // of its own, which never uses the network or keeps the sound.
 const path = require("node:path");
-const { OfflineRecognizer } = require("sherpa-onnx-node");
 
-const [id, folder] = process.argv.slice(-2);
+const [id, folder, library] = process.argv.slice(2);
 const file = (name) => path.join(folder, name);
 // More is slower on the computers that Freefall measured.
 const numThreads = 4;
@@ -34,19 +33,26 @@ const config = (language) => ({
     provider: "cpu",
   },
 });
-let recognizer, spoken;
+let tiny;
 function read({ pcm, rate, language }) {
+  const bytes = Buffer.from(pcm);
+  const samples = new Float32Array(bytes.length >> 1);
+  for (let i = 0; i < samples.length; i++)
+    samples[i] = bytes.readInt16LE(i * 2) / 32768;
+  if (id !== "tinyasr") return recognize(samples, rate, language);
+  tiny ??= require("./tinyasr").open(folder, library);
+  return tiny(samples, rate, language);
+}
+let recognizer, spoken;
+function recognize(samples, sampleRate, language) {
+  const { OfflineRecognizer } = require("sherpa-onnx-node");
   if (!recognizer) recognizer = new OfflineRecognizer(config(language));
   // Canary has to be told what it hears.
   else if (id === "canary" && language !== spoken)
     recognizer.setConfig(config(language));
   spoken = language;
-  const bytes = Buffer.from(pcm);
-  const samples = new Float32Array(bytes.length >> 1);
-  for (let i = 0; i < samples.length; i++)
-    samples[i] = bytes.readInt16LE(i * 2) / 32768;
   const stream = recognizer.createStream();
-  stream.acceptWaveform({ samples, sampleRate: rate });
+  stream.acceptWaveform({ samples, sampleRate });
   recognizer.decode(stream);
   return recognizer.getResult(stream).text;
 }

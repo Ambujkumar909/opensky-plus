@@ -25,7 +25,7 @@ function run(program, args, cwd) {
   });
   if (error?.code === "ENOENT")
     throw Error(
-      `${program} is required to build Jarvis's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
+      `${program} is required to build Jarvis's servers. Install Git, CMake, Rust and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
     );
   if (error) throw error;
   if (signal) throw Error(`${program} stopped by ${signal}.`);
@@ -80,6 +80,23 @@ function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
   return builds;
 }
 
+function fetchSource({ url, commit }, work) {
+  const checkout = join(work, "source");
+  fs.mkdirSync(checkout);
+  run("git", ["init", "-q"], checkout);
+  run("git", ["fetch", "-q", "--depth", "1", url, commit], checkout);
+  run("git", ["checkout", "-q", "FETCH_HEAD"], checkout);
+  return checkout;
+}
+function needsNoRuntime(built, file) {
+  const runtime = fs
+    .readFileSync(built)
+    .toString("latin1")
+    .match(/\b(?:msvcp|vcruntime|vcomp|libomp)\d+[\w.]*\.dll/i);
+  if (runtime)
+    throw Error(file + " needs " + runtime[0] + ", missing on clean PCs.");
+}
+
 // builds: what to call each program and the flags it needs.
 function compile({ name, source, target, flags, builds, output }) {
   const options = [
@@ -117,15 +134,7 @@ function compile({ name, source, target, flags, builds, output }) {
     return console.log(name + " is up to date in " + output);
   const work = fs.mkdtempSync(join(tmpdir(), "opensky-build-"));
   try {
-    const checkout = join(work, "source");
-    fs.mkdirSync(checkout);
-    run("git", ["init", "-q"], checkout);
-    run(
-      "git",
-      ["fetch", "-q", "--depth", "1", source.url, source.commit],
-      checkout,
-    );
-    run("git", ["checkout", "-q", "FETCH_HEAD"], checkout);
+    const checkout = fetchSource(source, work);
     if (patch) run("git", ["apply", "--index", patch], checkout);
     for (const [file, extra] of Object.entries(builds)) {
       const dir = join(work, file);
@@ -142,16 +151,8 @@ function compile({ name, source, target, flags, builds, output }) {
         join(dir, "bin", exe),
       ].find(fs.existsSync);
       if (!built) throw Error("CMake did not produce " + exe + ".");
-      if (platform === "win32") {
-        const runtime = fs
-          .readFileSync(built)
-          .toString("latin1")
-          .match(/\b(?:msvcp|vcruntime|vcomp|libomp)\d+[\w.]*\.dll/i);
-        if (runtime)
-          throw Error(
-            file + " needs " + runtime[0] + ", missing on clean PCs.",
-          );
-      } else run("strip", ["-x", built]);
+      if (platform === "win32") needsNoRuntime(built, file);
+      else run("strip", ["-x", built]);
       fs.copyFileSync(built, join(output, file));
     }
     fs.copyFileSync(join(checkout, "LICENSE"), join(output, "LICENSE"));
@@ -169,6 +170,9 @@ function folder(name) {
 }
 module.exports = {
   compile,
+  run,
+  fetchSource,
+  needsNoRuntime,
   folder,
   digest,
   os,

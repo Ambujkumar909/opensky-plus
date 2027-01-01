@@ -173,17 +173,19 @@ const report = (results, about) => {
     about,
     `Worked: ${all.worked} of ${all.run} run, ${all.total} in all. AI requests: ${all.requests}.`,
     ...everyday.map(({ id, text, voice }) => {
-      const { ok, ms, requests, by, said: words } = results[id] ?? {};
+      const result = results[id] ?? {};
+      const { ok, ms, requests, by, said: words, heard, ears } = result;
       const state = ok == null ? "not run" : ok ? "worked" : "FAILED";
       return [
         state,
-        text + (voice ? ` (spoken, ${voice})` : ""),
+        text + (voice ? ` (spoken, ${voice})` : ears ? " (spoken)" : ""),
         ...(ok == null
           ? []
           : [
               (ms / 1000).toFixed(1) + " s",
               requests == null ? "requests unknown" : requests + " requests",
               by === "you" ? "judged by you" : "checked by Jarvis",
+              ...(ears ? [`${ears} heard: ${heard || "nothing"}`] : []),
               ...(ok || !words ? [] : [words]),
             ]),
       ].join(" | ");

@@ -32,7 +32,7 @@ The videos folder is Movies on a Mac. On Windows the CLI asks the system where e
 | `opensky-cli doctor`       | Takes one picture of the screen, lists the keys it found by name and says whether the app can be reached.       |
 | `opensky-cli replay`       | Prints the last task in the app’s history, step by step, with where its time went. Pass a file for another one. |
 | `opensky-cli bench -n 20`  | Takes that many pictures and prints the median, the 95th percentile and the slowest.                            |
-| `opensky-cli speech-model` | Lists the speech models. Add `install parakeet` or `remove parakeet` to change one, as Settings does.           |
+| `opensky-cli speech-model` | Lists the speech models. Add `install tinyasr` or `remove tinyasr` to change one, as Settings does.             |
 
 Nothing leaves your computer with these three.
 

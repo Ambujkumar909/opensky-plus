@@ -68,20 +68,23 @@ test("the pass rate counts what was run and nothing else", () => {
   const results = {
     whatsapp: { ok: true, ms: 1000, requests: 0 },
     sum: { ok: false, ms: 3000, requests: 2, said: "Paused" },
-    notepad: { ok: true, ms: 500 },
+    notepad: { ok: true, ms: 500, ears: "tinyasr", heard: "Open notepad" },
+    edge: { ok: false, ms: 1, requests: 1, ears: "whisper", heard: "" },
     // Waits for the person's answer.
     scroll: { ok: null, ms: 100, requests: 0 },
   };
   const all = score(results);
   assert.deepEqual(
     [all.run, all.worked, all.percent, all.ms, all.requests],
-    [3, 2, 66, 1500, 2],
+    [4, 2, 50, 1125, 3],
   );
   const text = report(results, "Jarvis 1");
-  assert.match(text, /Worked: 2 of 3 run/);
+  assert.match(text, /Worked: 2 of 4 run/);
   assert.match(
     text,
     /FAILED \| Open Calculator and work out 12 times 8 \| 3\.0 s \| 2 requests.*Paused/,
   );
   assert.match(text, /not run \| Scroll down/);
+  assert.match(text, /Open Notepad \(spoken\) .*tinyasr heard: Open notepad/);
+  assert.match(text, /Open Edge \(spoken\) .*whisper heard: nothing/);
 });

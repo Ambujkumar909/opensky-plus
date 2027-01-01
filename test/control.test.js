@@ -350,8 +350,8 @@ test("speech models can be listed, added and removed from the command line", asy
   };
   const dir = folder(t);
   assert.equal(await run(), 0);
-  assert.equal(lines.length, 4);
-  assert.match(lines[0], /^parakeet missing 672 MB$/);
+  assert.equal(lines.length, 5);
+  assert.match(lines[0], /^tinyasr missing 71 MB$/);
   fails = true;
   assert.equal(await run("install", "small"), 1);
   assert.equal(lines.at(-1), "small stopped");

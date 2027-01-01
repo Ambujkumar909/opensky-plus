@@ -13,6 +13,7 @@ const {
   canPreviewSpeech,
   transcribe,
 } = require("../app/local-services");
+const { at16k } = require("../app/tinyasr");
 const { wave } = require("../app/speech");
 const { setOption } = require("../app/options");
 
@@ -65,6 +66,7 @@ const pretend = (ears, id) => {
 
 test("every model is pinned to exact files", () => {
   assert.deepEqual(Object.keys(models), [
+    "tinyasr",
     "parakeet",
     "canary",
     "small",
@@ -76,7 +78,7 @@ test("every model is pinned to exact files", () => {
       assert.ok(size > 1000);
       assert.match(
         url,
-        /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+\/resolve\/[0-9a-f]{40}\/[\w.-]+$/,
+        /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+\/resolve\/[0-9a-f]{40}\/(?:models\/)?[\w.-]+$/,
       );
       assert.ok(url.endsWith("/" + name));
     }
@@ -108,10 +110,51 @@ test("a reader answers each clip, whatever order, and stops for nobody else", as
   assert.deepEqual(await Promise.all([a, c]), ["first", "third"]);
   assert.equal(children[0].got[1].rate, 16000);
   assert.equal(children[0].got[1].pcm.length, 16000);
-  assert.equal(children[0].got[3].language, "en");
+  assert.equal(children[0].got[3].language, "auto");
   await assert.rejects(reader.hear(clip(), "en", stop.signal), /Stopped/);
   reader.close();
   await assert.rejects(reader.start(), /closing/);
+});
+test("only Canary is told which language Automatic is", async (t) => {
+  for (const [id, told] of [
+    ["canary", "fr"],
+    ["tinyasr", "auto"],
+  ]) {
+    const { fork, children } = fake(() => ({ text: "" }));
+    const reader = new Reader("/m", id, {
+      fork,
+      own: () => "fr",
+      language: "auto",
+    });
+    t.after(() => reader.close());
+    await reader.hear(clip(), "auto", (await reader.start(), live()));
+    // The quiet first clip loads what the next ones need.
+    assert.deepEqual(
+      children[0].got.map(({ language }) => language),
+      [told, told],
+    );
+  }
+});
+test("sound at any rate becomes 16 kHz, with quiet at both ends", () => {
+  const tone = (hz, rate) =>
+    Float32Array.from({ length: rate }, (_, i) =>
+      Math.sin((2 * Math.PI * hz * i) / rate),
+    );
+  const loud = (samples) =>
+    Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+  for (const rate of [16000, 24000, 48000]) {
+    const out = at16k(tone(440, rate), rate);
+    assert.equal(out.length, 16000 * 1.6);
+    assert.equal(loud(out.subarray(0, 4700)), 0);
+    assert.equal(loud(out.subarray(-4700)), 0);
+    const want = tone(440, 16000);
+    for (let i = 100; i < 15900; i++)
+      assert.ok(Math.abs(out[i + 4800] - want[i]) < 0.01, `${rate} at ${i}`);
+  }
+  // What 16 kHz can't carry must not come back as another tone.
+  assert.ok(
+    loud(at16k(tone(11000, 24000), 24000).subarray(5000, 20000)) < 0.01,
+  );
 });
 test("a crash or a clip that takes too long ends only that clip", async () => {
   let mute = false;
@@ -228,6 +271,15 @@ test("the chosen model counts only when it’s whole and knows the language", (t
   });
   const ears = new Ears({ folder: temp(t), fork, whisper });
   t.after(() => ears.close());
+  // TinyASR needs the library that the installer brings.
+  assert.equal(ears.supported("tinyasr"), false);
+  const tiny = new Ears({ folder: ears.folder, fork, library: "/x.dll" });
+  t.after(() => tiny.close());
+  pretend(tiny, "tinyasr");
+  for (const language of ["auto", "en", "hi"])
+    assert.ok(tiny.choose("tinyasr", language) instanceof Reader);
+  assert.equal(tiny.active.engine.library, "/x.dll");
+  assert.equal(tiny.choose("tinyasr", "fr"), null);
   assert.equal(ears.choose("parakeet", "en"), null);
   pretend(ears, "parakeet");
   const reader = ears.choose("parakeet", "en");
@@ -263,10 +315,12 @@ test("the chosen model counts only when it’s whole and knows the language", (t
   );
 });
 // With the real files in JARVIS_SPEECH_MODELS, as the check run has them.
+// JARVIS_TINYASR is TinyASR's library.
 const real = process.env.JARVIS_SPEECH_MODELS;
-test("real models hear a real sentence", { skip: !real }, async (t) => {
-  const audio = fs.readFileSync(path.join(real, "en.wav"));
-  for (const id of ["parakeet", "canary"]) {
+const library = process.env.JARVIS_TINYASR;
+for (const id of ["parakeet", "canary", ...(library ? ["tinyasr"] : [])])
+  test(`${id} hears a real sentence`, { skip: !real }, async (t) => {
+    const audio = fs.readFileSync(path.join(real, "en.wav"));
     for (const { name, digest } of models[id].files)
       assert.equal(
         createHash("sha256")
@@ -275,6 +329,7 @@ test("real models hear a real sentence", { skip: !real }, async (t) => {
         digest,
       );
     const reader = new Reader(path.join(real, id), id, {
+      library,
       fork: (file, args) => {
         const child = fork(file, args, {
           serialization: "advanced",
@@ -286,10 +341,13 @@ test("real models hear a real sentence", { skip: !real }, async (t) => {
     });
     t.after(() => reader.close());
     await reader.start();
-    assert.match(
-      await reader.hear(audio, "en", live()),
-      /ask what you can do for your country/i,
-    );
-    assert.equal(await reader.hear(clip(2000), "en", live()), "");
-  }
-});
+    for (const language of id === "tinyasr" ? ["en", "auto", "hi"] : ["en"]) {
+      const began = performance.now();
+      const text = await reader.hear(audio, language, live());
+      t.diagnostic(`${language} ${Math.round(performance.now() - began)} ms`);
+      // The model for Hindi only has to manage with English.
+      if (language !== "hi")
+        assert.match(text, /ask what you can do for your country/i);
+      assert.equal(await reader.hear(clip(2000), language, live()), "");
+    }
+  });

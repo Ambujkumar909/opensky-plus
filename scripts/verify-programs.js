@@ -3,6 +3,7 @@ const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { files, modelFor, forArm } = require("../app/whisper");
 const { program } = require("../app/on-device");
+const { libraryFile } = require("../app/tinyasr");
 const { helperFile } = require("../app/controls/windows");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
@@ -13,6 +14,7 @@ function verifyPrograms(root, platform, arch, digest) {
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
+    tinyasr: [libraryFile(platform), "LICENSE"],
     ...(platform === "win32" && { controls: [helperFile] }),
   };
   for (const [name, expected] of Object.entries(folders)) {
@@ -24,7 +26,7 @@ function verifyPrograms(root, platform, arch, digest) {
         `Missing ${name} component ${missing}. Run npm run servers on the target platform before packaging.`,
       );
     const own = forArm(expected[0]);
-    const local = name !== "controls" && platform === "win32";
+    const local = ["whisper", "llama"].includes(name) && platform === "win32";
     if (local && arch === "x64" && found.includes(own)) {
       expected.push(own);
       ported.push(join(name, own));

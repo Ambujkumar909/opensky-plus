@@ -60,6 +60,12 @@ https://github.com/k2-fsa/sherpa-onnx, Apache License 2.0, and https://github.co
 
 Those models are downloaded only when somebody asks for one: Parakeet TDT 0.6B v3 and Canary 180M Flash by NVIDIA, CC BY 4.0, converted by the sherpa-onnx project, and Whisper by OpenAI, MIT License, converted by the whisper.cpp project.
 
+## TinyASR
+
+https://github.com/dkaraush/tinyasr (commit 82df8aaa266baacd80f54f80459028dd24e55b31), Apache License 2.0, unchanged. Jarvis builds it as a library, and its license is beside that library in the app.
+
+Its models are downloaded only when somebody asks for them, from https://huggingface.co/TelegramMessenger/TinyASR, Apache License 2.0. They were trained on YODAS v3, CC BY 3.0. The one that finds speech in a clip is Silero VAD, https://github.com/snakers4/silero-vad, MIT License.
+
 ## Hanken Grotesk
 
 https://github.com/marcologous/hanken-grotesk, SIL Open Font License 1.1, unchanged from the npm package @fontsource-variable/hanken-grotesk. Its license is in packaging/licenses/hanken-grotesk.txt.

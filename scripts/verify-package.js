@@ -145,6 +145,7 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
       [join(root, "..", "Jarvis.exe"), cpu],
       [binding, cpu],
       [join(root, "llama", "llama-server.exe"), cpu],
+      [join(root, "tinyasr", "tinyasr.dll"), cpu],
       ...require("../app/whisper")
         .programs("win32", cpu)
         .map((file) => [join(root, "whisper", file), cpu]),

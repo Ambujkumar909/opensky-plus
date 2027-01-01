@@ -12,7 +12,7 @@
     "test": "node --test",
     "pack": "npm run servers && electron-builder --dir --config.appId=app.jarvis.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Jarvis Dev\"",
     "dist": "npm run servers && electron-builder",
-    "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
+    "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/tinyasr.js && node scripts/windows-helper.js",
     "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
     "whisper": "node scripts/whisper.js",
     "test:whisper": "node scripts/check-whisper.js",
@@ -60,6 +60,14 @@
           "to": "llama",
           "filter": [
             "llama-server",
+            "LICENSE"
+          ]
+        },
+        {
+          "from": "vendor/tinyasr/mac-${arch}",
+          "to": "tinyasr",
+          "filter": [
+            "libtinyasr.dylib",
             "LICENSE"
           ]
         }
@@ -112,6 +120,14 @@
           "to": "controls",
           "filter": [
             "opensky-controls.exe"
+          ]
+        },
+        {
+          "from": "vendor/tinyasr/win-${arch}",
+          "to": "tinyasr",
+          "filter": [
+            "tinyasr.dll",
+            "LICENSE"
           ]
         }
       ],

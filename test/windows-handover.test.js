@@ -3538,4 +3538,19 @@ test("the everyday test runs a command like a person would, and judges only what
   state = await everyday("mark", "whatsapp", false);
   assert.equal(state.score.percent, 0);
   assert.equal(row(state, "whatsapp").result.by, "you");
+  // Said by the person, so nothing is typed, and the result has what was heard.
+  state = await everyday("aloud", true);
+  assert.equal(row(state, "whatsapp").voice, "aloud");
+  assert.equal(row(state, "held").voice, "held");
+  const running = everyday("run", "missing");
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  assert.equal(desk.question, undefined);
+  await desk.api.command("Open Zanzibar Studio");
+  state = await running;
+  const { result } = row(state, "missing");
+  assert.equal(result.heard, "Open Zanzibar Studio");
+  assert.equal(result.ears, "whisper");
+  state = await everyday("clear");
+  assert.equal(state.aloud, true);
+  assert.equal(state.score.run, 0);
 });

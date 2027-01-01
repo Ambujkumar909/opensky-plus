@@ -55,8 +55,9 @@ function checkerModels() {
     )
   );
 }
-// Speech models to add. The names, notes and order are Freefall's.
+// Speech models to add. All but TinyASR have Freefall's names, notes and order.
 const speechModels = {
+  tinyasr: ["TinyASR", "Smallest. English, Hindi and the two mixed."],
   parakeet: [
     "Parakeet v3",
     "Recommended. Accurate and quick, 25 European languages.",
@@ -65,7 +66,7 @@ const speechModels = {
     "Canary 180M Flash",
     "Fastest, but misses more words. English, French, German or Spanish.",
   ],
-  small: ["Whisper Small", "Smallest, 99 languages. Weak on single words."],
+  small: ["Whisper Small", "99 languages. Weak on single words."],
   turbo: [
     "Whisper Turbo",
     "Accurate, 99 languages. Slow without a recent computer.",
@@ -164,6 +165,7 @@ function resultOf({ result }) {
 const spokenHow = {
   held: "Hold your talk keys, say this, let go, and have people talk on.",
   pressed: "Press the microphone, say this, and have people talk on after it.",
+  aloud: "Press Run, then say this with your talk keys.",
 };
 function testRow(item) {
   const { id, text, voice, needsPerson, result } = item;
@@ -243,8 +245,16 @@ function drawTest(next) {
               drawTest(test);
             })
           : btn("pri", tr("Run them in order"), runNext, {
-              disabled: !!test.running,
+              disabled: !!test.running || test.aloud,
             }),
+      ),
+      toggles(
+        tr("Say the commands yourself"),
+        tr(
+          "Also tests how well Jarvis hears you. The results show what it heard.",
+        ),
+        test.aloud,
+        (on) => testing("aloud", on)(),
       ),
       ...test.rows.map(testRow),
     ].filter(Boolean),

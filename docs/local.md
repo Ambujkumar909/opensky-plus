@@ -42,7 +42,7 @@ Once you’re listening with Whisper, you can say “Stop” or “Stop listenin
 
 **The Mac and Windows apps include Whisper.** There’s nothing to install or start. Jarvis runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
-To hear more accurately, open **Settings → Voice → Speech recognition** and download Parakeet, Canary or a larger Whisper. The new one is used at once, and **Remove** deletes it. If it doesn’t know the language you chose, Jarvis uses its own Whisper. Parakeet and Canary work on Linux too.
+To hear more accurately, open **Settings → Voice → Speech recognition** and download TinyASR, Parakeet, Canary or a larger Whisper. TinyASR is the small one for English, Hindi and the two mixed. The new one is used at once, and **Remove** deletes it. If it doesn’t know the language you chose, Jarvis uses its own Whisper. Parakeet and Canary work on Linux too, and TinyASR on Windows and Mac.
 
 The rest of this section is for Linux, or for running your own speech server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.
 

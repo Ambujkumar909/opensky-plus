@@ -7,6 +7,7 @@ const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
 const { files, WhisperServer } = require("../app/whisper");
 const { program } = require("../app/on-device");
+const { libraryFile } = require("../app/tinyasr");
 const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
 
@@ -22,6 +23,7 @@ for (const [platform, key, arch] of [
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
+    tinyasr: [libraryFile(platform), "LICENSE"],
     ...(key === "win" && { controls: [helperFile] }),
   };
   test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
@@ -60,7 +62,10 @@ for (const [platform, key, arch] of [
       fs.unlinkSync(stale);
       const needed = join(root, name, expected[0]);
       fs.unlinkSync(needed);
-      assert.throws(check, /Missing (?:whisper|llama|controls) component/);
+      assert.throws(
+        check,
+        /Missing (?:whisper|llama|tinyasr|controls) component/,
+      );
       fs.writeFileSync(needed, "fixture");
     }
     fs.writeFileSync(join(root, "whisper", model), "other");
@@ -79,7 +84,9 @@ for (const [platform, key, arch] of [
       );
       assert.deepEqual(
         allowed.filter(own),
-        key === "win" && to !== "controls" ? [to + "-server-arm64.exe"] : [],
+        key === "win" && ["whisper", "llama"].includes(to)
+          ? [to + "-server-arm64.exe"]
+          : [],
       );
     }
   });
@@ -97,6 +104,7 @@ test("the Windows package can carry programs for Windows on ARM", (t) => {
   };
   for (const file of files("win32", "x64")) put("whisper", file);
   for (const file of [program("win32"), "LICENSE"]) put("llama", file);
+  for (const file of ["tinyasr.dll", "LICENSE"]) put("tinyasr", file);
   put("controls", helperFile);
   const check = (arch) => verifyPrograms(root, "win32", arch, digest);
   assert.deepEqual(check("x64"), []);

@@ -92,7 +92,7 @@ jobs:
         id: servers
         with:
           path: vendor
-          key: &servers servers-${{ hashFiles('scripts/whisper.js', 'scripts/llama.js', 'scripts/native-build.js', 'packaging/servers/**') }}
+          key: &servers servers-${{ hashFiles('scripts/whisper.js', 'scripts/llama.js', 'scripts/tinyasr.js', 'scripts/native-build.js', 'packaging/servers/**') }}
       - name: Build the speech and model servers
         run: npm run servers
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -130,8 +130,10 @@ jobs:
         env:
           JARVIS_DATA_DIR: ${{ runner.temp }}/data
           JARVIS_SPEECH_MODELS: ${{ runner.temp }}/data/speech
+          JARVIS_TINYASR: dist/win-unpacked/resources/tinyasr/tinyasr.dll
         run: |
           node bin/opensky-cli.js speech-model install parakeet | tail -1
           node bin/opensky-cli.js speech-model install canary | tail -1
+          node bin/opensky-cli.js speech-model install tinyasr | tail -1
           curl -sfL -o "$JARVIS_SPEECH_MODELS/en.wav" https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/test_wavs/en.wav
           node --test test/ears.test.js

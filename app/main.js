@@ -121,6 +121,7 @@ const {
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
 const { Ears } = require("./ears");
+const { libraryFile } = require("./tinyasr");
 const { cloudVoices, cloudSpeech } = require("./cloud-voice");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
@@ -394,9 +395,11 @@ let ears = null;
 function openEars() {
   if (waylandOnly || process.env.OPENSKY_WHISPER_PORT) return;
   let told;
+  const library = path.join(packagedPrograms("tinyasr"), libraryFile());
   ears = new Ears({
     folder: path.join(app.getPath("userData"), "speech"),
     whisper,
+    library: fs.existsSync(library) ? library : undefined,
     fork: (file, args) =>
       utilityProcess.fork(file, args, {
         serviceName: "Jarvis speech",
@@ -1458,15 +1461,16 @@ let results = {},
   tested = null;
 const testFile = () => path.join(app.getPath("userData"), "everyday.json");
 function testState() {
-  const { person = "" } = results;
+  const { person = "", aloud = false } = results;
   return {
     person,
+    aloud,
     running: tested?.id ?? null,
     score: score(results),
     rows: everyday.map(({ id, text, voice }) => ({
       id,
       text: text.replace("{person}", person || "…"),
-      voice,
+      voice: voice ?? (aloud ? "aloud" : undefined),
       needsPerson: text.includes("{person}") && !person,
       result: results[id] ?? null,
     })),
@@ -1479,10 +1483,11 @@ function keepTest(id, result) {
 }
 async function runTest(id) {
   const item = everyday.find((one) => one.id === id);
-  const { person = "" } = results;
+  const { person = "", aloud } = results;
   if (!item || (item.text.includes("{person}") && !person)) return;
   if (busy || voice || tested || reviewing())
     throw Error("Jarvis is busy. Ask again when it’s done.");
+  const spoken = !!item.voice || !!aloud;
   const ended = Promise.withResolvers();
   // Without words to hear, a spoken one would wait forever.
   const late = setTimeout(() => ended.resolve(null), 5 * 60000);
@@ -1494,7 +1499,7 @@ async function runTest(id) {
     // The commands are about the other windows, so this one makes room.
     desk.away(true);
     await delay(500);
-    if (!item.voice) {
+    if (!spoken) {
       await show({ listen: false });
       const text = item.text.replace("{person}", person);
       const last = resumes(text);
@@ -1530,6 +1535,10 @@ async function runTest(id) {
       ms: same ? kept.ms : Math.round(performance.now() - began),
       requests: same && !kept.by ? kept.ai?.requests : null,
       said: words.slice(0, 300),
+      ...(spoken && {
+        heard: (task && request?.text) || "",
+        ears: hearsDirectly() ? "ai" : (ears?.active?.id ?? "whisper"),
+      }),
     });
   } finally {
     clearTimeout(late);
@@ -1544,6 +1553,7 @@ handle("everyday", async (action, value, more) => {
     keepTest(value, { ...results[value], ok: more === true, by: "you" });
   else if (action === "person")
     keepTest("person", String(value).trim().slice(0, 60));
+  else if (action === "aloud") keepTest("aloud", value === true);
   else if (action === "copy")
     clipboard.writeText(
       report(
@@ -1552,7 +1562,7 @@ handle("everyday", async (action, value, more) => {
       ),
     );
   else if (action === "clear") {
-    results = { person: results.person };
+    results = { person: results.person, aloud: results.aloud };
     saveFile(testFile(), JSON.stringify(results));
   }
   return testState();

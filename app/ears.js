@@ -26,11 +26,41 @@ const canarySmall = from(
   "csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8",
   "9077164e0d3dd1d5353743e89ceaa1d3a770838c",
 );
+const tinyasr = from(
+  "TelegramMessenger/TinyASR",
+  "688bb321efd4609a4ff1378647faba0a6ce4e48e/models",
+);
 const whisper = from(
   "ggerganov/whisper.cpp",
   "5359861c739e955e79d9a303bcbc70fb988958b1",
 );
 const models = {
+  tinyasr: {
+    files: [
+      tinyasr(
+        "silero_vad.onnx.gz",
+        1936861,
+        "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+      ),
+      tinyasr(
+        "tinylid.bin.gz",
+        3877996,
+        "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876",
+      ),
+      tinyasr(
+        "en-ru-uk.tzf.gz",
+        33400935,
+        "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+      ),
+      tinyasr(
+        "hi-mr-ur.tzf.gz",
+        31845582,
+        "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
+      ),
+    ],
+    // It knows more, and these are the ones that were tried here.
+    languages: "auto en hi",
+  },
   parakeet: {
     files: [
       parakeet(
@@ -105,8 +135,13 @@ const stopped = () => Error("The speech model stopped.");
 // A reader in a process of its own: the library ends its whole process when
 // something is wrong with a model. It answers in place of a Whisper server.
 class Reader {
-  constructor(folder, id, { fork, own = () => "en", patience = 30000 }) {
+  constructor(
+    folder,
+    id,
+    { fork, own = () => "en", patience = 30000, language = "en", library },
+  ) {
     Object.assign(this, { folder, id, fork, own, patience });
+    Object.assign(this, { language, library });
     this.waiting = new Map();
     this.next = 0;
   }
@@ -121,7 +156,7 @@ class Reader {
   async launch() {
     const child = (this.child = this.fork(
       path.join(__dirname, "ears-worker.js"),
-      [this.id, this.folder],
+      [this.id, this.folder, ...(this.library ? [this.library] : [])],
     ));
     child.on("message", ({ id, text, error }) => {
       const asked = this.waiting.get(id);
@@ -138,7 +173,7 @@ class Reader {
     await this.ask(
       Buffer.alloc(16000),
       16000,
-      "en",
+      this.told(this.language),
       AbortSignal.timeout(60000),
     );
     this.inferenceMs = Math.min(300, performance.now() - began);
@@ -163,6 +198,10 @@ class Reader {
       child.postMessage({ id, pcm, rate, language });
     });
   }
+  // Canary can’t find out by itself.
+  told(language) {
+    return language === "auto" && this.id === "canary" ? this.own() : language;
+  }
   // A mono PCM16 WAV file, as the app makes it.
   async hear(audio, language, signal) {
     const limit = AbortSignal.timeout(this.patience);
@@ -171,7 +210,7 @@ class Reader {
       const text = await this.ask(
         audio.subarray(44),
         audio.readUInt32LE(24),
-        language === "auto" ? this.own() : language,
+        this.told(language),
         AbortSignal.any([signal, limit]),
       );
       this.inferenceMs = performance.now() - began;
@@ -199,17 +238,21 @@ class Reader {
 }
 
 class Ears {
-  // `whisper` is the folder with Jarvis's own speech server, if there is one.
+  // `whisper` is the folder with Jarvis's own speech server, and `library` the
+  // file with TinyASR, where they exist.
   constructor({
     folder,
     fork,
     whisper,
+    library,
     changed = () => {},
     get = download,
-    has = (id) => id !== "small" || !whisper?.smallModel,
+    has = (id) =>
+      id === "tinyasr" ? !!library : id !== "small" || !whisper?.smallModel,
     ...options
   }) {
-    Object.assign(this, { folder, fork, whisper, changed, get, has, options });
+    Object.assign(this, { folder, fork, whisper, library, changed });
+    Object.assign(this, { get, has, options });
     this.failed = {};
   }
   supported(id) {
@@ -309,6 +352,8 @@ class Ears {
     const engine = models[wanted].languages
       ? new Reader(this.place(wanted), wanted, {
           fork: this.fork,
+          language,
+          ...(wanted === "tinyasr" && { library: this.library }),
           ...this.options,
         })
       : new WhisperServer(this.whisper.dir, {
