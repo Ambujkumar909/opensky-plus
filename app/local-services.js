@@ -1,5 +1,6 @@
 const { spokenStop, whisperLanguage } = require("./languages");
 const { cleanTranscript, local } = require("./commands");
+const { recipe } = require("./recipes");
 const { numberCommand } = require("./controls/numbers");
 const { translate, language: interfaceLanguage } = require("./i18n");
 const { voiced } = require("./voiced");
@@ -422,9 +423,10 @@ function likeliest(odds) {
 // Words that Jarvis carries out by itself: Stop, a built-in command or a
 // numbered button. They need no second reading.
 function builtIn(text, language) {
+  const step = local(text, language) ?? recipe(text);
   return (
     spokenStop(text) ||
-    !!local(text, language) ||
+    (!!step && !step.query) ||
     numberCommand(text, false, language) !== undefined
   );
 }

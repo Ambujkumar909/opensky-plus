@@ -565,6 +565,7 @@ module.exports = {
   always,
   cost,
   effects,
+  isConsole: (app) => consoles.test(app),
   named,
   needsHand,
   runs,

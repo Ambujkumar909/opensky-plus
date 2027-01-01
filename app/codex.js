@@ -26,6 +26,7 @@ const {
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
+const { plainOnes, withoutAI } = require("./router");
 const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { quickInstructions: instructions } = require("./realtime");
@@ -387,7 +388,7 @@ class Subscription {
           // numbered controls can skip the longer pause.
           const step = this.shortcuts.peek(text, this.language);
           return (
-            (!step || navigation(step)) &&
+            (!step || step.whole || navigation(step)) &&
             complete(text, this.shortcuts, this.language)
           );
         },
@@ -504,32 +505,8 @@ class Subscription {
       if (!text) return noTranscript(this, pending);
       this.heard?.();
       this.partial?.(text);
-      const workflow = this.workflow?.(text);
-      if (workflow) {
-        const result = await workflow;
-        if (!this.closed && g === this.generation) this.done(result);
-        return;
-      }
-      const step = this.shortcuts.match(text, this.language);
-      const numbered = this.numbers?.(text);
-      if (numbered) {
-        const result = await numbered;
-        if (!this.closed && g === this.generation) this.done(result);
-        return;
-      }
-      // Only an exact built-in screenshot command matches here. Keep both the
-      // transcript and the image local, with the usual clipboard review.
-      if (navigation(step) || step?.action === "copy_region") {
-        const result = await this.act(validate([step]), true);
-        if (this.closed || g !== this.generation) return;
-        this.shortcuts.completed(step);
-        return this.done(result || "Done · " + text);
-      }
-      if (this.point && (await this.point(text))) {
-        if (!this.closed && g === this.generation) this.done("Marked");
-        return;
-      }
-      if (this.closed || g !== this.generation) return;
+      const stale = () => this.closed || g !== this.generation;
+      if (await withoutAI(this, text, stale, plainOnes)) return;
       audio = null;
     }
     if (audio) this.heard?.();

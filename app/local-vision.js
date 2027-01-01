@@ -1,4 +1,5 @@
 const { conversation } = require("./conversation");
+const { withoutAI } = require("./router");
 const {
   LocalCommands,
   validate,
@@ -313,32 +314,8 @@ class LocalVision {
         if (!text) return noTranscript(this, pending);
         this.heard?.();
         this.partial?.(text);
-        const workflow = this.workflow?.(text);
-        if (workflow) {
-          const result = await workflow;
-          if (!signal.aborted) this.done(result);
-          return;
-        }
-        const step = this.shortcuts.match(text, this.language);
-        const numbered = this.numbers?.(text);
-        if (numbered) {
-          const result = await numbered;
-          if (!signal.aborted) this.done(result);
-          return;
-        }
-        if (step) {
-          const result = await this.act(validate([step]), true);
-          if (signal.aborted) return;
-          this.shortcuts.completed(step);
-          this.done(result || "Done · " + text);
-          return;
-        }
+        if (await withoutAI(this, text, () => signal.aborted)) return;
       }
-      if (audio && this.point && (await this.point(text))) {
-        if (!signal.aborted) this.done("Marked");
-        return;
-      }
-      if (signal.aborted) return;
       const target = pointTarget(text, this.language, 160)?.label;
       const { studio } = this;
       const dialogue =

@@ -9,6 +9,7 @@ const { browserCommand } = require("../browser-commands");
 const { languageCode, languageInstructions } = require("../languages");
 const { watchMovement } = require("../input-guard");
 const { needsReview } = require("../controls/guard");
+const { route } = require("../router");
 const { supported } = require("./runner");
 const { bindTarget, keyboard } = require("./target");
 const { safeToType } = require("./remote");
@@ -358,8 +359,6 @@ function createSession({
     }
   }
   async function start(request, input) {
-    // Match before trimming so the built-in type command keeps its payload.
-    const step = shortcuts.match(input, language);
     const text = input.trimEnd();
     if (desktopCommand(text))
       return settle(request, {
@@ -372,16 +371,22 @@ function createSession({
         ok: false,
         message: "Type browser commands in the bar.",
       });
-    if (isWorkflow(text) || numberCommand(text) !== undefined) {
+    // Untrimmed, so the built-in type command keeps its payload.
+    const { to, steps } = route(input, {
+      workflow: () => isWorkflow(text),
+      numbers: () => numberCommand(text) !== undefined,
+      shortcuts,
+      language,
+    });
+    if (to === "workflow" || to === "number")
       return settle(request, {
         ok: false,
         message: "Workflows and numbered controls need the desktop app.",
       });
-    }
-    if (step) {
-      const result = await callbacks.act([step], true);
+    if (to === "command") {
+      const result = await callbacks.act(steps, true);
       if (request !== current) return;
-      shortcuts.completed(step);
+      shortcuts.completed(steps[0]);
       return settle(request, { ok: true, text: result || "Done" });
     }
     if (provider.missing) throw provider.missing;

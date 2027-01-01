@@ -79,6 +79,8 @@ On Windows, the bar uses the current monitor track, playback count and sample ti
 
 Jarvis ends its live session when you submit one of these commands. The [CLI](docs/cli.md) rejects these commands locally, even during an existing conversation. The window uses a fresh in-memory session with no preload or access to your regular browser profile. It blocks cross-origin requests, embedded pages, popups, downloads and permission prompts. Some sites won’t work. Close the window to discard the session. Stop cancels pending work and leaves the window open.
 
+“Search the web for …” and “search for … on YouTube” need no AI. Jarvis opens a page of results in your usual browser, and Google or YouTube gets the words you searched for. They see your browser as on any other visit. Jarvis does this only when you say so.
+
 Jarvis uses Chromium’s debugger inside the app, without opening a debugging port. A fixed script in an isolated world waits briefly for a single named control to settle. You can narrow a search to one named row or group. When a modal dialog is open, controls behind it are unavailable. Only the names needed for the search, including any requested option label, enter this script before approval. Replacement text waits until you approve.
 
 Each click, text replacement or drop-down selection asks for approval by hand, even if you reduced other prompts. The site, control and any group appear with the exact text or option, or a local preview for clicks. No model can approve a step. Jarvis checks selection and toggle states locally without returning field values or lists of options to the bar. A site controls its labels and can respond immediately to an action. Check the site and what happened before continuing. No action repeats automatically.

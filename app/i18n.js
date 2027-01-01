@@ -1483,6 +1483,8 @@ const korean = {
   "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
     "영어, 힌디어, 그리고 둘을 섞어 쓰는 말을 알아듣습니다. 다른 언어이거나 TinyASR가 실패하면 Whisper가 대신합니다.",
   "99 languages": "99개 언어",
+  "Minimize the window": "창 최소화",
+  "Pause what’s playing": "재생 중인 미디어 일시 정지",
 };
 
 const simplifiedChinese = {
@@ -2908,6 +2910,8 @@ const simplifiedChinese = {
   "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
     "支持英语、印地语以及两者混说。遇到其他语言或 TinyASR 出错时，由 Whisper 接手。",
   "99 languages": "99 种语言",
+  "Minimize the window": "最小化窗口",
+  "Pause what’s playing": "暂停正在播放的内容",
 };
 
 const traditionalChinese = {
@@ -4334,6 +4338,8 @@ const traditionalChinese = {
   "English, Hindi and the two mixed. Whisper takes over for other languages, and if TinyASR fails.":
     "支援英語、印地語以及兩者混說。遇到其他語言或 TinyASR 出錯時，由 Whisper 接手。",
   "99 languages": "99 種語言",
+  "Minimize the window": "最小化視窗",
+  "Pause what’s playing": "暫停正在播放的內容",
 };
 
 const translations = {

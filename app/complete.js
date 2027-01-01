@@ -9,6 +9,9 @@ function complete(text, shortcuts, language) {
   if (["show", "hide"].includes(numberCommand(text, false, language)))
     return true;
   const step = shortcuts.peek(text, language);
+  // What to search for can go on after a pause.
+  if (step?.query) return false;
+  if (step?.whole) return true;
   if (["scroll", "open", "copy_region"].includes(step?.action)) return true;
   return (
     step?.action === "press" &&

@@ -23,6 +23,7 @@ const {
   longPause,
   nextLook,
 } = require("./commands");
+const { withoutAI } = require("./router");
 const { View, desktopTool } = require("./zoom");
 
 // This check only adds a hint to the displayed answer. Some gateways leave
@@ -147,31 +148,7 @@ class ChatCompletions {
         if (!text) return noTranscript(this, pending);
         this.heard?.();
         this.partial?.(text);
-        const workflow = this.workflow?.(text);
-        if (workflow) {
-          const result = await workflow;
-          if (!turn.signal.aborted) this.done(result);
-          return;
-        }
-        const step = this.shortcuts.match(text, this.language);
-        const numbered = this.numbers?.(text);
-        if (numbered) {
-          const result = await numbered;
-          if (!turn.signal.aborted) this.done(result);
-          return;
-        }
-        if (step) {
-          const result = await this.act(validate([step]), true);
-          if (turn.signal.aborted) return;
-          this.shortcuts.completed(step);
-          this.done(result || "Done · " + text);
-          return;
-        }
-        if (this.point && (await this.point(text))) {
-          if (!turn.signal.aborted) this.done("Marked");
-          return;
-        }
-        if (turn.signal.aborted) return;
+        if (await withoutAI(this, text, () => turn.signal.aborted)) return;
         audio = null;
       }
       if (audio) this.heard?.();

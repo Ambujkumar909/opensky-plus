@@ -62,10 +62,15 @@ jobs:
         env:
           OPENSKY_ARROW_SOURCE: ${{ github.repository }}
         run: node scripts/run-window.js windows-readback
+      - name: Pausing, minimizing and a page of Settings without an AI
+        id: here
+        continue-on-error: true
+        timeout-minutes: 3
+        run: npx electron scripts/check-here.js
       - name: Results
-        if: steps.tests.outcome != 'success' || steps.smoke.outcome != 'success' || steps.keys.outcome != 'success' || steps.hands.outcome != 'success'
+        if: steps.tests.outcome != 'success' || steps.smoke.outcome != 'success' || steps.keys.outcome != 'success' || steps.hands.outcome != 'success' || steps.here.outcome != 'success'
         run: |
-          echo "tests: ${{ steps.tests.outcome }}, windows: ${{ steps.smoke.outcome }}, keys: ${{ steps.keys.outcome }}, hands: ${{ steps.hands.outcome }}"
+          echo "tests: ${{ steps.tests.outcome }}, windows: ${{ steps.smoke.outcome }}, keys: ${{ steps.keys.outcome }}, hands: ${{ steps.hands.outcome }}, here: ${{ steps.here.outcome }}"
           exit 1
 
   build:

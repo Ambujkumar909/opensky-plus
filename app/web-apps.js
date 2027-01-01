@@ -188,6 +188,7 @@ module.exports = {
   namesSite,
   ownWindow,
   browserIn,
+  browserName,
   browserLabel: (browser) => labels[browser],
   chatIn,
   followUp,

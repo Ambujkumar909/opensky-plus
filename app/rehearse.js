@@ -61,6 +61,10 @@ function describe({ action, text, dy, seconds }, item, tr, { secret } = {}) {
         : tr("Type “{text}”", { text: visible(short(text)) });
     case "open":
       return tr("Open {name}", { name: short(text) });
+    case "minimize":
+      return tr("Minimize the window");
+    case "pause":
+      return tr("Pause what’s playing");
     case "copy_region":
       return tr("Copy a picture of this");
     case "record":

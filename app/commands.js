@@ -6,8 +6,10 @@ const {
 } = require("./languages");
 const { inEnglish } = require("./hinglish");
 const { isBrowser, shortcut, webCommand } = require("./shortcuts");
+const { recipe } = require("./recipes");
 const { windowsApps } = require("./windows-apps");
 const { webApps, browserIn } = require("./web-apps");
+const { effects, isConsole } = require("./controls/cost");
 const { address, addressHint, isAddress, typedAddress } = require("./address");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
@@ -289,28 +291,44 @@ function navigation(step) {
 class LocalCommands {
   // `front` names the app that the keys would go to.
   // `opens` says whether “open” and these words are enough: an app has that
-  // name, or they called it an app.
+  // name, or they called it an app. `recipes` is for the app itself, which can
+  // carry them out.
   constructor(
     now = () => performance.now(),
     front = () => null,
     opens = () => false,
+    recipes = false,
   ) {
-    Object.assign(this, { now, front, opens });
+    Object.assign(this, { now, front, opens, recipes });
   }
   reset() {
     this.previous = null;
   }
   match(input, language) {
-    const step = this.peek(input, language);
+    const step = this.known(input, language);
     this.reset();
     if (step) return step;
     const wanted = openName(input);
     return wanted && this.opens(wanted)
       ? { action: "open", text: wanted.name }
-      : undefined;
+      : this.recipe(input);
   }
   // The same answer, without using up the follow-up.
-  peek(input, language = "auto", platform = process.platform) {
+  peek(input, language, platform) {
+    return (
+      this.known(input, language, platform) ?? this.recipe(input, platform)
+    );
+  }
+  recipe(input, platform) {
+    const step = this.recipes ? recipe(input, platform) : undefined;
+    // In a terminal, these keys end what runs there.
+    if (step?.action === "press") {
+      const front = this.front();
+      if (!front || isConsole(front)) return;
+    }
+    return step;
+  }
+  known(input, language = "auto", platform = process.platform) {
     const { previous } = this;
     if (
       previous &&
@@ -372,11 +390,12 @@ const actions = [
   "record",
   "wait",
 ];
+// Only Jarvis's own commands do these. No AI hears of them.
+const ours = ["minimize", "pause"];
 // What only draws on the screen. Nothing else can happen because of these.
 const marks = ["label", "line", "box", "circle", "arrow", ...drawings];
 const colors = ["red", "orange", "yellow", "green", "blue", "white"];
 const regions = ["box", "line", "circle", "copy_region"];
-const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 // An AI that never finishes would click and cost money forever. Each request
@@ -621,7 +640,7 @@ function validate(steps, platform = process.platform) {
     throw new InvalidStepCount(`Expected 1–${maxSteps} actions`);
   for (const s of steps) {
     if (usesReference(s)) throw Error("Unsupported action");
-    if (!s || (!actions.includes(s.action) && !drawings.includes(s.action)))
+    if (![...actions, ...drawings, ...ours].includes(s?.action))
       throw new InvalidPlan(
         "Unsupported action",
         "Use only the actions that the tool lists.",
@@ -756,6 +775,11 @@ function nextLook(steps) {
 // are checked locally without a model supplying their consequences.
 function validateModel(steps) {
   validate(steps);
+  if (steps.some((step) => ours.includes(step.action)))
+    throw new InvalidPlan(
+      "Unsupported action",
+      "Use only the actions that the tool lists.",
+    );
   if (steps.some((step) => !effects.includes(step.effect)))
     throw new InvalidEffect("The model sent an invalid response.");
   // A click without a place lands wherever the person's mouse is. If it names

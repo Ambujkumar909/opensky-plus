@@ -272,16 +272,18 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
             shortcuts: () => [],
             exists: (file) =>
               (state.browsers ?? []).map(program).includes(file),
-            run: async () => ({
-              stdout: JSON.stringify([
-                { from: "start", name: "Paint", id: "Paint!App" },
-                ...apps(),
-                ...(state.browsers ?? []).map((name) => ({
-                  from: "browser",
-                  name,
-                  file: `"${program(name)}"`,
-                })),
-              ]),
+            run: async (_, args) => ({
+              stdout: args.at(-1).includes("TryPauseAsync")
+                ? (state.media ?? "playing 0")
+                : JSON.stringify([
+                    { from: "start", name: "Paint", id: "Paint!App" },
+                    ...apps(),
+                    ...(state.browsers ?? []).map((name) => ({
+                      from: "browser",
+                      name,
+                      file: `"${program(name)}"`,
+                    })),
+                  ]),
             }),
           });
         }
@@ -314,6 +316,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     "./controls/forward-mac": { bringForward: async () => false },
     "./controls/front": {
       ...require("../app/controls/front"),
+      programOf: () => state.app,
       frontApp: () =>
         state.front && {
           id: state.app ?? state.front,
@@ -3084,7 +3087,7 @@ test("a browser opens only when the request says so", async (t) => {
     ["Find flights to Goa on MakeMyTrip", page, true],
     ["Book a room on Airbnb", "https://www.airbnb.co.in/", true],
     ["Play lofi on YouTube", "https://www.youtube.com/", true],
-    ["Search the web for red shoes", "https://www.google.com/", true],
+    ["Search the web and find red shoes", "https://www.google.com/", true],
   ]) {
     const { desk, act } = await asked(t, text);
     const said = await act({ action: "open", text: href });
@@ -3148,7 +3151,7 @@ test("with a browser chosen in Settings, the web opens there without a question"
   for (const [text, own, step, opens] of [
     ["Find cheap flights to Goa", "Microsoft Edge", page, "msedge"],
     ["Find cheap flights to Goa", "Mozilla Firefox", page, "firefox"],
-    ["Search the web for shoes", "Mozilla Firefox", page, "firefox"],
+    ["Search the web and find shoes", "Mozilla Firefox", page, "firefox"],
     ["Open the page in the browser", "Mozilla Firefox", page, "firefox"],
     // Some AIs open a browser by its name first. It's still the chosen one.
     ["Find cheap flights to Goa", "Mozilla Firefox", "chrome", "firefox"],
@@ -3553,4 +3556,135 @@ test("the everyday test runs a command like a person would, and judges only what
   state = await everyday("clear");
   assert.equal(state.aloud, true);
   assert.equal(state.score.run, 0);
+});
+
+// A desktop that can do all that the commands without an AI need.
+function able(t, more) {
+  const desk = desktop(t);
+  Object.assign(desk, { app: "notes.exe", media: "paused", ...more });
+  Object.assign(desk.driver, {
+    scroll: (dy) => desk.sent.push(["scroll", dy]),
+    minimize: (window) => !!(desk.small = window),
+    minimized: (window) => desk.small === window,
+    pidOf: () => 1,
+  });
+  desk.picture = () => "data:image/png;base64,YWJj";
+  return desk;
+}
+const typed = async (desk, text) => {
+  desk.question = undefined;
+  desk.api.command(text);
+  for (let i = 0; i < 300; i++) await desk.tick?.();
+  return !desk.question;
+};
+test("21 of the 33 everyday commands run without an AI", async (t) => {
+  const { everyday } = require("../app/everyday");
+  const alone = [];
+  for (const { id, text } of everyday) {
+    const desk = able(t, { apps: ["Notepad", "Calculator"] });
+    await desk.api.readApps();
+    if (await typed(desk, text)) alone.push(id);
+  }
+  assert.equal(everyday.length, 33);
+  assert.deepEqual(alone, [
+    ...["whatsapp", "calculator", "notepad", "copy", "edge", "address"],
+    ...["tab", "search", "scroll", "back", "youtube", "pause", "settings"],
+    ...["bluetooth", "files", "downloads", "switch", "picture", "minimize"],
+    ...["held", "pressed"],
+  ]);
+});
+
+test("each new command without an AI does exactly one thing", async (t) => {
+  const edge = "C:\\Apps\\msedge.exe ";
+  const firefox = "C:\\Apps\\firefox.exe ";
+  const search = "https://www.google.com/search?q=cats";
+  for (const [text, opened, sent = [], own] of [
+    ["Open example.com in Edge", [edge + "https://example.com/"]],
+    ["Open example.com in Firefox", [firefox + "https://example.com/"]],
+    // The browser from Settings, unless they name another one.
+    ["Search the web for cats", [search]],
+    ["Search the web for cats", [firefox + search], [], "Mozilla Firefox"],
+    ["Open Edge and search for cats", [edge + search], [], "Mozilla Firefox"],
+    ["Open the Bluetooth page in Settings", ["ms-settings:bluetooth"]],
+    [
+      "Select all the text and copy it",
+      [],
+      [
+        ["editor", "primary+a"],
+        ["editor", "primary+c"],
+      ],
+    ],
+    ["Pause the video", []],
+    ["Minimize this window", []],
+  ]) {
+    const desk = able(t, { browsers });
+    await desk.api.readApps();
+    if (own) await desk.invoke.browser("choose", own);
+    assert.ok(await typed(desk, text), text);
+    assert.deepEqual(desk.opened, opened, text);
+    assert.deepEqual(desk.sent, sent, text);
+    assert.equal(desk.small, /^Min/.test(text) ? "editor" : undefined, text);
+    assert.ok(["done", "note"].includes(desk.ended[0].kind), text);
+    assert.equal(desk.asked, undefined);
+  }
+});
+test("a page that opened counts as done only once a browser shows it", async (t) => {
+  for (const [seen, kind] of [
+    [{}, "note"],
+    [{ app: "msedge.exe", title: "cats - Google Search" }, "done"],
+  ]) {
+    const desk = able(t, {});
+    desk.onOpen = () => Object.assign(desk, seen);
+    await typed(desk, "Search the web for cats");
+    assert.deepEqual(ends(desk), [kind]);
+  }
+});
+test("what can’t be done without an AI goes to the AI, once", async (t) => {
+  for (const [text, more] of [
+    ["Pause the video", { media: "playing 0" }],
+    ["Pause the video", { media: "still playing" }],
+    ["Minimize this window", { fixed: true }],
+    ["Select all the text and copy it", { app: "WindowsTerminal.exe" }],
+  ]) {
+    const desk = able(t, more);
+    if (desk.fixed) desk.driver.minimize = () => false;
+    await typed(desk, text);
+    assert.equal(desk.question, text);
+    assert.deepEqual([desk.sent, desk.ended], [[], []], text);
+  }
+});
+test("nothing of it happens in practice mode", async (t) => {
+  for (const text of [
+    "Pause the video",
+    "Minimize this window",
+    "Search the web for cats",
+    "Select all the text and copy it",
+  ]) {
+    const desk = able(t, { media: "playing 9" });
+    desk.api.mode = "rehearse";
+    assert.ok(await typed(desk, text), text);
+    assert.deepEqual([desk.opened, desk.sent, desk.small], [[], [], undefined]);
+    assert.match(JSON.stringify(desk.ended), /Practice mode/);
+  }
+});
+
+test("the same commands by voice need no AI and no question either", async (t) => {
+  const { withoutAI } = require("../app/router");
+  for (const [text, over] of [
+    ["Select all the text and copy it", true],
+    ["Search the web for cats", true],
+    ["Pause the video", true],
+    ["वीडियो पॉज़ करो", true],
+    ["Minimize this window", true],
+    ["Find cheap flights to Goa", false],
+  ]) {
+    const desk = able(t, {});
+    const client = desk.api.localVoice();
+    desk.front = "editor";
+    desk.barFocused = false;
+    client.done = (said) => desk.ended.push({ said });
+    assert.equal(await withoutAI(client, text, () => false), over, text);
+    assert.equal(desk.asked, undefined, text);
+    assert.equal(desk.ended.length, over ? 1 : 0, text);
+  }
 });

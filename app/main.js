@@ -101,6 +101,8 @@ const {
   opensBrowser,
   unasked,
 } = require("./halt");
+const { handOver, route } = require("./router");
+const { pauseMedia } = require("./media");
 const { isBrowser } = require("./shortcuts");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -331,6 +333,7 @@ const shortcuts = new LocalCommands(
   undefined,
   () => appBehind(),
   (wanted) => windows && installed.answers(wanted),
+  true,
 );
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
@@ -3353,8 +3356,8 @@ const byName = (name) =>
   !isAddress(name) &&
   !folders.includes(name) &&
   (!programs[name]?.[1] || !!webApps[name]);
-async function openProgram(name, browser) {
-  if (isAddress(name)) return openPage(name);
+async function openProgram(name, browser, page) {
+  if (isAddress(name)) return openPage(name, browser);
   if (name === "browser" && config.browser)
     return openPage(programs.browser[1], "browser");
   if (folders.includes(name)) {
@@ -3386,7 +3389,7 @@ async function openProgram(name, browser) {
     });
     // calc.exe hands off to a packaged app with a different executable.
     if (target !== "calc.exe") return target;
-  } else await shell.openExternal(target);
+  } else await shell.openExternal(target + (page ?? ""));
 }
 function programInFront(expected) {
   const app = frontApp();
@@ -3414,23 +3417,32 @@ function cameUp(name, before) {
   const words = plain(name).split(" ");
   return words.some((word) => word.length > 2 && now.includes(word));
 }
-// A browser link, folder or Store app can be handed off without identifying
+// A browser came forward, or the one in front shows another page.
+function newPage({ app, title }) {
+  const now = frontApp();
+  return isBrowser(now?.id) && (now.id !== app || now.title !== title);
+}
+// A folder or Store app can be handed off without identifying
 // the receiving app. Don't take a screenshot to confirm a local command.
-async function openLocal(name, signal, browser) {
-  const before = { app: frontApp()?.id, window: frontNow() };
-  const expected = await openProgram(name, browser);
+async function openLocal(name, signal, { browser, page } = {}) {
+  const { id, title } = frontApp() ?? {};
+  const before = { app: id, window: frontNow(), title };
+  const expected = await openProgram(name, browser, page);
   signal.throwIfAborted();
+  const site = windows && isPage(name);
   const there = () =>
-    expected
-      ? programInFront(expected)
-      : name === "calculator"
-        ? calculator(before)
-        : cameUp(name, before);
+    site
+      ? newPage(before)
+      : expected
+        ? programInFront(expected)
+        : name === "calculator"
+          ? calculator(before)
+          : cameUp(name, before);
   // Give a cold start a moment. Only re-read the app in front, never launch
   // again or send input to find out whether the handoff worked.
   for (
     let i = 0;
-    (expected || byName(name) || name === "calculator") && i < 20;
+    (expected || site || byName(name) || name === "calculator") && i < 20;
     i++
   ) {
     await delay(200);
@@ -4066,11 +4078,40 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         : "Saved " + path.basename(file);
       continue;
     }
+    if (a === "minimize") {
+      const window = await keyboardTarget(signal, check);
+      const gone = async () => {
+        for (let i = 0; i < 20; i++) {
+          if (driver.minimized(window)) return true;
+          await delay(50);
+          signal.throwIfAborted();
+        }
+      };
+      if (
+        driver.passing?.(window) ||
+        !driver.minimize(window) ||
+        !(await gone())
+      ) {
+        logged(false);
+        return handOver;
+      }
+      returned = null;
+      continue;
+    }
+    if (a === "pause") {
+      const paused = await pauseMedia((script) => installed.powershell(script));
+      signal.throwIfAborted();
+      if (!paused) {
+        logged(false);
+        return handOver;
+      }
+      continue;
+    }
     if (a === "open") {
       if (!localOnly) await check();
       signal.throwIfAborted();
       if (localOnly) {
-        await openLocal(s.text, signal, s.browser);
+        await openLocal(s.text, signal, s);
         returned = null;
         continue;
       }
@@ -4573,7 +4614,9 @@ function connect(Other) {
       const token = epoch;
       await followScreen({ pointer: atPointer(steps) });
       if (token !== epoch) throw Error("Cancelled");
-      if (!steps.some(needsReview)) return act(steps, true);
+      // A whole sentence that Jarvis knows says all there is to ask about.
+      if (steps.every((step) => step.whole || !needsReview(step)))
+        return act(steps, true);
       // A sensitive spoken command goes straight to the desktop checks,
       // without a model frame to move the bar out of the review picture.
       prepare();
@@ -5011,7 +5054,8 @@ async function waylandCommand(event, input) {
     validate([step]);
     if (step.action === "open" || step.action === "label") {
       bar.hide();
-      if (step.action === "open") await openLocal(step.text, guard.signal);
+      if (step.action === "open")
+        await openLocal(step.text, guard.signal, step);
       else mark(step);
     } else {
       if (previous?.error) throw previous.error;
@@ -5401,14 +5445,19 @@ async function run(input, command, given, Other) {
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
   if (command === undefined) numbers.clear();
-  const step =
-    given || Other
-      ? given
-      : command === undefined
-        ? shortcuts.match(input, config.language)
-        : { action: "numbers", command };
+  const numbered = command !== undefined && [{ action: "numbers", command }];
+  const { to, result, steps } = given
+    ? { steps: [given] }
+    : route(input, {
+        workflow: isWorkflow,
+        numbers: () => numbered,
+        shortcuts,
+        language: config.language,
+        allow: () => !Other,
+      });
+  const saved = to === "workflow";
+  const [step] = (to === "number" ? result : steps) ?? [];
   const target = !step && pointTarget(input, config.language);
-  const saved = isWorkflow(input);
   // File operations stay local on GNOME. Replay still requests sharing.
   const localWorkflow = driver.gnome && saved && managesWorkflows(input);
   if (!saved && !step && !target && !Other && !(configured() && agreed())) {
@@ -5477,14 +5526,17 @@ async function run(input, command, given, Other) {
       // Taking over pauses a workflow like any other request.
       if (result.startsWith("Paused · ")) stop(result);
       else finish(tr(result), kind);
-    } else if (step) {
+      return;
+    }
+    if (step) {
       if (!["label", "open", "record"].includes(step.action)) await delay(35);
       if (token !== epoch) return;
       const result =
         step.action === "numbers"
           ? await navigate(step.command)
-          : await act([step], true);
-      if (token === epoch) {
+          : await act(steps, true);
+      if (token !== epoch) return;
+      if (result !== handOver) {
         shortcuts.completed(step);
         const done = tr("Done");
         // Advice about the numbers isn't a success. It goes in the bar.
@@ -5493,47 +5545,47 @@ async function run(input, command, given, Other) {
           result || (step.action === "scroll" ? tr("Scroll sent") : done),
           note ? "note" : "done",
         );
-      }
-    } else {
-      if (target) {
-        arm();
-        status(tr("Looking at your screen"));
-      }
-      // “Click Search” presses the one button with that name, and it still asks
-      // where a click on it would.
-      const named = !Other && pressedName(input);
-      const item = named && (await guard.named(named));
-      if (token !== epoch) return;
-      if (item) {
-        await guard.select(item);
-        if (token !== epoch) return;
-        await act([{ action: "click", x: item.x, y: item.y }], true);
-        if (token === epoch) finish(tr("Done"));
         return;
       }
-      if (await guard.point(input, config.language)) {
-        if (token === epoch) finish(tr("Marked"));
-        return;
-      }
-      if (token !== epoch) return;
-      if (!configured()) {
-        finish(tr("Couldn’t find that on your screen."), "reply");
-        return;
-      }
-      if (!Other && !agreed()) {
-        setup.open("share");
-        finish(tr("Couldn’t find that on your screen."), "reply");
-        return;
-      }
-      const client = connect(Other);
-      waiting = true;
-      const request = client.ask(input);
-      // Realtime starts its own epoch synchronously inside ask().
-      const requestEpoch = epoch;
-      await request.catch((e) => {
-        if (requestEpoch === epoch) client.fail(e.message);
-      });
     }
+    if (target) {
+      arm();
+      status(tr("Looking at your screen"));
+    }
+    // “Click Search” presses the one button with that name, and it still asks
+    // where a click on it would.
+    const named = !Other && pressedName(input);
+    const item = named && (await guard.named(named));
+    if (token !== epoch) return;
+    if (item) {
+      await guard.select(item);
+      if (token !== epoch) return;
+      await act([{ action: "click", x: item.x, y: item.y }], true);
+      if (token === epoch) finish(tr("Done"));
+      return;
+    }
+    if (await guard.point(input, config.language)) {
+      if (token === epoch) finish(tr("Marked"));
+      return;
+    }
+    if (token !== epoch) return;
+    if (!configured()) {
+      finish(tr("Couldn’t find that on your screen."), "reply");
+      return;
+    }
+    if (!Other && !agreed()) {
+      setup.open("share");
+      finish(tr("Couldn’t find that on your screen."), "reply");
+      return;
+    }
+    const client = connect(Other);
+    waiting = true;
+    const request = client.ask(input);
+    // Realtime starts its own epoch synchronously inside ask().
+    const requestEpoch = epoch;
+    await request.catch((e) => {
+      if (requestEpoch === epoch) client.fail(e.message);
+    });
   } catch (e) {
     if (token === epoch) stop(e.message);
   }

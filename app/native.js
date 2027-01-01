@@ -232,6 +232,9 @@ function windows() {
   // Somebody can still go back to this window.
   const standing = (window) =>
     !!window && !!visible(window) && !minimized(window) && !cloaked(window);
+  const post = lib.func(
+    "int PostMessageW(void *, uint32_t, uintptr_t, intptr_t)",
+  );
   let pinned = false;
   const affinity = lib.func(
     "int GetWindowDisplayAffinity(void *, _Out_ uint32_t *)",
@@ -326,6 +329,12 @@ function windows() {
       ),
     standing,
     cloaked,
+    // The same as the button in the corner of the window. True if it has one.
+    minimize: (window) =>
+      !!window &&
+      !!(long(window, -16 /* STYLE */) & 0x20000) /* MINIMIZEBOX */ &&
+      !!post(window, 0x112 /* SYSCOMMAND */, 0xf020 /* MINIMIZE */, 0),
+    minimized: (window) => !!minimized(window),
     // Every window in view from front to back, as { pid, frame, solid }. A
     // window that clicks pass through, or that isn't fully opaque, may show what
     // is behind it. Our own windows are left out of pictures.
