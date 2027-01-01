@@ -81,11 +81,12 @@ async function main() {
     height: 200,
     minimizable: false,
   });
-  plain.show();
-  plain.focus();
-  await delay(1000);
+  const handle = require("koffi").decode(
+    plain.getNativeWindowHandle(),
+    "void *",
+  );
   check(
-    !driver.minimize(driver.active()),
+    !driver.minimize(handle) && !plain.isMinimized(),
     "a window without that button stays",
   );
   plain.destroy();

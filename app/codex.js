@@ -11,7 +11,6 @@ const {
   constants,
 } = require("node:fs");
 const {
-  validate,
   maxSteps,
   navigation,
   LocalCommands,
