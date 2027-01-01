@@ -136,3 +136,4 @@ jobs:
           node bin/opensky-cli.js speech-model install canary | tail -1
           curl -sfL -o "$JARVIS_SPEECH_MODELS/en.wav" https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/test_wavs/en.wav
           node --test test/ears.test.js
+          npx electron scripts/check-packaged-ears.js "$(cygpath -w "$PWD/dist/win-unpacked/resources")" "$(cygpath -w "$JARVIS_SPEECH_MODELS/en.wav")"
